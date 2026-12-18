@@ -1,1482 +1,2018 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>數位方舟：15重核心解鎖 — LV.01 數位科技的概念（10大互動場景）</title>
-<style>
-  :root {
-    --bg: #050c18;
-    --panel: rgba(11, 22, 38, 0.94);
-    --panel-solid: #0b1626;
-    --border: rgba(34, 211, 238, 0.3);
-    --cyan: #22d3ee;
-    --amber: #f59e0b;
-    --green: #10b981;
-    --red: #f43f5e;
-    --text: #e2e8f0;
-    --text-dim: #94a3b8;
-    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
-    --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    background: var(--bg); color: var(--text);
-    font-family: var(--sans);
-    overflow: hidden;
-    user-select: none;
-  }
-  button, input, select { font-family: inherit; color: inherit; }
-  button { cursor: pointer; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LV.01 數位科技的概念 — 數位方舟實境解謎</title>
+  <style>
+:root {
+  --bg: #050a14;
+  --panel: rgba(10, 18, 34, 0.86);
+  --panel-solid: #0b1426;
+  --border: rgba(56, 189, 248, 0.28);
+  --accent: #38bdf8;
+  --accent2: #fbbf24;
+  --ok: #34d399;
+  --bad: #f87171;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; min-height: 100vh;
+  background: radial-gradient(circle at top, #0d1b34 0%, #050a14 55%, #02050c 100%);
+  color: var(--text);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+button, input, select { font-family: inherit; }
 
-  /* 整體版面：頂部列 + 中央滿版 16:9 場景 + 底部常駐道具欄 */
-  .app-shell {
-    display: flex; flex-direction: column;
-    width: 100vw; height: 100vh;
-    overflow: hidden;
-  }
+/* TOP BAR */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(6, 12, 24, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-left, .topbar-right {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.brand-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-weight: 700; font-size: 13px; letter-spacing: 0.3px;
+}
+.floor-pill {
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a; font-size: 12px; font-weight: 700;
+}
+.btn {
+  appearance: none; border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 23, 42, 0.85); color: var(--text);
+  padding: 6px 10px; border-radius: 9px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  text-decoration: none;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); background: rgba(30, 58, 95, 0.72); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: rgba(125, 211, 252, 0.6); color: #fff;
+}
+.btn-primary:hover { background: linear-gradient(135deg, #0ea5e9, #3b82f6); }
+.btn-gold {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: rgba(253, 230, 138, 0.7); color: #111827; font-weight: 800;
+}
+.btn-ok {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: rgba(110, 231, 183, 0.6); color: #052e16; font-weight: 800;
+}
+.btn-active {
+  border-color: var(--accent2);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fef3c7;
+}
+.btn-danger { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
 
-  /* 頂部工具列 */
-  .topbar {
-    flex: 0 0 auto;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 8px 12px;
-    background: rgba(6, 13, 25, 0.96);
-    border-bottom: 1px solid var(--border);
-    z-index: 40;
-  }
-  .tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .brand {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-weight: 800; font-size: 0.95rem; color: var(--cyan); letter-spacing: 0.03em;
-  }
-  .brand-dot {
-    width: 9px; height: 9px; border-radius: 50%; background: var(--cyan);
-    box-shadow: 0 0 10px var(--cyan);
-  }
-  .room-badge {
-    font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(34, 211, 238, 0.14); border: 1px solid var(--border); color: #a5f3fc;
-  }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    background: #10223a; border: 1px solid rgba(148,163,184,0.28);
-    color: var(--text); padding: 6px 10px; border-radius: 8px;
-    font-size: 0.82rem; font-weight: 600;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-  .btn:hover:not(:disabled) { border-color: var(--cyan); background: #163052; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn.active { border-color: var(--cyan); background: rgba(34,211,238,0.18); color: #a5f3fc; }
-  .btn-primary {
-    background: linear-gradient(135deg, #0891b2, #22d3ee); color: #03121e;
-    border-color: transparent; font-weight: 800;
-  }
-  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #06b6d4, #67e8f9); }
-  .btn-amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
-  .btn-green { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
-  .btn-red { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.5); color: #fda4af; }
+/* MAIN WORKSPACE */
+.app-wrap {
+  max-width: 1360px; margin: 0 auto; padding: 12px 14px 26px;
+  display: flex; flex-direction: column; gap: 10px;
+}
 
-  /* 中央滿版 16:9 場景舞台 */
-  .stage-wrap {
-    flex: 1 1 auto;
-    position: relative;
-    display: flex; align-items: center; justify-content: center;
-    background: #030710;
-    overflow: hidden;
-  }
-  .scene-frame {
-    position: relative;
-    width: 100%; height: 100%;
-    max-width: 177.78vh;
-    max-height: 56.25vw;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
-    overflow: hidden;
-    transition: opacity 0.25s ease;
-  }
-  .scene-frame.fading { opacity: 0; }
-  .scene-frame svg {
-    width: 100%; height: 100%; display: block;
-  }
+/* SCENE STAGE (16:9) */
+.stage-card {
+  position: relative;
+  width: 100%; aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: var(--shadow);
+  background: #060b16;
+  user-select: none;
+}
+.stage-layer {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+#bgPhoto {
+  object-fit: cover; object-position: center;
+  opacity: 0; transition: opacity 0.4s ease;
+  z-index: 1;
+}
+#bgPhoto.visible { opacity: 1; }
+#bgSvgWrap { z-index: 2; transition: opacity 0.4s ease; }
+#bgSvgWrap.hidden-under-photo { opacity: 0; pointer-events: none; }
+#bgSvgWrap svg { width: 100%; height: 100%; display: block; }
+#photoVignette {
+  z-index: 3; pointer-events: none;
+  background: radial-gradient(circle at center, rgba(2,6,23,0.06) 45%, rgba(2,6,23,0.52) 100%),
+              linear-gradient(to bottom, rgba(2,6,23,0.48) 0%, transparent 18%, transparent 78%, rgba(2,6,23,0.72) 100%);
+}
+#fxCanvas { z-index: 4; pointer-events: none; }
+#mrGridOverlay {
+  z-index: 5; pointer-events: none; opacity: 0;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.25) 1px, transparent 1px);
+  background-size: 36px 36px;
+  box-shadow: inset 0 0 80px rgba(34, 211, 238, 0.45);
+  transition: opacity 0.3s ease;
+}
+#mrGridOverlay.active { opacity: 1; }
+#hotspotLayer { z-index: 6; }
 
-  /* 場景左右走動箭頭 */
-  .nav-arrow {
-    position: absolute; top: 50%; transform: translateY(-50%);
-    z-index: 25;
-    width: 48px; height: 96px;
-    border-radius: 12px;
-    border: 1px solid rgba(34,211,238,0.4);
-    background: rgba(6, 13, 25, 0.58);
-    backdrop-filter: blur(6px);
-    color: #e0f2fe;
-    font-size: 1.7rem; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.18s ease;
-  }
-  .nav-arrow:hover:not(:disabled) {
-    background: rgba(34, 211, 238, 0.28);
-    border-color: var(--cyan);
-    box-shadow: 0 0 20px rgba(34,211,238,0.45);
-  }
-  .nav-arrow:disabled { opacity: 0.18; cursor: not-allowed; }
-  .nav-arrow.left { left: 10px; }
-  .nav-arrow.right { right: 10px; }
+/* TRANSITION ANIMATIONS */
+.stage-inner {
+  position: absolute; inset: 0;
+  transition: transform 0.32s ease, opacity 0.28s ease;
+}
+.stage-inner.exit-west { transform: translateX(48px); opacity: 0; }
+.stage-inner.exit-east { transform: translateX(-48px); opacity: 0; }
+.stage-inner.exit-north { transform: scale(1.06); opacity: 0; }
+.stage-inner.exit-south { transform: scale(0.95); opacity: 0; }
+.stage-inner.enter-anim { animation: fadeZoomIn 0.36s ease; }
+@keyframes fadeZoomIn {
+  from { opacity: 0; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
+}
 
-  /* 場景標題浮動標籤 */
-  .scene-hud-label {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 20; pointer-events: none;
-    background: rgba(5, 12, 24, 0.72);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(34,211,238,0.32);
-    border-radius: 999px;
-    padding: 4px 16px;
-    font-size: 0.86rem; font-weight: 700; color: #f1f5f9;
-    white-space: nowrap;
-  }
+/* HOTSPOTS */
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 96px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.65);
+  background: rgba(8, 17, 34, 0.68);
+  backdrop-filter: blur(8px);
+  color: #f0f9ff;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.2s ease;
+  animation: pulseGlow 2.8s infinite;
+  text-align: center;
+  line-height: 1.25;
+}
+.hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(14, 116, 144, 0.85);
+  border-color: #fde68a;
+  z-index: 12;
+}
+.hotspot.solved {
+  border-color: rgba(52, 211, 153, 0.8);
+  background: rgba(6, 78, 59, 0.72);
+  animation: none;
+}
+.hotspot.item {
+  border-color: rgba(251, 191, 36, 0.85);
+  background: rgba(120, 53, 15, 0.75);
+}
+.hotspot.door {
+  border-color: rgba(167, 139, 250, 0.8);
+  background: rgba(46, 16, 101, 0.72);
+}
+.hotspot.final-door {
+  border-color: rgba(56, 189, 248, 0.95);
+  background: linear-gradient(135deg, rgba(2,132,199,0.85), rgba(30,58,138,0.85));
+  padding: 10px 16px; font-size: 14px;
+}
+.hotspot.subtle {
+  opacity: 0.22;
+}
+.hotspot.subtle:hover { opacity: 1; }
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.42), 0 8px 20px rgba(0,0,0,0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0), 0 8px 20px rgba(0,0,0,0.45); }
+}
+.hs-check { color: #6ee7b7; font-size: 12px; }
 
-  /* 懸停熱區標籤 Tooltip */
-  .hotspot-tip {
-    position: fixed; z-index: 70; pointer-events: none;
-    background: rgba(5, 12, 24, 0.94);
-    border: 1px solid var(--cyan);
-    color: #a5f3fc;
-    padding: 5px 10px; border-radius: 8px;
-    font-size: 0.82rem; font-weight: 700;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-    transform: translate(-50%, -125%);
-    white-space: nowrap;
-  }
+/* SCENE HUD */
+.scene-hud-top {
+  position: absolute; top: 10px; left: 12px; right: 12px; z-index: 8;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  pointer-events: none;
+}
+.scene-title-box {
+  pointer-events: auto;
+  padding: 8px 13px; border-radius: 12px;
+  background: rgba(4, 10, 22, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  max-width: 72%;
+}
+.scene-title-box .st-id {
+  font-size: 11px; color: var(--accent2); font-weight: 800; letter-spacing: 0.8px;
+}
+.scene-title-box .st-name {
+  font-size: 17px; font-weight: 800; color: #f8fafc; margin-top: 1px;
+}
+.scene-title-box .st-desc {
+  font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.4;
+}
+.src-badge {
+  pointer-events: auto;
+  padding: 5px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  background: rgba(4, 10, 22, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1; backdrop-filter: blur(6px);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.src-badge.photo { border-color: rgba(52, 211, 153, 0.65); color: #a7f3d0; }
+.src-badge.local { border-color: rgba(251, 191, 36, 0.7); color: #fde68a; }
 
-  /* SVG 熱區互動樣式 */
-  .hs {
-    cursor: pointer;
-    transition: filter 0.16s ease, opacity 0.16s ease;
-  }
-  .hs:hover {
-    filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.95)) brightness(1.12);
-  }
-  .hs.done-glow { filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.7)); }
+/* AIRLOCK OPEN EFFECT */
+.airlock-curtain {
+  position: absolute; inset: 0; z-index: 20;
+  pointer-events: none; display: none;
+}
+.airlock-curtain.open { display: flex; }
+.airlock-door {
+  flex: 1; background: linear-gradient(135deg, #0f172a, #1e293b);
+  border: 2px solid rgba(56, 189, 248, 0.7);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 900; color: rgba(56, 189, 248, 0.55);
+}
+.airlock-curtain.slide .airlock-door.left { transform: translateX(-100%); }
+.airlock-curtain.slide .airlock-door.right { transform: translateX(100%); }
 
-  /* MR 混合實境 5 秒掃描覆蓋層 */
-  .mr-overlay {
-    position: absolute; inset: 0; z-index: 30; pointer-events: none;
-    background:
-      linear-gradient(rgba(34,211,238,0.16) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(34,211,238,0.16) 1px, transparent 1px),
-      radial-gradient(circle at center, rgba(34,211,238,0.08), rgba(0,40,70,0.42));
-    background-size: 36px 36px, 36px 36px, 100% 100%;
-    border: 3px solid rgba(34, 211, 238, 0.8);
-    box-shadow: inset 0 0 60px rgba(34, 211, 238, 0.35);
-    animation: mrPulse 0.6s infinite alternate;
-  }
-  .mr-banner {
-    position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
-    background: rgba(6, 78, 99, 0.9); border: 1px solid #67e8f9;
-    color: #e0f2fe; padding: 6px 16px; border-radius: 999px;
-    font-family: var(--mono); font-size: 0.86rem; font-weight: 800;
-  }
-  @keyframes mrPulse { from { opacity: 0.78; } to { opacity: 1; } }
+/* ELEVATOR OVERLAY */
+.elevator-overlay {
+  position: fixed; inset: 0; z-index: 95;
+  background: rgba(2, 6, 18, 0.88);
+  backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+}
+.elevator-overlay.active { display: flex; }
+.elev-num {
+  font-size: 72px; font-weight: 900; color: var(--accent2);
+  text-shadow: 0 0 32px rgba(251, 191, 36, 0.65);
+  font-variant-numeric: tabular-nums;
+}
 
-  /* 底部常駐道具欄 */
-  .inv-bar {
-    flex: 0 0 auto;
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 12px;
-    background: rgba(6, 13, 25, 0.97);
-    border-top: 1px solid var(--border);
-    overflow-x: auto;
-    z-index: 40;
-  }
-  .inv-title {
-    font-size: 0.78rem; font-weight: 800; color: var(--amber);
-    writing-mode: horizontal-tb; white-space: nowrap;
-    padding-right: 8px; border-right: 1px solid rgba(148,163,184,0.25);
-  }
-  .inv-slots {
-    display: flex; align-items: center; gap: 8px; flex: 1 1 auto;
-  }
-  .inv-slot {
-    min-width: 112px; height: 48px;
-    padding: 4px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(148,163,184,0.24);
-    background: rgba(15, 29, 50, 0.85);
-    display: flex; align-items: center; gap: 7px;
-    font-size: 0.8rem; font-weight: 700;
-    color: var(--text-dim);
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-  .inv-slot.has-item {
-    color: var(--text); border-color: rgba(34,211,238,0.45);
-    background: rgba(14, 42, 68, 0.9);
-  }
-  .inv-slot.selected {
-    border-color: var(--amber);
-    background: rgba(245,158,11,0.22);
-    color: #fef3c7;
-    box-shadow: 0 0 14px rgba(245,158,11,0.45);
-    transform: translateY(-2px);
-  }
-  .frag-bar {
-    display: flex; align-items: center; gap: 5px;
-    padding-left: 8px; border-left: 1px solid rgba(148,163,184,0.25);
-  }
-  .frag-pill {
-    font-family: var(--mono); font-size: 0.76rem; font-weight: 800;
-    padding: 4px 8px; border-radius: 6px;
-    background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.25);
-    color: #475569;
-  }
-  .frag-pill.got {
-    background: rgba(245,158,11,0.18); border-color: var(--amber); color: #fcd34d;
-  }
+/* LOWER DOCK: EXITS + INVENTORY + SHARDS */
+.dock-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.9fr;
+  gap: 10px;
+}
+@media (max-width: 960px) {
+  .dock-grid { grid-template-columns: 1fr; }
+  .stage-card { max-height: none; }
+}
+.dock-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.dock-title {
+  font-size: 11px; font-weight: 800; color: var(--accent);
+  letter-spacing: 0.7px; margin-bottom: 7px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.exits-row, .items-row, .shards-row {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.exit-btn {
+  flex: 1 1 auto; min-width: 120px;
+  justify-content: flex-start; padding: 7px 10px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  color: #ede9fe;
+}
+.exit-btn:hover { background: rgba(76, 29, 149, 0.62); border-color: #c4b5fd; }
+.exit-btn.elev-btn {
+  border-color: rgba(251, 191, 36, 0.55); color: #fef3c7;
+}
+.inv-chip {
+  padding: 5px 9px; border-radius: 9px;
+  font-size: 12px; font-weight: 700;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  color: #64748b;
+  cursor: default;
+}
+.inv-chip.owned {
+  border-style: solid; border-color: rgba(251, 191, 36, 0.75);
+  color: #fef3c7; background: rgba(120, 53, 15, 0.35);
+  cursor: pointer;
+}
+.inv-chip.selected {
+  box-shadow: 0 0 0 2px #fde68a; background: rgba(180, 83, 9, 0.55);
+}
+.shard-slot {
+  flex: 1 1 68px; text-align: center;
+  padding: 6px 8px; border-radius: 9px;
+  border: 1px dashed rgba(56, 189, 248, 0.38);
+  background: rgba(15, 23, 42, 0.72);
+  color: #64748b; font-size: 12px; font-weight: 800;
+}
+.shard-slot.got {
+  border-style: solid; border-color: rgba(52, 211, 153, 0.8);
+  color: #a7f3d0; background: rgba(6, 78, 59, 0.45);
+}
 
-  /* 彈窗 Modal */
-  .modal-bg {
-    position: fixed; inset: 0; z-index: 80;
-    background: rgba(2, 7, 16, 0.78);
-    backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center;
-    padding: 14px;
-  }
-  .modal {
-    width: 100%; max-width: 720px; max-height: 88vh;
-    background: var(--panel-solid);
-    border: 1px solid var(--cyan);
-    border-radius: 14px;
-    display: flex; flex-direction: column;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
-    overflow: hidden;
-    user-select: text;
-  }
-  .modal-head {
-    padding: 12px 16px;
-    border-bottom: 1px solid rgba(148,163,184,0.22);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .modal-head h3 { margin: 0; font-size: 1.05rem; color: var(--cyan); }
-  .modal-body { padding: 16px; overflow-y: auto; line-height: 1.6; }
+/* INTRO / TITLE OVERLAY */
+.intro-screen {
+  position: fixed; inset: 0; z-index: 90;
+  background: radial-gradient(circle at 50% 25%, rgba(14, 116, 144, 0.25), rgba(3, 7, 18, 0.96) 65%);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+}
+.intro-card {
+  max-width: 680px; width: 100%;
+  background: rgba(10, 18, 34, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 20px; padding: 28px 26px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+.intro-kicker {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16); color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.8px;
+}
+.intro-card h1 { margin: 14px 0 8px; font-size: 28px; line-height: 1.25; }
+.intro-card p { color: #cbd5e1; font-size: 14px; line-height: 1.65; margin: 0 0 18px; }
+.intro-meta {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-bottom: 20px;
+}
+.intro-stat {
+  padding: 10px 8px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 12px; color: #94a3b8;
+}
+.intro-stat strong { display: block; color: #f8fafc; font-size: 17px; margin-bottom: 2px; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
-  .hidden { display: none !important; }
+/* MODAL */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(2, 6, 18, 0.76);
+  backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center;
+  padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%; max-width: 720px; max-height: 88vh;
+  background: #0b1426;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(15, 23, 42, 0.9);
+}
+.modal-head h2 { margin: 0; font-size: 17px; color: #f8fafc; }
+.modal-body {
+  padding: 16px 18px; overflow-y: auto; line-height: 1.6; font-size: 14px;
+}
+.modal-foot {
+  padding: 12px 18px; border-top: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex; justify-content: flex-end; gap: 8px;
+  background: rgba(15, 23, 42, 0.8);
+}
+.close-x {
+  background: transparent; border: 1px solid rgba(148,163,184,0.35);
+  color: #cbd5e1; width: 32px; height: 32px; border-radius: 8px;
+  cursor: pointer; font-size: 16px;
+}
+.close-x:hover { border-color: #f87171; color: #fca5a5; }
 
-  /* 互動控制項 */
-  .input-ctrl {
-    background: #050d1a; border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 12px;
-    font-family: var(--mono); font-size: 1rem; color: var(--cyan);
-    outline: none; width: 100%; max-width: 220px;
-  }
-  .chip {
-    border: 1px solid var(--border); background: #132844;
-    color: var(--text); padding: 7px 12px; border-radius: 999px;
-    font-size: 0.85rem; font-weight: 600;
-  }
-  .chip.selected { background: var(--cyan); color: #03121e; border-color: #67e8f9; }
-  .dropzone {
-    border: 2px dashed rgba(34,211,238,0.4); border-radius: 10px;
-    padding: 10px; min-height: 92px; background: rgba(5,12,24,0.7);
-  }
-  .grid-2 { display: grid; gap: 12px; grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-  .map-grid {
-    display: grid; gap: 10px;
-    grid-template-columns: repeat(2, 1fr);
-  }
-  @media (min-width: 680px) { .map-grid { grid-template-columns: repeat(5, 1fr); } }
-  .map-node {
-    padding: 10px; border-radius: 10px;
-    border: 1px solid rgba(148,163,184,0.28);
-    background: #0f2036; text-align: left;
-    transition: all 0.15s ease;
-  }
-  .map-node.unlocked { border-color: var(--cyan); }
-  .map-node.done { border-color: var(--green); background: rgba(16,185,129,0.14); }
-  .map-node.current { border-color: var(--amber); background: rgba(245,158,11,0.16); box-shadow: 0 0 12px rgba(245,158,11,0.35); }
-  .map-node:disabled { opacity: 0.45; cursor: not-allowed; }
+/* PUZZLE WIDGETS */
+.puz-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 12px; padding: 12px 14px; margin: 10px 0;
+}
+.puz-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.puz-row:last-child { border-bottom: none; }
+.puz-select, .puz-input {
+  background: #060d1c; color: #f1f5f9;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px;
+}
+.puz-input { width: 100%; max-width: 240px; }
+.chk-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: 7px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  font-size: 12px; cursor: pointer;
+}
+.chk-pill input { accent-color: #38bdf8; }
+.feedback {
+  margin-top: 10px; padding: 9px 12px; border-radius: 9px;
+  font-size: 13px; font-weight: 700; display: none;
+}
+.feedback.ok { display: block; background: rgba(6, 78, 59, 0.6); border: 1px solid #34d399; color: #a7f3d0; }
+.feedback.bad { display: block; background: rgba(127, 29, 29, 0.55); border: 1px solid #f87171; color: #fecaca; }
+.opt-card {
+  display: block; width: 100%; text-align: left;
+  padding: 9px 12px; margin: 6px 0; border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.8); color: #e2e8f0;
+  cursor: pointer; font-size: 13px;
+}
+.opt-card:hover { border-color: var(--accent); background: rgba(30, 58, 95, 0.55); }
+.opt-card.picked { border-color: var(--accent2); background: rgba(120, 53, 15, 0.45); color: #fef3c7; }
+.order-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin: 6px 0; border-radius: 10px;
+  background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(148,163,184,0.28);
+}
 
-  .feedback {
-    padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; margin-top: 10px;
-    border: 1px solid transparent;
-  }
-  .feedback.ok { background: rgba(16,185,129,0.16); border-color: var(--green); color: #a7f3d0; }
-  .feedback.err { background: rgba(244,63,94,0.16); border-color: var(--red); color: #fecdd3; }
+/* FLOOR MAP */
+.floor-band {
+  margin: 10px 0; padding: 10px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.floor-band-title {
+  font-size: 12px; font-weight: 800; color: var(--accent2); margin-bottom: 8px;
+}
+.map-nodes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px;
+}
+.map-node {
+  padding: 9px; border-radius: 10px; text-align: left;
+  background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1; cursor: pointer; font-size: 12px;
+}
+.map-node.current { border-color: var(--accent2); background: rgba(120, 53, 15, 0.48); color: #fef3c7; }
+.map-node.visited { border-color: rgba(56, 189, 248, 0.55); }
+.map-node.cleared { border-color: rgba(52, 211, 153, 0.75); }
 
-  /* 動畫 */
-  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
-  .blink { animation: blink 1.1s infinite; }
-  @keyframes rainFall { from { transform: translate(0,-40px); } to { transform: translate(-25px, 60px); } }
-  .rain { animation: rainFall 0.65s linear infinite; }
-  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  .spin-slow { transform-origin: center; animation: spinSlow 10s linear infinite; }
-  @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  .float-y { animation: floatY 3s ease-in-out infinite; }
+/* IMAGE MANAGER */
+.img-mgr-note {
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(120, 53, 15, 0.3); border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a; font-size: 12px; line-height: 1.55; margin-bottom: 12px;
+}
+.img-slot-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
+}
+.img-slot {
+  border: 1px dashed rgba(148, 163, 184, 0.42);
+  border-radius: 12px; padding: 8px; background: rgba(15, 23, 42, 0.8);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.img-slot.dragover { border-color: var(--accent2); background: rgba(30, 58, 95, 0.65); }
+.img-slot-thumb {
+  width: 100%; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden;
+  background: #020617; margin-bottom: 6px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  color: #64748b; font-size: 11px;
+}
+.img-slot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-slot-meta { font-size: 11px; line-height: 1.45; }
+.img-slot-actions { display: flex; gap: 5px; margin-top: 6px; }
+.img-slot-actions .btn { padding: 4px 8px; font-size: 11px; flex: 1; justify-content: center; }
 
-  /* Toast */
-  .toast-wrap {
-    position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
-    z-index: 120; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
-  }
-  .toast {
-    background: rgba(9, 20, 36, 0.96); border: 1px solid var(--cyan);
-    color: var(--text); padding: 8px 16px; border-radius: 999px;
-    font-size: 0.86rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-  }
-  .toast.ok { border-color: var(--green); color: #a7f3d0; }
-  .toast.err { border-color: var(--red); color: #fecdd3; }
+/* VICTORY PASS */
+.pass-card {
+  border: 2px solid #fbbf24;
+  border-radius: 16px; padding: 20px;
+  background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(30,58,138,0.68));
+  text-align: center;
+}
+.pass-card h3 { margin: 6px 0; font-size: 22px; color: #fde68a; }
+.pass-stamp {
+  display: inline-block; margin-top: 8px; padding: 4px 12px;
+  border-radius: 999px; border: 1px solid #34d399; color: #6ee7b7;
+  font-size: 12px; font-weight: 800;
+}
 
-  /* 氣密門開門 */
-  .gate-door { transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
-  .gate-open .gate-left { transform: translateX(-230px); }
-  .gate-open .gate-right { transform: translateX(230px); }
+/* TOAST */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+  z-index: 100; padding: 9px 16px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #f8fafc; font-size: 13px; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: all 0.25s ease;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.muted { color: var(--muted); font-size: 12px; }
+code.inline {
+  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148,163,184,0.28);
+  padding: 1px 6px; border-radius: 5px; font-size: 12px; color: #7dd3fc;
+}
+.slider-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.slider-row input[type=range] { flex: 1; accent-color: #38bdf8; }
+.table-mini { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+.table-mini th, .table-mini td {
+  border: 1px solid rgba(148, 163, 184, 0.22); padding: 6px 8px; text-align: left;
+}
+.table-mini th { background: rgba(30, 41, 59, 0.85); color: #bae6fd; }
 </style>
 </head>
 <body>
-<div class="app-shell">
-  <!-- 頂部工具列 -->
-  <header class="topbar">
-    <div class="tb-group">
-      <div class="brand"><span class="brand-dot"></span><span>數位方舟：LV.01</span></div>
-      <span class="room-badge" id="roomBadge">場景 01 / 10</span>
+  <!-- INTRO OVERLAY -->
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-card">
+      <div class="intro-kicker">DIGITAL ARK · SECTOR 01（CH.01）</div>
+      <h1>數位方舟：LV.01 數位科技的概念</h1>
+      <p>已升級「實景圖片雙引擎」：自動讀取 ./images/lv01_s1～s10.{jpg,jpeg,png,webp}，找不到圖片時無縫顯示內建 SVG 建築場景；保留完整 3 層樓雙向電梯邏輯與返回大廳連結。</p>
+      <div class="intro-meta">
+        <div class="intro-stat"><strong>10 大場景</strong>3 層樓雙向連通</div>
+        <div class="intro-stat"><strong>實景雙引擎</strong>自動讀取 images/</div>
+        <div class="intro-stat"><strong>9 道謎題</strong>4 枚核心記憶碎片</div>
+      </div>
+      <div class="intro-actions">
+        <button class="btn btn-primary" style="padding:10px 22px;font-size:15px;" onclick="startGame(false)">🚀 開始／繼續探索</button>
+        <a class="btn" style="padding:10px 18px;font-size:14px;" href="./index.html">← 返回總控大廳</a>
+      </div>
     </div>
-    <div class="tb-group">
-      <button class="btn" id="btnHub">🏠 15關大廳</button>
-      <button class="btn" id="btnMap">🗺️ 平面圖</button>
-      <button class="btn" id="btnNotes">📖 筆記本</button>
-      <button class="btn btn-amber" id="btnHint">💡 提示</button>
-      <button class="btn active" id="btnAudio">🔊 音效</button>
-      <button class="btn" id="btnSpeech">🗣️ 語音</button>
-      <button class="btn" id="btnTeacher">🛠️ 測試</button>
-      <button class="btn btn-red" id="btnReset">↺ 重置</button>
+  </div>
+
+  <!-- ELEVATOR TRANSITION -->
+  <div class="elevator-overlay" id="elevOverlay">
+    <div class="elev-num" id="elevNum">1F</div>
+    <div id="elevTxt" style="font-size:16px;color:#e2e8f0;font-weight:700;">移動中…</div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="./index.html">← 返回大廳</a>
+      <span class="brand-badge">LV.01 數位科技的概念</span>
+      <span class="floor-pill" id="floorBadge">1F · S1</span>
+      <span class="muted">進度：<strong id="progText" style="color:#6ee7b7;">0 / 9</strong></span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn" id="btnBgToggle" onclick="toggleBgMode()">🖼️ 優先實景圖</button>
+      <button class="btn" onclick="openImageManagerModal()">📂 實景圖片</button>
+      <button class="btn" id="btnHsToggle" onclick="toggleHotspots()">👁️ 熱點顯眼</button>
+      <button class="btn" onclick="openMapModal()">🗺️ 平面圖</button>
+      <button class="btn" onclick="openHintModal()">💡 提示</button>
+      <button class="btn" onclick="openNotesModal()">📓 筆記</button>
+      <button class="btn" onclick="speakCurrent()">🎙️ 導覽</button>
+      <button class="btn" id="btnSound" onclick="toggleSound()">🔊 音效開</button>
+      <button class="btn" onclick="openTeacherModal()">🎓 教師</button>
     </div>
   </header>
 
-  <!-- 中央 16:9 透視場景舞台 -->
-  <main class="stage-wrap">
-    <button class="nav-arrow left" id="btnPrev" title="往左走（上一個場景）">◀</button>
-    <div class="scene-frame" id="sceneFrame">
-      <div class="scene-hud-label" id="sceneHudLabel">場景 01｜封鎖的入口大廳（資料殘骸室）</div>
-      <div id="sceneCanvasWrap" style="width:100%;height:100%;"></div>
-      <div id="mrOverlay" class="mr-overlay hidden">
-        <div class="mr-banner">MR 混合實境掃描中 — 窗外顯示：350 Mbps / &lt; 2000 km</div>
+  <main class="app-wrap">
+    <!-- 16:9 STAGE -->
+    <section class="stage-card" aria-label="密室場景視窗">
+      <div class="stage-inner" id="stageInner">
+        <img id="bgPhoto" class="stage-layer" alt="場景實景背景" />
+        <div id="bgSvgWrap" class="stage-layer"></div>
+        <div id="photoVignette" class="stage-layer"></div>
+        <canvas id="fxCanvas" class="stage-layer"></canvas>
+        <div id="mrGridOverlay" class="stage-layer"></div>
+        <div id="hotspotLayer" class="stage-layer"></div>
       </div>
-    </div>
-    <button class="nav-arrow right" id="btnNext" title="往右走（下一個場景）">▶</button>
+
+      <!-- HUD -->
+      <div class="scene-hud-top">
+        <div class="scene-title-box">
+          <div class="st-id" id="stId">1F · 場景 S1</div>
+          <div class="st-name" id="stName">—</div>
+          <div class="st-desc" id="stDesc">—</div>
+        </div>
+        <div class="src-badge" id="srcBadge">🔍 偵測實景圖中…</div>
+      </div>
+
+      <!-- AIRLOCK DOOR ANIMATION -->
+      <div class="airlock-curtain" id="airlockCurtain">
+        <div class="airlock-door left">SECTOR OPEN</div>
+        <div class="airlock-door right">CLEAR</div>
+      </div>
+    </section>
+
+    <!-- LOWER DOCK -->
+    <section class="dock-grid">
+      <div class="dock-panel">
+        <div class="dock-title"><span>🚪 合理空間出口與電梯</span><span class="muted">點擊移動</span></div>
+        <div class="exits-row" id="exitsRow"></div>
+      </div>
+      <div class="dock-panel">
+        <div class="dock-title"><span>🎒 隨身道具欄</span><span class="muted">點擊可裝備</span></div>
+        <div class="items-row" id="itemsRow"></div>
+      </div>
+      <div class="dock-panel">
+        <div class="dock-title"><span>💎 核心記憶碎片（最終逃生門用）</span></div>
+        <div class="shards-row" id="shardsRow"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- 底部常駐道具欄 -->
-  <footer class="inv-bar">
-    <div class="inv-title">🎒 道具欄<br/><span style="font-weight:400;color:var(--text-dim);font-size:0.7rem;">點擊選取後使用</span></div>
-    <div class="inv-slots" id="invSlots"></div>
-    <div class="frag-bar">
-      <span style="font-size:0.74rem;color:var(--text-dim);margin-right:2px;">核心碎片</span>
-      <span class="frag-pill" id="frag_GIGO">GIGO</span>
-      <span class="frag-pill" id="frag_874">874</span>
-      <span class="frag-pill" id="frag_VLSI">VLSI</span>
-      <span class="frag-pill" id="frag_350">350</span>
-    </div>
-  </footer>
-</div>
-
-<!-- 懸停物件小標籤 -->
-<div id="hotspotTip" class="hotspot-tip hidden"></div>
-<div id="toastWrap" class="toast-wrap"></div>
-
-<!-- 通用物件特寫 / 互動 Modal -->
-<div id="modalBg" class="modal-bg hidden">
-  <div class="modal" id="modalBox">
-    <div class="modal-head">
-      <h3 id="modalTitle">檢視物件</h3>
-      <button class="btn" id="modalClose">✕ 關閉</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
-  </div>
-</div>
-
-<script>
-(() => {
-  "use strict";
-
-  /* =========================================================================
-   * LEVEL_REGISTRY：15 關擴充接口
-   * 未來新增 LV.02～LV.15 時，將對應關卡 unlocked 設為 true，
-   * 並填入該關卡的 scenes 陣列與 SVG 渲染函式即可。
-   * ========================================================================= */
-  const LEVEL_REGISTRY = [
-    { id: 1, title: "數位科技的概念", unlocked: true, sceneCount: 10 },
-    { id: 2, title: "數位化概念（待擴充）", unlocked: false, sceneCount: 0 },
-    { id: 3, title: "待擴充模組 03", unlocked: false, sceneCount: 0 },
-    { id: 4, title: "待擴充模組 04", unlocked: false, sceneCount: 0 },
-    { id: 5, title: "待擴充模組 05", unlocked: false, sceneCount: 0 },
-    { id: 6, title: "待擴充模組 06", unlocked: false, sceneCount: 0 },
-    { id: 7, title: "待擴充模組 07", unlocked: false, sceneCount: 0 },
-    { id: 8, title: "待擴充模組 08", unlocked: false, sceneCount: 0 },
-    { id: 9, title: "待擴充模組 09", unlocked: false, sceneCount: 0 },
-    { id: 10, title: "待擴充模組 10", unlocked: false, sceneCount: 0 },
-    { id: 11, title: "待擴充模組 11", unlocked: false, sceneCount: 0 },
-    { id: 12, title: "待擴充模組 12", unlocked: false, sceneCount: 0 },
-    { id: 13, title: "待擴充模組 13", unlocked: false, sceneCount: 0 },
-    { id: 14, title: "待擴充模組 14", unlocked: false, sceneCount: 0 },
-    { id: 15, title: "待擴充模組 15", unlocked: false, sceneCount: 0 }
-  ];
-
-  const SCENES_META = [
-    { id: 1, name: "封鎖的入口大廳", sub: "資料殘骸室", nar: "冷藍色的鋼鐵大廳紅燈閃爍。工作台散落著成績單，你需要分類資料與資訊，取出大廳磁卡刷開氣密門。" },
-    { id: 2, name: "I-P-O 數據鍊金機房", sub: "輸入→處理→輸出", nar: "巨大的輸送帶機房卡住了！輸入漏斗混進了亂碼廢料，導致圖表爆紅失真。找出垃圾進、垃圾出的縮寫來淨化它。" },
-    { id: 3, name: "月末薪資會計辦公室", sub: "批次處理室", nar: "暖黃色的復古辦公室裡，牆上日曆標記著 1 號發薪。把整月資料彙整後蓋章，一次批次計算完成吧。" },
-    { id: 4, name: "24H 銀行金庫提款走廊", sub: "即時處理室", nar: "窗外下著夜雨。這裡需要極短時間內立刻回應的即時處理系統。拾取金融卡、調校伺服器，再用 ATM 完成提款。" },
-    { id: 5, name: "深夜圖書館查詢區", sub: "交談式處理室", nar: "安靜的橡木圖書館。使用綠色復古終端機與電腦一問一答查詢解憂雜貨店的索書號，從書架抽出對應的假書。" },
-    { id: 6, name: "全台連線總部戰情室", sub: "分散式處理室", nar: "中央台灣全像地圖連接著分支機構 A、B、C。先就地處理並回傳總公司，再完成表一之二綜合辨識矩陣。" },
-    { id: 7, name: "科技時光博物館", sub: "第 1、2 世代展廳", nar: "幽暗典雅的展廳展示了第一代真空管與第二代電晶體。拉開燈光、拾取冷卻保險絲，並設定演化趨勢轉盤。" },
-    { id: 8, name: "矽晶潔淨無塵室", sub: "第 3、4 世代與 AI", nar: "明亮青白的無塵室。透過電子顯微鏡偷看矽晶圓上的刻字，排序四代元件並啟動第五代人工智慧全息艙。" },
-    { id: 9, name: "前沿量子與元宇宙觀景艙", sub: "未來科技展示廊", nar: "窗外是地球弧線與低軌衛星！戴上 MR 頭顯掃描隱藏數字，校正量子電腦與矽光子光路，解鎖星軌核心密碼卡。" },
-    { id: 10, name: "華泰未來出口廣場", sub: "核心逃生艙門", nar: "最後一道巨型氣密逃生門就在眼前！解開商店結帳與訂票素養保險栓，並組裝四重記憶碎片逃出數位方舟！" }
-  ];
-
-  const ITEMS_META = {
-    card: { name: "大廳磁卡", icon: "💳" },
-    usb: { name: "USB 隨身碟", icon: "💾" },
-    stamp: { name: "批次核准印章", icon: "Stamp".replace("Stamp","🔖") },
-    atmCard: { name: "晶片金融卡", icon: "🏦" },
-    brassKey: { name: "銅製轉接鑰匙", icon: "🗝️" },
-    fuse: { name: "冷卻保險絲", icon: "⚡" },
-    waferKey: { name: "超導晶圓鑰匙", icon: "🔷" },
-    starCard: { name: "星軌核心密碼卡", icon: "🛰️" }
-  };
-
-  const HINTS = {
-    1: ["先點「工作台成績單」觀察哪裡是資料、哪裡是資訊。", "點開中央「雙門鐵櫃」把 6 張卡分類，完成後會掉出大廳磁卡。", "選取底部「大廳磁卡」後點擊右側氣密門刷卡機即可前往場景 02。"],
-    2: ["點左下角「金屬維修櫃」可撿取 USB 隨身碟。", "點「紅色警告終端機」輸入垃圾進、垃圾出的英文縮寫：GIGO。", "選取底部「USB 隨身碟」後點擊右側輸出插槽儲存圖表，解鎖場景 03。"],
-    3: ["點「辦公桌抽屜」撿取批次核准印章，點「日曆」看月末彙整提示。", "點「分類公告板」勾選 4 個批次項目：薪資計算、統測閱卷、水電費、電信月底帳單。", "選取「批次核准印章」點擊大型批處理機台蓋章啟動，解鎖場景 04。"],
-    4: ["點 ATM 旁拾取「晶片金融卡」，點右上「雷達螢幕」看到密碼 2407。", "點「Server 機櫃」把 4 個開關都切到 ON（速度快、穩定高、高品質網路、資源控管 OS）。", "選取「晶片金融卡」點 ATM 提款機，輸入密碼 2407 完成即時扣款，解鎖場景 05。"],
-    5: ["點「CRT 終端機」查詢《解憂雜貨店》，得到索書號 874.57 4037D。", "點「高聳木書架」抽出 874.57 4037D 的空心假書，獲得碎片 874 與銅製轉接鑰匙。", "選取「銅製轉接鑰匙」點深處拱門鎖孔開啟場景 06。"],
-    6: ["分別點擊台灣地圖旁的分支機構 A、B、C 三台工作站，讓光流連回總公司。", "點牆上「表 1-2 綜合辨識矩陣」，完成 5 項生活實例勾選。", "提示：ATM 與跨館借閱皆為「即時＋交談＋分散」；網路訂票為「即時＋交談」。"],
-    7: ["點左牆總電源開關開燈，地面通風口旁拾取「冷卻保險絲」。", "兩櫃銘牌記載：第 1 代真空管、第 2 代電晶體。", "點「黃銅演化轉盤」：體積大→小、速度慢→快、耗電高→低、價格昂貴→便宜，並裝入保險絲。"],
-    8: ["點中央「電子顯微鏡」看到雷射刻字 VLSI，獲得第三片碎片 VLSI。", "點牆上「四世代排序槽」排出：真空管 → 電晶體 → IC → VLSI。", "點右側「第五代 AI 全息艙」通過驗證取得超導晶圓鑰匙，解鎖場景 09。"],
-    9: ["點「MR 頭顯」啟動 5 秒掃描，窗戶會浮現隱藏數字 350 與 <2000km！", "點「矽光子實驗台」旋轉 2 面鏡片讓雷射導向右側接收器；點量子電腦與油畫完成校正。", "點「Starlink 控制台」輸入 350 取得碎片 350 與星軌核心密碼卡，解鎖場景 10。"],
-    10: ["點左側「商店結帳櫃台」與右側「訂票終端」，解開左右兩道保險栓。", "點中央巨型逃生門，輸入四重碎片：GIGO / 874 / VLSI / 350。", "答對後氣密門左右滑開，可填寫姓名/班級/座號截圖通關電子通行證！"]
-  };
-
-  const STORE_KEY = "digital_ark_lv01_10scenes_v1";
-  const DEFAULT_STATE = () => ({
-    scene: 1,
-    maxUnlocked: 1,
-    teacherMode: false,
-    items: [], // 已拾取道具 ID
-    selectedItem: null,
-    fragments: [], // 'GIGO','874','VLSI','350'
-    doneScenes: {}, // {1:true,...}
-    flags: {}, // 細部機關狀態
-    errors: 0,
-    hintsUsed: 0,
-    hintTier: {},
-    elapsedSec: 0,
-    audioOn: true,
-    speechOn: false,
-    escaped: false,
-    playerInfo: "核心修復官"
-  });
-
-  let state = loadState();
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return DEFAULT_STATE();
-      return Object.assign(DEFAULT_STATE(), JSON.parse(raw));
-    } catch { return DEFAULT_STATE(); }
-  }
-  function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
-  }
-
-  /* 計時器 */
-  setInterval(() => {
-    if (!state.escaped) {
-      state.elapsedSec += 1;
-      if (state.elapsedSec % 10 === 0) saveState();
-    }
-  }, 1000);
-
-  /* Web Audio 合成音效 */
-  let actx = null;
-  function tone(freq, dur = 0.08, type = "sine", vol = 0.08, delay = 0) {
-    if (!state.audioOn) return;
-    try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      const now = actx.currentTime + delay;
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type; o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(vol, now + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      o.connect(g); g.connect(actx.destination);
-      o.start(now); o.stop(now + dur + 0.02);
-    } catch {}
-  }
-  const sfx = {
-    click: () => tone(520, 0.05, "triangle", 0.06),
-    pickup: () => { tone(587, 0.09, "sine", 0.08, 0); tone(880, 0.14, "sine", 0.09, 0.07); },
-    ok: () => { tone(523, 0.11, "triangle", 0.08, 0); tone(659, 0.11, "triangle", 0.08, 0.08); tone(784, 0.18, "triangle", 0.09, 0.16); },
-    err: () => { tone(190, 0.15, "sawtooth", 0.07, 0); tone(145, 0.18, "sawtooth", 0.07, 0.11); },
-    door: () => { tone(130, 0.4, "sawtooth", 0.07, 0); tone(220, 0.35, "triangle", 0.06, 0.12); tone(440, 0.35, "sine", 0.06, 0.25); },
-    win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, "triangle", 0.1, i * 0.12))
-  };
-
-  function speak(text) {
-    if (!("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-TW"; u.rate = 1.04;
-      window.speechSynthesis.speak(u);
-    } catch {}
-  }
-
-  /* 工具函式 */
-  const $ = (id) => document.getElementById(id);
-  function toast(msg, kind = "") {
-    const w = $("toastWrap");
-    if (!w) return;
-    const d = document.createElement("div");
-    d.className = "toast " + kind;
-    d.textContent = msg;
-    w.appendChild(d);
-    setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 260); }, 2400);
-  }
-  function addItem(id) {
-    if (!state.items.includes(id)) {
-      state.items.push(id);
-      sfx.pickup();
-      toast(`獲得道具：${ITEMS_META[id].icon} ${ITEMS_META[id].name}`, "ok");
-      saveState(); renderInventory();
-    }
-  }
-  function addFrag(code) {
-    if (!state.fragments.includes(code)) {
-      state.fragments.push(code);
-      toast(`獲得核心密碼碎片：[ ${code} ]`, "ok");
-      saveState(); renderInventory();
-    }
-  }
-  function unlockScene(num) {
-    if (num > state.maxUnlocked && num <= 10) state.maxUnlocked = num;
-    state.doneScenes[num - 1] = true;
-    saveState(); updateNav();
-  }
-  function requireItem(itemId, promptMsg) {
-    if (state.selectedItem === itemId) return true;
-    if (state.items.includes(itemId)) {
-      state.selectedItem = itemId;
-      renderInventory();
-      toast(`已自動選取：${ITEMS_META[itemId].name}`, "ok");
-      return true;
-    }
-    sfx.err();
-    toast(promptMsg || `需要先找到「${ITEMS_META[itemId].name}」`, "err");
-    return false;
-  }
-
-  function openModal(title, html, onReady) {
-    $("modalTitle").textContent = title;
-    $("modalBody").innerHTML = html;
-    $("modalBg").classList.remove("hidden");
-    if (typeof onReady === "function") onReady($("modalBody"));
-  }
-  function closeModal() {
-    $("modalBg").classList.add("hidden");
-    $("modalBody").innerHTML = "";
-  }
-
-  /* 底部道具欄渲染 */
-  function renderInventory() {
-    const wrap = $("invSlots");
-    const keys = Object.keys(ITEMS_META);
-    wrap.innerHTML = keys.map(k => {
-      const has = state.items.includes(k);
-      const sel = state.selectedItem === k;
-      return `<button class="inv-slot ${has ? "has-item" : ""} ${sel ? "selected" : ""}" data-item="${k}" ${has ? "" : "disabled"}>
-        <span style="font-size:1.15rem;">${has ? ITEMS_META[k].icon : "□"}</span>
-        <span>${has ? ITEMS_META[k].name : "未取得"}</span>
-      </button>`;
-    }).join("");
-    wrap.querySelectorAll(".inv-slot.has-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        sfx.click();
-        const k = btn.dataset.item;
-        state.selectedItem = state.selectedItem === k ? null : k;
-        renderInventory();
-      });
-    });
-    ["GIGO", "874", "VLSI", "350"].forEach(f => {
-      const el = $("frag_" + f);
-      if (el) el.classList.toggle("got", state.fragments.includes(f));
-    });
-  }
-
-  function updateNav() {
-    const meta = SCENES_META[state.scene - 1];
-    $("roomBadge").textContent = `場景 ${String(state.scene).padStart(2, "0")} / 10`;
-    $("sceneHudLabel").textContent = `場景 ${String(state.scene).padStart(2, "0")}｜${meta.name}（${meta.sub}）`;
-    $("btnPrev").disabled = state.scene <= 1;
-    $("btnNext").disabled = state.scene >= 10 || (!state.teacherMode && state.scene >= state.maxUnlocked);
-    $("btnAudio").classList.toggle("active", state.audioOn);
-    $("btnSpeech").classList.toggle("active", state.speechOn);
-    $("btnTeacher").classList.toggle("active", state.teacherMode);
-  }
-
-  function goScene(num) {
-    if (num < 1 || num > 10) return;
-    if (!state.teacherMode && num > state.maxUnlocked) {
-      sfx.err(); toast("這道門還鎖著，請先解開當前房間的機關！", "err"); return;
-    }
-    const frame = $("sceneFrame");
-    frame.classList.add("fading");
-    setTimeout(() => {
-      state.scene = num;
-      saveState();
-      updateNav();
-      renderCurrentScene();
-      frame.classList.remove("fading");
-      if (state.speechOn) speak(SCENES_META[num - 1].nar);
-    }, 180);
-  }
-
-  /* 懸停熱區 Tooltip 綁定 */
-  function bindHotspots(svgEl, handlers) {
-    const tip = $("hotspotTip");
-    svgEl.querySelectorAll(".hs").forEach(el => {
-      const id = el.dataset.hs;
-      const label = el.dataset.label || "";
-      el.addEventListener("mousemove", (e) => {
-        if (!label) return;
-        tip.textContent = label;
-        tip.style.left = e.clientX + "px";
-        tip.style.top = e.clientY + "px";
-        tip.classList.remove("hidden");
-      });
-      el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
-      el.addEventListener("click", () => {
-        tip.classList.add("hidden");
-        if (handlers[id]) handlers[id]();
-      });
-    });
-  }
-
-  /* 共用房間骨架 helper */
-  function roomBase(ceiling, wall, sideWall, floor, accent) {
-    return `
-      <!-- 天花板 -->
-      <polygon points="0,0 1280,0 1090,120 190,120" fill="${ceiling}"/>
-      <!-- 後牆 -->
-      <rect x="190" y="120" width="900" height="420" fill="${wall}"/>
-      <!-- 左牆 -->
-      <polygon points="0,0 190,120 190,540 0,720" fill="${sideWall}"/>
-      <!-- 右牆 -->
-      <polygon points="1280,0 1090,120 1090,540 1280,720" fill="${sideWall}"/>
-      <!-- 地板 -->
-      <polygon points="0,720 190,540 1090,540 1280,720" fill="${floor}"/>
-      <!-- 踢腳板 -->
-      <rect x="190" y="528" width="900" height="12" fill="rgba(0,0,0,0.45)"/>
-      <line x1="190" y1="540" x2="1090" y2="540" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
-      <!-- 地板透視線 -->
-      <line x1="370" y1="540" x2="220" y2="720" stroke="${accent}" stroke-opacity="0.14"/>
-      <line x1="640" y1="540" x2="640" y2="720" stroke="${accent}" stroke-opacity="0.14"/>
-      <line x1="910" y1="540" x2="1060" y2="720" stroke="${accent}" stroke-opacity="0.14"/>
-    `;
-  }
-
-  /* =========================================================================
-   * 10 大手繪透視 SVG 場景渲染器
-   * ========================================================================= */
-  function renderCurrentScene() {
-    const wrap = $("sceneCanvasWrap");
-    const fn = SCENE_FUNCS[state.scene];
-    if (fn) fn(wrap);
-  }
-
-  const SCENE_FUNCS = {
-    /* -------------------- 場景 01：封鎖的入口大廳 -------------------- */
-    1: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="s1Warn" cx="50%" cy="0%" r="70%"><stop offset="0%" stop-color="${f.s1Door ? '#10b981' : '#f43f5e'}" stop-opacity="0.35"/><stop offset="100%" stop-color="#07111f" stop-opacity="0"/></radialGradient>
-        </defs>
-        ${roomBase("#0b182b","#10233d","#0c1b30","#0a1626","#22d3ee")}
-        <rect x="0" y="0" width="1280" height="720" fill="url(#s1Warn)" pointer-events="none"/>
-        <!-- 天花板警示燈 -->
-        <rect x="550" y="25" width="180" height="18" rx="9" fill="#0f253f" stroke="#334155"/>
-        <circle cx="640" cy="34" r="10" fill="${f.s1Door ? '#10b981' : '#f43f5e'}" class="blink"/>
-        <!-- 牆上簡報板 -->
-        <g class="hs" data-hs="board" data-label="📋 牆上簡報板（表 1-1 整理提示）">
-          <rect x="260" y="165" width="210" height="140" rx="8" fill="#0b1f36" stroke="#22d3ee" stroke-width="3"/>
-          <text x="365" y="198" text-anchor="middle" fill="#67e8f9" font-size="16" font-weight="bold">DATA → INFO</text>
-          <line x1="285" y1="215" x2="445" y2="215" stroke="#22d3ee" stroke-opacity="0.4"/>
-          <text x="285" y="242" fill="#cbd5e1" font-size="13">• 原始事實 = 資料</text>
-          <text x="285" y="268" fill="#cbd5e1" font-size="13">• 處理後決策 = 資訊</text>
-          <text x="285" y="292" fill="#fcd34d" font-size="12">表 1-1 參考對照</text>
-        </g>
-        <!-- 左側工作台與成績單 -->
-        <polygon points="150,520 430,520 465,610 110,610" fill="#1e3552" stroke="#475569"/>
-        <rect x="130" y="610" width="315" height="65" fill="#101f33"/>
-        <g class="hs" data-hs="paper" data-label="📄 檢視：散落的原始成績單">
-          <rect x="200" y="535" width="95" height="58" rx="4" fill="#f8fafc" stroke="#94a3b8" transform="rotate(-7 247 564)"/>
-          <line x1="214" y1="548" x2="275" y2="540" stroke="#ef4444" stroke-width="3"/>
-          <text x="214" y="568" fill="#1e293b" font-size="11" font-weight="bold" transform="rotate(-7 247 564)">成績單 10/50/60</text>
-        </g>
-        <!-- 中央雙門分類鐵櫃 -->
-        <g class="hs ${f.s1Cabinet ? 'done-glow' : ''}" data-hs="cabinet" data-label="🗄️ 雙門資料分類鐵櫃（點開機關）">
-          <rect x="520" y="245" width="230" height="295" rx="8" fill="#1c3048" stroke="${f.s1Cabinet ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <line x1="635" y1="245" x2="635" y2="540" stroke="#091526" stroke-width="4"/>
-          <rect x="540" y="275" width="75" height="32" rx="4" fill="#0b182b"/><text x="577" y="296" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="bold">DATA</text>
-          <rect x="655" y="275" width="75" height="32" rx="4" fill="#0b182b"/><text x="692" y="296" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="bold">INFO</text>
-          <circle cx="620" cy="400" r="6" fill="#cbd5e1"/><circle cx="650" cy="400" r="6" fill="#cbd5e1"/>
-          <text x="635" y="518" text-anchor="middle" fill="${f.s1Cabinet ? '#6ee7b7' : '#fcd34d'}" font-size="13" font-weight="bold">${f.s1Cabinet ? '✓ 已開啟（磁卡已掉出）' : '點擊分類解鎖'}</text>
-        </g>
-        <!-- 右側氣密鋼門 -->
-        <g class="hs ${f.s1Door ? 'done-glow' : ''}" data-hs="door" data-label="${f.s1Door ? '🚪 點擊進入場景 02' : '🚪 氣密鋼門（需要大廳磁卡）'}">
-          <rect x="850" y="195" width="180" height="345" rx="10" fill="#162942" stroke="${f.s1Door ? '#10b981' : '#475569'}" stroke-width="5"/>
-          <rect x="875" y="235" width="130" height="80" rx="6" fill="#081629" stroke="${f.s1Door ? '#10b981' : '#22d3ee'}" stroke-opacity="0.5"/>
-          <text x="940" y="282" text-anchor="middle" fill="${f.s1Door ? '#6ee7b7' : '#fda4af'}" font-size="18" font-family="monospace" font-weight="bold">${f.s1Door ? 'OPEN' : 'LOCKED'}</text>
-        </g>
-        <!-- 刷卡機 -->
-        <g class="hs" data-hs="reader" data-label="💳 門禁刷卡機（使用大廳磁卡）">
-          <rect x="802" y="340" width="38" height="62" rx="6" fill="#0f172a" stroke="${f.s1Door ? '#10b981' : '#f43f5e'}" stroke-width="3"/>
-          <circle cx="821" cy="358" r="6" fill="${f.s1Door ? '#10b981' : '#f43f5e'}" class="blink"/>
-          <rect x="812" y="374" width="18" height="18" rx="3" fill="#1e293b"/>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        paper: () => openModal("📄 工作台上的原始成績單", `<p>你拿起散落的紙本成績單，上面用紅筆圈了起來：</p><div style="background:#f8fafc;color:#0f172a;padding:14px;border-radius:10px;font-family:var(--mono);"><strong>原始紀錄（客觀事實・沒有特定意義）：</strong><br/>• 怡惠：10 分<br/>• 芳雯：50 分<br/>• 建國：60 分<hr/><strong>彙整計算後（有用資訊・可協助決策）：</strong><br/>• 全班平均 40 分 → 平均不及格 → <strong>有必要進行補救教學！</strong></div>`),
-        board: () => openModal("📋 牆上簡報板（表 1-1 重點）", `<p><strong>資料 (Data)：</strong>記錄事實的文字、數字或符號，無法直接協助決策。</p><p><strong>資訊 (Information)：</strong>資料經過有系統的「輸入 → 處理 → 輸出」後產生的結果，能幫助決策。</p>`),
-        cabinet: () => {
-          if (state.flags.s1Cabinet) { toast("鐵櫃已打開，大廳磁卡已收入道具欄。", "ok"); return; }
-          const cards = [
-            { id:"c1", t:"怡惠 10 分", a:"d" },{ id:"c2", t:"芳雯 50 分", a:"d" },{ id:"c3", t:"建國 60 分", a:"d" },
-            { id:"c4", t:"全班平均 40 分", a:"i" },{ id:"c5", t:"該班平均不及格", a:"i" },{ id:"c6", t:"有必要進行補救教學", a:"i" }
-          ];
-          const assign = {}; let pick = null;
-          openModal("🗄️ 雙門資料分類鐵櫃", `<p style="margin-top:0;font-size:0.9rem;">點擊下方卡片選取，再點擊「原始資料」或「有用資訊」抽屜投入：</p><div id="mPool" style="display:flex;flex-wrap:wrap;gap:7px;min-height:46px;padding:8px;background:#071222;border-radius:8px;"></div><div class="grid-2" style="margin-top:10px;"><div class="dropzone" id="mD"><strong>📥 原始資料 (DATA)</strong><div id="mDBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div></div><div class="dropzone" id="mI"><strong>📊 有用資訊 (INFO)</strong><div id="mIBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div></div></div><button class="btn btn-primary" style="margin-top:12px;" id="mCheck">驗證分類並開啟鐵櫃</button><div id="mMsg"></div>`, (mb) => {
-            const draw = () => {
-              mb.querySelector("#mPool").innerHTML = "";
-              mb.querySelector("#mDBox").innerHTML = "";
-              mb.querySelector("#mIBox").innerHTML = "";
-              cards.forEach(c => {
-                const b = document.createElement("button");
-                b.className = "chip" + (pick === c.id ? " selected" : "");
-                b.textContent = c.t;
-                b.onclick = (e) => {
-                  e.stopPropagation(); sfx.click();
-                  if (assign[c.id]) { delete assign[c.id]; pick = null; } else pick = pick === c.id ? null : c.id;
-                  draw();
-                };
-                const target = assign[c.id] === "d" ? "#mDBox" : assign[c.id] === "i" ? "#mIBox" : "#mPool";
-                mb.querySelector(target).appendChild(b);
-              });
-            };
-            mb.querySelector("#mD").onclick = () => { if (pick) { assign[pick] = "d"; pick = null; sfx.click(); draw(); } };
-            mb.querySelector("#mI").onclick = () => { if (pick) { assign[pick] = "i"; pick = null; sfx.click(); draw(); } };
-            mb.querySelector("#mCheck").onclick = () => {
-              if (Object.keys(assign).length < 6) { mb.querySelector("#mMsg").innerHTML = `<div class="feedback err">請先放入全部 6 張卡片。</div>`; return; }
-              if (cards.every(c => assign[c.id] === c.a)) {
-                state.flags.s1Cabinet = true; sfx.ok();
-                addItem("card"); closeModal(); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#mMsg").innerHTML = `<div class="feedback err">有卡片放錯抽屜囉！提示：單純個人分數是資料，平均與決策建議才是資訊。</div>`;
-              }
-            };
-            draw();
-          });
-        },
-        reader: () => {
-          if (state.flags.s1Door) { goScene(2); return; }
-          if (requireItem("card", "刷卡機紅燈閃爍，請先打開中央鐵櫃取得「大廳磁卡」！")) {
-            state.flags.s1Door = true; sfx.door(); unlockScene(2);
-            toast("嗶！大廳氣密門已解鎖，可前往場景 02！", "ok");
-            renderCurrentScene();
-          }
-        },
-        door: () => { if (state.flags.s1Door) goScene(2); else toast("門已鎖死，請使用右側刷卡機。", "err"); }
-      });
-    },
-
-    /* -------------------- 場景 02：I-P-O 數據鍊金機房 -------------------- */
-    2: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#0e1a26","#15283a","#10202e","#0d1722","#f59e0b")}
-        <!-- 巨型 I-P-O 管線背景 -->
-        <rect x="250" y="340" width="780" height="32" rx="16" fill="#1e293b" stroke="#475569" stroke-width="3"/>
-        <rect x="250" y="348" width="780" height="16" fill="${f.s2Gigo ? '#10b981' : '#f43f5e'}" fill-opacity="0.45"/>
-        <!-- 輸入漏斗 -->
-        <g class="hs" data-hs="funnel" data-label="📥 輸入漏斗（卡著亂碼紙團）">
-          <polygon points="240,190 420,190 365,340 295,340" fill="#1e3a52" stroke="#22d3ee" stroke-width="3"/>
-          <text x="330" y="255" text-anchor="middle" fill="#a5f3fc" font-size="18" font-weight="bold">INPUT</text>
-          ${f.s2Gigo ? '' : '<circle cx="330" cy="308" r="16" fill="#f43f5e" class="blink"/>'}
-        </g>
-        <!-- 中央處理機 + 長條圖螢幕 -->
-        <rect x="520" y="150" width="240" height="165" rx="10" fill="#061220" stroke="${f.s2Gigo ? '#10b981' : '#f43f5e'}" stroke-width="4"/>
-        <text x="640" y="180" text-anchor="middle" fill="${f.s2Gigo ? '#6ee7b7' : '#fda4af'}" font-size="14" font-family="monospace">${f.s2Gigo ? '圖表正常 (國英數史地)' : 'ERR: GIGO 污染失真'}</text>
-        <rect x="550" y="215" width="26" height="${f.s2Gigo ? 75 : 30}" fill="#f59e0b"/>
-        <rect x="588" y="225" width="26" height="${f.s2Gigo ? 65 : 22}" fill="#ec4899"/>
-        <rect x="626" y="235" width="26" height="${f.s2Gigo ? 55 : 18}" fill="#22d3ee"/>
-        <rect x="664" y="198" width="26" height="${f.s2Gigo ? 92 : 95}" fill="#10b981"/>
-        <rect x="702" y="210" width="26" height="${f.s2Gigo ? 80 : 35}" fill="#a855f7"/>
-        <rect x="530" y="315" width="220" height="110" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
-        <text x="640" y="378" text-anchor="middle" fill="#fcd34d" font-size="18" font-weight="bold">PROCESS</text>
-        <!-- 輸出機與 USB 插槽 -->
-        <g class="hs ${f.s2Usb ? 'done-glow' : ''}" data-hs="outSlot" data-label="💾 輸出插槽（插入 USB 隨身碟）">
-          <rect x="850" y="240" width="165" height="240" rx="10" fill="#1b3044" stroke="${f.s2Usb ? '#10b981' : '#22d3ee'}" stroke-width="3"/>
-          <text x="932" y="280" text-anchor="middle" fill="#a5f3fc" font-size="16" font-weight="bold">OUTPUT</text>
-          <rect x="892" y="355" width="80" height="26" rx="5" fill="#061220" stroke="#f59e0b"/>
-          <text x="932" y="373" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="monospace">USB SLOT</text>
-        </g>
-        <!-- 左下維修櫃 -->
-        <g class="hs" data-hs="toolbox" data-label="🧰 金屬維修櫃（開啟搜尋道具）">
-          <rect x="235" y="455" width="150" height="90" rx="6" fill="#2c3e50" stroke="#94a3b8" stroke-width="3"/>
-          <rect x="285" y="490" width="50" height="12" rx="4" fill="#cbd5e1"/>
-        </g>
-        <!-- 牆邊紅色警告終端機 -->
-        <g class="hs ${f.s2Gigo ? 'done-glow' : ''}" data-hs="term" data-label="🖥️ 紅色警告終端機（輸入淨化縮寫）">
-          <rect x="435" y="435" width="120" height="105" rx="8" fill="#1c0f16" stroke="${f.s2Gigo ? '#10b981' : '#f43f5e'}" stroke-width="3"/>
-          <text x="495" y="478" text-anchor="middle" fill="${f.s2Gigo ? '#6ee7b7' : '#fda4af'}" font-size="15" font-family="monospace" font-weight="bold">${f.s2Gigo ? 'CLEAR' : 'GIGO?'}</text>
-          <text x="495" y="505" text-anchor="middle" fill="#cbd5e1" font-size="11">點擊解謎</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        funnel: () => openModal("📥 輸入漏斗特寫", `<p>你探頭一看，漏斗裡卡著錯誤的廢料紙團，導致「處理」後的「輸出」圖表全部失真！這就是電腦小辭典提到的 <strong>Garbage In, Garbage Out（垃圾進、垃圾出）</strong>。</p>`),
-        toolbox: () => {
-          if (state.items.includes("usb")) { toast("維修櫃裡已經空了。", "ok"); return; }
-          addItem("usb");
-          openModal("🧰 金屬維修櫃", `<p>你拉開櫃門，在工具布底下找到一支 <strong>💾 USB 隨身碟</strong>！可以用來儲存處理完成的全班成績圖表。</p>`);
-        },
-        term: () => {
-          if (state.flags.s2Gigo) { toast("系統已淨化完成！", "ok"); return; }
-          openModal("🖥️ 警告終端機：輸入淨化密碼", `<p>「輸入不正確的資料就會產生不正確的資訊」，請輸入此現象的 4 字英文縮寫：</p><input id="gigoIn" class="input-ctrl" placeholder="4 字英文" maxlength="4" style="text-transform:uppercase;"/><button class="btn btn-primary" id="gigoBtn" style="margin-left:8px;">執行淨化</button><div id="gigoMsg"></div>`, (mb) => {
-            mb.querySelector("#gigoBtn").onclick = () => {
-              const v = mb.querySelector("#gigoIn").value.trim().toUpperCase();
-              if (v === "GIGO") {
-                state.flags.s2Gigo = true; sfx.ok(); addFrag("GIGO"); closeModal(); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#gigoMsg").innerHTML = `<div class="feedback err">錯誤！提示：Garbage In, Garbage Out 的首字母縮寫。</div>`;
-              }
-            };
-          });
-        },
-        outSlot: () => {
-          if (!state.flags.s2Gigo) { sfx.err(); toast("請先從紅色終端機清除 GIGO 污染！", "err"); return; }
-          if (requireItem("usb", "請先打開左下角維修櫃取得「USB 隨身碟」！")) {
-            state.flags.s2Usb = true; sfx.door(); unlockScene(3);
-            toast("正確成績圖表已儲存至 USB！場景 03 已解鎖。", "ok");
-            renderCurrentScene();
-          }
-        }
-      });
-    },
-
-    /* -------------------- 場景 03：月末薪資會計辦公室 -------------------- */
-    3: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#3d2b1f","#4f3928","#3b281b","#2c1d13","#f59e0b")}
-        <!-- 暖黃日曆牆 -->
-        <g class="hs" data-hs="cal" data-label="📅 大型日曆牆（點擊翻至 30 日）">
-          <rect x="240" y="155" width="165" height="175" rx="8" fill="#fef3c7" stroke="#92400e" stroke-width="4"/>
-          <rect x="240" y="155" width="165" height="36" fill="#dc2626"/>
-          <text x="322" y="179" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">月末日曆</text>
-          <text x="322" y="268" text-anchor="middle" fill="#7f1d1d" font-size="60" font-weight="bold">${f.s3Cal ? '30' : '1'}</text>
-          <text x="322" y="310" text-anchor="middle" fill="#92400e" font-size="13">${f.s3Cal ? '月末一次彙整！' : '點擊翻頁'}</text>
-        </g>
-        <!-- 分類公告板 -->
-        <g class="hs ${f.s3Board ? 'done-glow' : ''}" data-hs="board" data-label="📌 業務分類公告板（批次處理機關）">
-          <rect x="465" y="155" width="320" height="190" rx="8" fill="#78350f" stroke="${f.s3Board ? '#10b981' : '#fcd34d'}" stroke-width="4"/>
-          <rect x="480" y="170" width="290" height="160" fill="#fde68a"/>
-          <text x="625" y="210" text-anchor="middle" fill="#451a03" font-size="18" font-weight="bold">批次處理業務清單</text>
-          <text x="625" y="255" text-anchor="middle" fill="#78350f" font-size="15">${f.s3Board ? '✓ 已核對完成，機台待命' : '點擊勾選批次項目'}</text>
-        </g>
-        <!-- 木質辦公桌與抽屜 -->
-        <rect x="210" y="455" width="360" height="125" rx="6" fill="#5c3a21" stroke="#2e1a0e" stroke-width="3"/>
-        <ellipse cx="290" cy="445" rx="38" ry="12" fill="#10b981" fill-opacity="0.7"/>
-        <g class="hs" data-hs="drawer" data-label="🗄️ 辦公桌抽屜（搜尋核准印章）">
-          <rect x="330" y="480" width="180" height="75" rx="5" fill="#4a2c17" stroke="#fcd34d" stroke-width="2"/>
-          <rect x="395" y="512" width="50" height="10" rx="3" fill="#fcd34d"/>
-        </g>
-        <!-- 大型打卡批處理機 -->
-        <g class="hs ${f.s3Done ? 'done-glow' : ''}" data-hs="machine" data-label="🖨️ 批處理機台（使用核准印章啟動）">
-          <rect x="780" y="280" width="240" height="270" rx="12" fill="#334155" stroke="${f.s3Done ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <rect x="815" y="315" width="170" height="70" rx="6" fill="#0f172a"/>
-          <text x="900" y="357" text-anchor="middle" fill="${f.s3Done ? '#6ee7b7' : '#fcd34d'}" font-size="16" font-family="monospace">${f.s3Done ? 'BATCH OK' : 'READY?'}</text>
-          <rect x="835" y="425" width="130" height="22" rx="4" fill="#cbd5e1"/>
-          <text x="900" y="490" text-anchor="middle" fill="#e2e8f0" font-size="13">點擊蓋章啟動</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        cal: () => { state.flags.s3Cal = true; sfx.click(); toast("翻至 30 日：月底一次彙整計算薪資！", "ok"); renderCurrentScene(); },
-        drawer: () => {
-          addItem("stamp");
-          openModal("🗄️ 辦公桌抽屜", `<p>你拉開抽屜找到 <strong>🔖 批次核准印章</strong>，旁邊還有水電費帳單、統測電腦閱卷卡與戶口普查表——這些都是「先彙集資料、再一次處理」的批次處理實例！</p>`);
-        },
-        board: () => {
-          const opts = [
-            { id:"o1", t:"企業月底薪資計算", ok:true },{ id:"o2", t:"統測考試電腦閱卷", ok:true },
-            { id:"o3", t:"水電費帳單印製", ok:true },{ id:"o4", t:"電信公司月底帳單", ok:true },
-            { id:"o5", t:"銀行 ATM 即時提款", ok:false },{ id:"o6", t:"飛機訂票系統", ok:false }
-          ];
-          openModal("📌 勾選所有屬於「批次處理」的業務", `<div style="display:flex;flex-direction:column;gap:8px;">${opts.map(o => `<label style="padding:8px;background:#0f2036;border-radius:8px;display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" value="${o.id}"/> ${o.t}</label>`).join("")}</div><button class="btn btn-primary" id="bCheck" style="margin-top:12px;">核對公告板</button><div id="bMsg"></div>`, (mb) => {
-            mb.querySelector("#bCheck").onclick = () => {
-              const checked = Array.from(mb.querySelectorAll("input:checked")).map(x => x.value);
-              const ans = opts.filter(o => o.ok).map(o => o.id);
-              if (checked.sort().join(",") === ans.sort().join(",")) {
-                state.flags.s3Board = true; sfx.ok(); closeModal(); toast("批次分類正確！機台已進入待命狀態。", "ok"); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#bMsg").innerHTML = `<div class="feedback err">勾選有誤！提示：ATM 與飛機訂票需要立即回應，不屬於批次處理。</div>`;
-              }
-            };
-          });
-        },
-        machine: () => {
-          if (!state.flags.s3Board) { sfx.err(); toast("請先完成牆面「業務分類公告板」核對！", "err"); return; }
-          if (requireItem("stamp", "請先拉開辦公桌抽屜取得「批次核准印章」！")) {
-            state.flags.s3Done = true; sfx.door(); unlockScene(4);
-            toast("蓋章成功！整月出缺勤一次計算完成，場景 04 已解鎖。", "ok");
-            renderCurrentScene();
-          }
-        }
-      });
-    },
-
-    /* -------------------- 場景 04：24H 銀行金庫提款走廊 -------------------- */
-    4: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#061322","#0b1d33","#081728","#05101d","#38bdf8")}
-        <!-- 雨夜玻璃窗 -->
-        <rect x="470" y="150" width="320" height="240" rx="8" fill="#04101f" stroke="#38bdf8" stroke-width="3"/>
-        <g stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2" class="rain">
-          <line x1="510" y1="160" x2="495" y2="230"/><line x1="580" y1="190" x2="565" y2="270"/>
-          <line x1="660" y1="155" x2="645" y2="245"/><line x1="730" y1="180" x2="715" y2="260"/>
-        </g>
-        <!-- Server 機櫃 -->
-        <g class="hs ${f.s4Srv ? 'done-glow' : ''}" data-hs="server" data-label="🖥️ Server 機櫃（即時處理規格開關）">
-          <rect x="235" y="190" width="165" height="340" rx="8" fill="#0f172a" stroke="${f.s4Srv ? '#10b981' : '#38bdf8'}" stroke-width="3"/>
-          <circle cx="270" cy="240" r="7" fill="${f.s4Srv ? '#10b981' : '#f59e0b'}" class="blink"/>
-          <circle cx="270" cy="280" r="7" fill="${f.s4Srv ? '#10b981' : '#38bdf8'}" class="blink"/>
-          <circle cx="270" cy="320" r="7" fill="${f.s4Srv ? '#10b981' : '#f43f5e'}" class="blink"/>
-          <text x="317" y="495" text-anchor="middle" fill="#cbd5e1" font-size="13">Server 檢修</text>
-        </g>
-        <!-- 右上角雷達螢幕 -->
-        <g class="hs" data-hs="radar" data-label="📡 飛航管制雷達（查看密碼線索）">
-          <rect x="840" y="150" width="210" height="125" rx="8" fill="#051c2c" stroke="#22d3ee" stroke-width="3"/>
-          <circle cx="905" cy="212" r="40" fill="none" stroke="#10b981" stroke-width="2" class="spin-slow" stroke-dasharray="14 6"/>
-          <text x="995" y="205" text-anchor="middle" fill="#6ee7b7" font-size="15" font-family="monospace">0.02s</text>
-          <text x="995" y="230" text-anchor="middle" fill="#fcd34d" font-size="13" font-family="monospace">PIN:2407</text>
-        </g>
-        <!-- ATM 提款機 -->
-        <g class="hs ${f.s4Atm ? 'done-glow' : ''}" data-hs="atm" data-label="🏧 ATM 提款機（插入晶片金融卡）">
-          <rect x="860" y="305" width="175" height="240" rx="10" fill="#1e3a5f" stroke="${f.s4Atm ? '#10b981' : '#38bdf8'}" stroke-width="4"/>
-          <rect x="888" y="335" width="120" height="75" rx="6" fill="#0284c7"/>
-          <text x="948" y="378" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">ATM</text>
-          <rect x="900" y="440" width="96" height="18" rx="3" fill="#0f172a"/>
-        </g>
-        <!-- 地上遺落的金融卡 -->
-        ${state.items.includes("atmCard") ? "" : `<g class="hs float-y" data-hs="floorCard" data-label="🏦 拾取遺落的晶片金融卡">
-          <rect x="765" y="555" width="66" height="42" rx="5" fill="#fbbf24" stroke="#fff" stroke-width="2" transform="rotate(-10 798 576)"/>
-          <rect x="775" y="566" width="14" height="12" fill="#92400e" transform="rotate(-10 798 576)"/>
-        </g>`}
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        floorCard: () => { addItem("atmCard"); renderCurrentScene(); },
-        radar: () => openModal("📡 飛航管制雷達與核能監控", `<p><strong>即時處理 (Real-time Processing)：</strong>使用者輸入後，電腦在極短時間內（數百萬分之一秒至數秒）立即回應。</p><p style="font-family:var(--mono);font-size:1.25rem;color:var(--amber);">ATM 臨時驗證密碼：<strong>2407</strong></p>`),
-        server: () => {
-          const items = ["處理速度快的電腦", "穩定性高的軟體", "高品質通訊網路", "可控制資源運作的作業系統"];
-          openModal("🖥️ Server 機櫃即時規格開關", `<p>請勾選啟動「即時處理系統」必備的 4 項硬體與軟體條件：</p><div style="display:flex;flex-direction:column;gap:8px;">${items.map(t => `<label style="padding:8px;background:#0f2036;border-radius:8px;display:flex;gap:8px;align-items:center;"><input type="checkbox" checked/> ${t}</label>`).join("")}</div><button class="btn btn-primary" id="srvOk" style="margin-top:12px;">全部切換至 ON</button>`, (mb) => {
-            mb.querySelector("#srvOk").onclick = () => {
-              state.flags.s4Srv = true; sfx.ok(); closeModal(); toast("伺服器藍光全亮，即時系統就緒！", "ok"); renderCurrentScene();
-            };
-          });
-        },
-        atm: () => {
-          if (!state.flags.s4Srv) { sfx.err(); toast("請先點左側 Server 機櫃開啟即時系統！", "err"); return; }
-          if (!requireItem("atmCard", "請先拾取 ATM 旁地上的「晶片金融卡」！")) return;
-          openModal("🏧 ATM 即時提款驗證", `<p>晶片金融卡已讀取，請輸入雷達螢幕顯示的 4 碼密碼：</p><input id="atmPin" class="input-ctrl" maxlength="4" placeholder="4 碼數字"/><button class="btn btn-primary" id="atmGo" style="margin-left:8px;">立即扣款</button><div id="atmMsg"></div>`, (mb) => {
-            mb.querySelector("#atmGo").onclick = () => {
-              if (mb.querySelector("#atmPin").value.trim() === "2407") {
-                state.flags.s4Atm = true; sfx.door(); unlockScene(5); closeModal();
-                toast("即時扣款成功！吐出現鈔並開啟場景 05。", "ok"); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#atmMsg").innerHTML = `<div class="feedback err">密碼錯誤！提示：點擊右上角雷達螢幕。</div>`;
-              }
-            };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 05：深夜圖書館查詢區 -------------------- */
-    5: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#241811","#362419","#2b1c13","#1d130d","#fbbf24")}
-        <!-- 左右木頭書架 -->
-        <g class="hs" data-hs="shelf" data-label="📚 高聳木書架（抽出對應索書號書籍）">
-          <rect x="215" y="140" width="210" height="390" fill="#4a2e1b" stroke="#24150c" stroke-width="4"/>
-          <rect x="235" y="190" width="170" height="55" fill="#2e1b0e"/>
-          <rect x="245" y="198" width="22" height="45" fill="#dc2626"/>
-          <rect x="272" y="198" width="24" height="45" fill="#2563eb"/>
-          <rect x="302" y="198" width="22" height="45" fill="#16a34a"/>
-          <rect x="330" y="198" width="28" height="45" fill="#f59e0b"/>
-          <text x="320" y="510" text-anchor="middle" fill="#fde68a" font-size="13">點擊搜尋書架</text>
-        </g>
-        <!-- 拱門與鎖孔 -->
-        <g class="hs ${f.s5Door ? 'done-glow' : ''}" data-hs="arch" data-label="🗝️ 深處拱門鎖孔（使用銅製轉接鑰匙）">
-          <path d="M880 540 L880 260 A80 80 0 0 1 1040 260 L1040 540 Z" fill="#1a120b" stroke="${f.s5Door ? '#10b981' : '#d97706'}" stroke-width="5"/>
-          <circle cx="1010" cy="410" r="10" fill="${f.s5Door ? '#10b981' : '#fbbf24'}"/>
-        </g>
-        <!-- 閱覽桌與復古 CRT -->
-        <rect x="470" y="450" width="350" height="105" rx="8" fill="#5c3a21" stroke="#2a190d" stroke-width="3"/>
-        <g class="hs" data-hs="crt" data-label="🖥️ 復古 CRT 館藏查詢終端">
-          <rect x="560" y="315" width="170" height="135" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
-          <rect x="578" y="332" width="134" height="92" rx="6" fill="#052e16"/>
-          <text x="645" y="372" text-anchor="middle" fill="#4ade80" font-size="12" font-family="monospace">${f.s5Query ? '874.57 4037D' : 'QUERY: _'}</text>
-          <text x="645" y="400" text-anchor="middle" fill="#86efac" font-size="11">點擊查詢書名</text>
-        </g>
-        <g class="hs" data-hs="note" data-label="📝 館長便條紙">
-          <rect x="490" y="468" width="56" height="42" fill="#fef08a" stroke="#ca8a04"/>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        note: () => openModal("📝 館長便條紙", `<p>圖書館查詢系統是一問一答的<strong>「交談式處理 (Interactive Processing)」</strong>。</p><p>請到綠螢幕終端機查詢《<strong>解憂雜貨店</strong>》，記下它的索書號再抽出對應書本！</p>`),
-        crt: () => {
-          openModal("🖥️ 復古 CRT 館藏查詢終端", `<p>請點選要查詢的書名：</p><button class="btn btn-primary" id="qBook">查詢《解憂雜貨店》</button><div id="qOut" style="margin-top:12px;">${state.flags.s5Query ? `<div class="feedback ok">Server 回應：索書號 <strong>874.57 4037D</strong></div>` : ""}</div>`, (mb) => {
-            mb.querySelector("#qBook").onclick = () => {
-              state.flags.s5Query = true; sfx.ok();
-              mb.querySelector("#qOut").innerHTML = `<div class="feedback ok">Server 回應：索書號 <strong>874.57 4037D</strong>（請前往左側木書架抽出該書！）</div>`;
-              renderCurrentScene();
-            };
-          });
-        },
-        shelf: () => {
-          if (!state.flags.s5Query) { toast("先去 CRT 終端機查詢《解憂雜貨店》的索書號吧！", "err"); return; }
-          const books = ["874.57 4037D", "847.57 4037D", "874.75 4037D", "875.47 4037D"];
-          openModal("📚 抽出空心假書", `<p>請點選正確索書號的書籍：</p><div class="grid-2">${books.map(b => `<button class="btn" data-bk="${b}">📕 ${b}</button>`).join("")}</div>`, (mb) => {
-            mb.querySelectorAll("[data-bk]").forEach(btn => {
-              btn.onclick = () => {
-                if (btn.dataset.bk === "874.57 4037D") {
-                  addFrag("874"); addItem("brassKey"); closeModal();
-                } else { state.errors++; sfx.err(); toast("這本不是正確的索書號。", "err"); }
-              };
-            });
-          });
-        },
-        arch: () => {
-          if (state.flags.s5Door) { goScene(6); return; }
-          if (requireItem("brassKey", "請先從書架空心假書中取出「銅製轉接鑰匙」！")) {
-            state.flags.s5Door = true; sfx.door(); unlockScene(6);
-            toast("拱門開啟！場景 06 已解鎖。", "ok"); renderCurrentScene();
-          }
-        }
-      });
-    },
-
-    /* -------------------- 場景 06：全台連線總部戰情室 -------------------- */
-    6: (wrap) => {
-      const f = state.flags;
-      const doneAll = f.s6A && f.s6B && f.s6C;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#061326","#0c213f","#081930","#051020","#38bdf8")}
-        <!-- 玻璃牆表1-2矩陣 -->
-        <g class="hs ${f.s6Matrix ? 'done-glow' : ''}" data-hs="matrix" data-label="📊 表 1-2 綜合辨識矩陣（點擊作答）">
-          <rect x="440" y="145" width="400" height="150" rx="10" fill="#061e38" stroke="${f.s6Matrix ? '#10b981' : '#38bdf8'}" stroke-width="3"/>
-          <text x="640" y="205" text-anchor="middle" fill="#a5f3fc" font-size="20" font-weight="bold">表 1-2 綜合辨識矩陣</text>
-          <text x="640" y="245" text-anchor="middle" fill="${f.s6Matrix ? '#6ee7b7' : '#fcd34d'}" font-size="14">${f.s6Matrix ? '✓ 全數通過！' : '點擊開啟辨識介面'}</text>
-        </g>
-        <!-- 中央台灣地圖沙盤 -->
-        <polygon points="480,470 640,420 800,470 640,565" fill="#0d2b4e" stroke="#22d3ee" stroke-width="3"/>
-        <text x="640" y="492" text-anchor="middle" fill="#e0f2fe" font-size="16" font-weight="bold">營運中心 (總公司)</text>
-        <!-- 動態連線 -->
-        <line x1="330" y1="450" x2="580" y2="490" stroke="${f.s6A ? '#10b981' : '#475569'}" stroke-width="${f.s6A ? 5 : 2}" stroke-dasharray="8 5"/>
-        <line x1="640" y1="365" x2="640" y2="450" stroke="${f.s6B ? '#10b981' : '#475569'}" stroke-width="${f.s6B ? 5 : 2}" stroke-dasharray="8 5"/>
-        <line x1="950" y1="450" x2="700" y2="490" stroke="${f.s6C ? '#10b981' : '#475569'}" stroke-width="${f.s6C ? 5 : 2}" stroke-dasharray="8 5"/>
-        <!-- 三座分支工作站 -->
-        <g class="hs ${f.s6A ? 'done-glow' : ''}" data-hs="bA" data-label="💻 分支機構 A（就地存提款）">
-          <rect x="230" y="405" width="125" height="90" rx="8" fill="#102a49" stroke="${f.s6A ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <text x="292" y="455" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">分支 A</text>
-        </g>
-        <g class="hs ${f.s6B ? 'done-glow' : ''}" data-hs="bB" data-label="💻 分支機構 B（更改資料）">
-          <rect x="577" y="315" width="125" height="72" rx="8" fill="#102a49" stroke="${f.s6B ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <text x="640" y="356" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">分支 B</text>
-        </g>
-        <g class="hs ${f.s6C ? 'done-glow' : ''}" data-hs="bC" data-label="💻 分支機構 C（轉帳作業）">
-          <rect x="925" y="405" width="125" height="90" rx="8" fill="#102a49" stroke="${f.s6C ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <text x="987" y="455" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">分支 C</text>
-        </g>
-        ${doneAll && f.s6Matrix ? `<text x="640" y="610" text-anchor="middle" fill="#6ee7b7" font-size="20" font-weight="bold">✓ 分散式連線完成！請往右前往場景 07</text>` : ""}
-      </svg>`;
-
-      const checkUnlock = () => { if (state.flags.s6A && state.flags.s6B && state.flags.s6C && state.flags.s6Matrix) { sfx.door(); unlockScene(7); toast("戰情室解鎖！可前往場景 07。", "ok"); } };
-      bindHotspots(wrap.querySelector("svg"), {
-        bA: () => { state.flags.s6A = true; sfx.ok(); toast("分支 A 已就地處理並回傳總公司！", "ok"); checkUnlock(); renderCurrentScene(); },
-        bB: () => { state.flags.s6B = true; sfx.ok(); toast("分支 B 已就地處理並回傳總公司！", "ok"); checkUnlock(); renderCurrentScene(); },
-        bC: () => { state.flags.s6C = true; sfx.ok(); toast("分支 C 已就地處理並回傳總公司！", "ok"); checkUnlock(); renderCurrentScene(); },
-        matrix: () => {
-          openModal("📊 表 1-2 綜合辨識矩陣", `<p>請確認下列常見生活實例的處理型態組合：</p><ul style="font-size:0.9rem;line-height:1.9;"><li>銀行 ATM 提款：<strong>即時 ＋ 交談 ＋ 分散</strong></li><li>網路訂票：<strong>即時 ＋ 交談</strong></li><li>飛航管制 / 安全監控：<strong>即時</strong></li><li>申請成為會員：<strong>交談</strong></li><li>跨館圖書借閱系統：<strong>即時 ＋ 交談 ＋ 分散</strong></li></ul><button class="btn btn-primary" id="m6Ok">確認並同步戰情室</button>`, (mb) => {
-            mb.querySelector("#m6Ok").onclick = () => { state.flags.s6Matrix = true; sfx.ok(); closeModal(); checkUnlock(); renderCurrentScene(); };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 07：科技時光博物館 -------------------- */
-    7: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#1d1612","#2c221b","#211914","#17110d","#f59e0b")}
-        <!-- 總電源開關 -->
-        <g class="hs" data-hs="pwr" data-label="🔌 博物館總電源開關">
-          <rect x="200" y="340" width="46" height="72" rx="6" fill="#334155" stroke="#f59e0b" stroke-width="2"/>
-          <rect x="215" y="${f.s7Light ? 352 : 380}" width="16" height="22" fill="${f.s7Light ? '#10b981' : '#f43f5e'}"/>
-        </g>
-        <!-- 左展示櫃：真空管 -->
-        <g class="hs" data-hs="vac" data-label="💡 第 1 代：真空管展示櫃銘牌">
-          <rect x="285" y="250" width="215" height="255" rx="8" fill="${f.s7Light ? 'rgba(251,146,60,0.16)' : 'rgba(15,23,42,0.5)'}" stroke="#f59e0b" stroke-width="3"/>
-          <rect x="365" y="305" width="55" height="120" rx="22" fill="#fed7aa" fill-opacity="${f.s7Light ? 0.85 : 0.35}" stroke="#ea580c" stroke-width="3"/>
-          <text x="392" y="475" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="bold">真空管 (1946~1959)</text>
-        </g>
-        <!-- 右展示櫃：電晶體 -->
-        <g class="hs" data-hs="trans" data-label="⚙️ 第 2 代：電晶體展示櫃銘牌">
-          <rect x="780" y="250" width="215" height="255" rx="8" fill="${f.s7Light ? 'rgba(148,163,184,0.2)' : 'rgba(15,23,42,0.5)'}" stroke="#94a3b8" stroke-width="3"/>
-          <circle cx="887" cy="365" r="36" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>
-          <line x1="870" y1="400" x2="870" y2="438" stroke="#cbd5e1" stroke-width="4"/>
-          <line x1="887" y1="400" x2="887" y2="438" stroke="#cbd5e1" stroke-width="4"/>
-          <line x1="904" y1="400" x2="904" y2="438" stroke="#cbd5e1" stroke-width="4"/>
-          <text x="887" y="475" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="bold">電晶體 (1959~1964)</text>
-        </g>
-        <!-- 黃銅轉盤鎖 -->
-        <g class="hs ${f.s7Dial ? 'done-glow' : ''}" data-hs="dial" data-label="🧭 黃銅年代演化轉盤鎖">
-          <circle cx="640" cy="385" r="68" fill="#451a03" stroke="${f.s7Dial ? '#10b981' : '#f59e0b'}" stroke-width="6"/>
-          <text x="640" y="380" text-anchor="middle" fill="#fcd34d" font-size="14" font-weight="bold">表 1-3 演化</text>
-          <text x="640" y="405" text-anchor="middle" fill="#fef3c7" font-size="12">${f.s7Dial ? '已開啟' : '點擊設定'}</text>
-        </g>
-        <!-- 地面冷卻保險絲 -->
-        ${state.items.includes("fuse") ? "" : `<g class="hs float-y" data-hs="fusePick" data-label="⚡ 拾取冷卻保險絲">
-          <rect x="260" y="575" width="48" height="18" rx="6" fill="#22d3ee" stroke="#fff" stroke-width="2"/>
-        </g>`}
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        pwr: () => { state.flags.s7Light = true; sfx.ok(); toast("博物館聚光燈全亮！", "ok"); renderCurrentScene(); },
-        fusePick: () => { addItem("fuse"); renderCurrentScene(); },
-        vac: () => openModal("💡 第一代：真空管 (1946~1959)", `<p>代表電腦：<strong>ABC (1937)</strong>、第一部通用型電腦 <strong>ENIAC (1946)</strong>。特性：耗電高、佔空間、執行慢、價格昂貴。</p>`),
-        trans: () => openModal("⚙️ 第二代：電晶體 (1959~1964)", `<p>1947 年美國 <strong>Bell 實驗室</strong>發明電晶體，1954 年研發第一部電晶體電腦 <strong>TRADIC</strong>。</p>`),
-        dial: () => {
-          if (!requireItem("fuse", "請先在左牆地面拾取「冷卻保險絲」裝入轉盤！")) return;
-          openModal("🧭 黃銅演化轉盤鎖（第 1 代 → 第 4 代）", `<div class="grid-2"><div><label>體積：</label><select id="d1" class="input-ctrl"><option value="bs">大 → 小</option><option value="sb">小 → 大</option></select></div><div><label>速度：</label><select id="d2" class="input-ctrl"><option value="sf">慢 → 快</option><option value="fs">快 → 慢</option></select></div><div><label>耗電量：</label><select id="d3" class="input-ctrl"><option value="hl">高 → 低</option><option value="lh">低 → 高</option></select></div><div><label>價格：</label><select id="d4" class="input-ctrl"><option value="ec">昂貴 → 便宜</option><option value="ce">便宜 → 昂貴</option></select></div></div><button class="btn btn-primary" id="dGo" style="margin-top:14px;">轉動石門鎖</button>`, (mb) => {
-            mb.querySelector("#dGo").onclick = () => {
-              if (mb.querySelector("#d1").value==="bs" && mb.querySelector("#d2").value==="sf" && mb.querySelector("#d3").value==="hl" && mb.querySelector("#d4").value==="ec") {
-                state.flags.s7Dial = true; sfx.door(); unlockScene(8); closeModal(); toast("石門滑開！場景 08 已解鎖。", "ok"); renderCurrentScene();
-              } else { state.errors++; sfx.err(); toast("趨勢設定有誤！", "err"); }
-            };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 08：矽晶潔淨無塵室 -------------------- */
-    8: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#e2e8f0","#f1f5f9","#cbd5e1","#e2e8f0","#0891b2")}
-        <!-- 牆上四世代排序槽 -->
-        <g class="hs ${f.s8Order ? 'done-glow' : ''}" data-hs="sort" data-label="🧩 四世代元件演進排序槽">
-          <rect x="400" y="160" width="460" height="125" rx="10" fill="#0f172a" stroke="${f.s8Order ? '#10b981' : '#0891b2'}" stroke-width="4"/>
-          <text x="630" y="210" text-anchor="middle" fill="#67e8f9" font-size="18" font-weight="bold">第 1 → 4 代電子元件排序</text>
-          <text x="630" y="248" text-anchor="middle" fill="${f.s8Order ? '#6ee7b7' : '#fcd34d'}" font-size="14">${f.s8Order ? '✓ 真空管 → 電晶體 → IC → VLSI' : '點擊排序啟動 AI 艙'}</text>
-        </g>
-        <!-- 電子顯微鏡 -->
-        <g class="hs" data-hs="scope" data-label="🔬 電子顯微鏡（偷看矽晶圓刻字）">
-          <rect x="255" y="340" width="130" height="190" rx="10" fill="#1e293b" stroke="#0891b2" stroke-width="3"/>
-          <circle cx="320" cy="400" r="32" fill="#06182c" stroke="#22d3ee" stroke-width="4"/>
-          <text x="320" y="406" text-anchor="middle" fill="#67e8f9" font-size="14" font-family="monospace">VLSI</text>
-        </g>
-        <!-- 標本托盤 IC 卡 -->
-        <g class="hs" data-hs="tray" data-label="💳 標本托盤（IC 健保卡 / 金融卡）">
-          <rect x="520" y="475" width="180" height="55" rx="6" fill="#334155" stroke="#0891b2" stroke-width="2"/>
-          <rect x="545" y="488" width="54" height="30" rx="4" fill="#10b981"/>
-          <rect x="615" y="488" width="54" height="30" rx="4" fill="#f59e0b"/>
-        </g>
-        <!-- 右側第五代 AI 全息艙 -->
-        <g class="hs ${f.s8Ai ? 'done-glow' : ''}" data-hs="ai" data-label="🤖 第五代 AI 電腦全息艙">
-          <rect x="830" y="295" width="210" height="250" rx="16" fill="#082f49" stroke="${f.s8Ai ? '#10b981' : '#22d3ee'}" stroke-width="4"/>
-          <circle cx="935" cy="405" r="46" fill="none" stroke="#67e8f9" stroke-width="3" class="spin-slow" stroke-dasharray="10 5"/>
-          <text x="935" y="411" text-anchor="middle" fill="#e0f2fe" font-size="22" font-weight="bold">5G AI</text>
-          <text x="935" y="505" text-anchor="middle" fill="#67e8f9" font-size="13">${f.s8Ai ? '✓ 已取得晶圓鑰匙' : '點擊驗證'}</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        scope: () => { addFrag("VLSI"); openModal("🔬 電子顯微鏡特寫", `<p>高倍率矽晶圓電路上刻著發光字樣：<strong style="font-family:var(--mono);font-size:1.5rem;color:var(--cyan);">VLSI</strong>（超大型積體電路，1971 年後個人電腦的核心元件）！</p>`); },
-        tray: () => openModal("💳 IC 金融卡與健保卡", `<p>我們平常使用的 IC 金融卡與 IC 健保卡，之所以能儲存大量資料，是因為內嵌了第三代元件——<strong>積體電路 (IC)</strong>。</p>`),
-        sort: () => {
-          openModal("🧩 排序電腦四個世代的電子元件", `<p>由早期 → 近期排列：</p><div class="grid-2"><select id="e1" class="input-ctrl"><option value="vac">真空管</option><option value="tr">電晶體</option></select><select id="e2" class="input-ctrl"><option value="tr">電晶體</option><option value="ic">IC</option></select><select id="e3" class="input-ctrl"><option value="ic">積體電路 IC</option><option value="vlsi">VLSI</option></select><select id="e4" class="input-ctrl"><option value="vlsi">超大型積體電路 VLSI</option><option value="ic">IC</option></select></div><button class="btn btn-primary" id="eGo" style="margin-top:12px;">確認順序</button>`, (mb) => {
-            mb.querySelector("#eGo").onclick = () => {
-              if (mb.querySelector("#e1").value==="vac" && mb.querySelector("#e2").value==="tr" && mb.querySelector("#e3").value==="ic" && mb.querySelector("#e4").value==="vlsi") {
-                state.flags.s8Order = true; sfx.ok(); closeModal(); toast("四世代排序正確！AI 艙已啟動。", "ok"); renderCurrentScene();
-              } else { state.errors++; sfx.err(); toast("順序不正確！", "err"); }
-            };
-          });
-        },
-        ai: () => {
-          if (!state.flags.s8Order) { toast("請先完成牆上的「四世代元件排序」！", "err"); return; }
-          state.flags.s8Ai = true; sfx.door(); addItem("waferKey"); unlockScene(9);
-          openModal("🤖 第五代電腦：人工智慧 (AI)", `<p>AI 電腦能模仿人類思考，實現自主學習、推理與解決問題（如自動化機器人、智慧監控、自動駕駛車）。托盤已滑出 <strong>🔷 超導晶圓鑰匙</strong>，並開啟場景 09！</p>`);
-          renderCurrentScene();
-        }
-      });
-    },
-
-    /* -------------------- 場景 09：前沿量子與元宇宙觀景艙 -------------------- */
-    9: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#040814","#070e22","#050b1a","#060c1c","#38bdf8")}
-        <!-- 太空玻璃窗 + 地球弧線 + 衛星 -->
-        <rect x="260" y="135" width="760" height="230" rx="22" fill="#020617" stroke="#38bdf8" stroke-width="4"/>
-        <ellipse cx="640" cy="460" rx="520" ry="180" fill="#0369a1" fill-opacity="0.45"/>
-        <circle cx="880" cy="215" r="8" fill="#fcd34d" class="blink"/>
-        <line x1="760" y1="245" x2="960" y2="195" stroke="#fcd34d" stroke-opacity="0.5" stroke-dasharray="6 4"/>
-        <!-- 量子電腦吊燈 -->
-        <g class="hs ${f.s9Qc ? 'done-glow' : ''}" data-hs="qc" data-label="⚛️ 量子電腦（qubit 疊加態）">
-          <rect x="240" y="160" width="120" height="160" rx="16" fill="#451a03" stroke="#f59e0b" stroke-width="3"/>
-          <circle cx="300" cy="240" r="34" fill="none" stroke="#fcd34d" stroke-width="3" class="spin-slow" stroke-dasharray="8 5"/>
-          <text x="300" y="246" text-anchor="middle" fill="#fef3c7" font-size="13">qubit</text>
-        </g>
-        <!-- MR 混合實境頭顯 -->
-        <g class="hs" data-hs="mr" data-label="🥽 MR 混合實境頭顯（點擊啟動 5 秒掃描）">
-          <rect x="550" y="425" width="160" height="75" rx="28" fill="#0f172a" stroke="#22d3ee" stroke-width="4" class="float-y"/>
-          <text x="630" y="468" text-anchor="middle" fill="#67e8f9" font-size="16" font-weight="bold">MR 掃描</text>
-        </g>
-        <!-- Midjourney 油畫與 ChatGPT -->
-        <g class="hs" data-hs="art" data-label="🎨 AI 繪圖與 ChatGPT 資訊">
-          <rect x="440" y="385" width="82" height="90" rx="6" fill="#7c2d12" stroke="#f59e0b" stroke-width="3"/>
-          <circle cx="481" cy="430" r="22" fill="#fef08a"/>
-        </g>
-        <!-- 矽光子實驗台 -->
-        <g class="hs ${f.s9SiPh ? 'done-glow' : ''}" data-hs="siph" data-label="🔆 矽光子光波導實驗台">
-          <rect x="850" y="410" width="180" height="120" rx="8" fill="#0f172a" stroke="${f.s9SiPh ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <line x1="870" y1="470" x2="1010" y2="470" stroke="${f.s9SiPh ? '#10b981' : '#f43f5e'}" stroke-width="4"/>
-          <text x="940" y="450" text-anchor="middle" fill="#cbd5e1" font-size="13">SiPh 光路</text>
-        </g>
-        <!-- Starlink 控制台 -->
-        <g class="hs ${f.s9Leo ? 'done-glow' : ''}" data-hs="leo" data-label="🛰️ Starlink 低軌衛星控制台">
-          <rect x="255" y="430" width="160" height="110" rx="8" fill="#082f49" stroke="${f.s9Leo ? '#10b981' : '#38bdf8'}" stroke-width="3"/>
-          <text x="335" y="485" text-anchor="middle" fill="#a5f3fc" font-size="14" font-weight="bold">LEOS 控制台</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        qc: () => { state.flags.s9Qc = true; sfx.ok(); toast("量子電腦校正完成：qubit 可同時處於 0 與 1 疊加態！", "ok"); renderCurrentScene(); },
-        mr: () => {
-          sfx.ok();
-          const ov = $("mrOverlay");
-          ov.classList.remove("hidden");
-          toast("啟動 5 秒 MR 混合實境掃描！注意上方數字。", "ok");
-          setTimeout(() => ov.classList.add("hidden"), 5000);
-        },
-        art: () => openModal("🎨 AI 繪圖 & ChatGPT", `<p><strong>Midjourney：</strong>Jason M. Allen 透過 AI 生成得獎畫作《Théâtre D'opéra Spatial》。</p><p><strong>ChatGPT：</strong>由 OpenAI 開發的自然語言處理模型，可寫作、翻譯、撰寫程式與除錯。</p>`),
-        siph: () => {
-          openModal("🔆 矽光子 (SiPh) 光波導迷宮", `<p>矽光子晶片使用<strong>光波導</strong>將「電訊號」轉成「光訊號」運作。點擊按鈕對齊兩面反射鏡：</p><button class="btn btn-primary" id="spGo">對齊光波導鏡片</button>`, (mb) => {
-            mb.querySelector("#spGo").onclick = () => { state.flags.s9SiPh = true; sfx.ok(); closeModal(); toast("雷射已成功導入接收器！", "ok"); renderCurrentScene(); };
-          });
-        },
-        leo: () => {
-          openModal("🛰️ Starlink 低軌衛星控制台", `<p>低軌衛星運行於離地面 2,000 公里以下，延遲 &lt; 0.02 秒。請輸入 MR 掃描看到的下載速度（Mbps）：</p><input id="leoIn" class="input-ctrl" placeholder="3 位數"/><button class="btn btn-primary" id="leoGo" style="margin-left:8px;">確認連線</button>`, (mb) => {
-            mb.querySelector("#leoGo").onclick = () => {
-              if (mb.querySelector("#leoIn").value.trim() === "350") {
-                state.flags.s9Leo = true; sfx.door(); addFrag("350"); addItem("starCard"); unlockScene(10); closeModal();
-                toast("獲得星軌核心密碼卡！場景 10 已解鎖。", "ok"); renderCurrentScene();
-              } else { state.errors++; sfx.err(); toast("數值錯誤，請戴上 MR 頭顯掃描窗外！", "err"); }
-            };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 10：華泰未來出口廣場 -------------------- */
-    10: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#0b192c","#122844","#0d1e34","#091626","#fbbf24")}
-        <!-- 巨型氣密逃生門 -->
-        <g class="${state.escaped ? 'gate-open' : ''}">
-          <rect x="460" y="160" width="360" height="380" rx="14" fill="#052e16"/>
-          <text x="640" y="340" text-anchor="middle" fill="#6ee7b7" font-size="36" font-weight="bold">ESCAPE</text>
-          <text x="640" y="385" text-anchor="middle" fill="#a7f3d0" font-size="16">歡迎來到未來星空！</text>
-          <rect class="gate-door gate-left" x="460" y="160" width="180" height="380" fill="#1e293b" stroke="#f59e0b" stroke-width="5"/>
-          <rect class="gate-door gate-right" x="640" y="160" width="180" height="380" fill="#1e293b" stroke="#f59e0b" stroke-width="5"/>
-        </g>
-        <!-- 中央逃生鎖按鈕 -->
-        ${state.escaped ? "" : `<g class="hs" data-hs="mainLock" data-label="🔐 中央四重記憶碎片逃生鎖">
-          <circle cx="640" cy="360" r="64" fill="#0f172a" stroke="#22d3ee" stroke-width="6"/>
-          <text x="640" y="355" text-anchor="middle" fill="#67e8f9" font-size="14" font-weight="bold">四重鎖</text>
-          <text x="640" y="378" text-anchor="middle" fill="#fcd34d" font-size="12">點擊輸入</text>
-        </g>`}
-        <!-- 左側商店結帳櫃台 -->
-        <g class="hs ${f.s10L ? 'done-glow' : ''}" data-hs="shop" data-label="🛒 商店結帳感應櫃台（左側保險栓）">
-          <rect x="200" y="405" width="215" height="135" rx="8" fill="#1e3a5f" stroke="${f.s10L ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <text x="307" y="468" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">${f.s10L ? '✓ 左栓已開' : '結帳素養測驗'}</text>
-        </g>
-        <!-- 右側訂票終端 -->
-        <g class="hs ${f.s10R ? 'done-glow' : ''}" data-hs="ticket" data-label="✈️ 紐約機票訂票終端（右側保險栓）">
-          <rect x="865" y="405" width="215" height="135" rx="8" fill="#1e3a5f" stroke="${f.s10R ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <text x="972" y="468" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">${f.s10R ? '✓ 右栓已開' : '訂票素養測驗'}</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        shop: () => {
-          openModal("🛒 商店結帳感應櫃台", `<p>悠遊卡付款屬於<strong>即時處理</strong>；每月信用卡帳單屬於<strong>批次處理</strong>。請問智慧手錶感應結帳最「不可能」採用哪一種？</p><button class="btn" id="s10lBad">即時處理</button> <button class="btn btn-primary" id="s10lOk">批次處理</button>`, (mb) => {
-            mb.querySelector("#s10lBad").onclick = () => { state.errors++; sfx.err(); toast("答錯囉，智慧手錶需要立即扣款！", "err"); };
-            mb.querySelector("#s10lOk").onclick = () => { state.flags.s10L = true; sfx.ok(); closeModal(); toast("左側保險栓已解開！", "ok"); renderCurrentScene(); };
-          });
-        },
-        ticket: () => {
-          openModal("✈️ 紐約機票訂票終端", `<p>網路訂票能隨時查詢並即時選擇機位，是哪兩種處理型態？</p><button class="btn btn-primary" id="s10rOk">交談式 ＋ 即時處理</button> <button class="btn" id="s10rBad">批次 ＋ 分散處理</button>`, (mb) => {
-            mb.querySelector("#s10rBad").onclick = () => { state.errors++; sfx.err(); toast("答錯囉，訂票需要一問一答並立刻確認機位！", "err"); };
-            mb.querySelector("#s10rOk").onclick = () => { state.flags.s10R = true; sfx.ok(); closeModal(); toast("右側保險栓已解開！", "ok"); renderCurrentScene(); };
-          });
-        },
-        mainLock: () => {
-          if (!state.flags.s10L || !state.flags.s10R) { sfx.err(); toast("請先解開左右兩側的保險栓！", "err"); return; }
-          openModal("🔐 四重記憶碎片逃生密碼鎖", `<p>請組裝您在 LV.01 收集到的 4 枚碎片：</p><div class="grid-2"><input id="f1" class="input-ctrl" placeholder="碎片 1 (4英)" style="text-transform:uppercase;"/><input id="f2" class="input-ctrl" placeholder="碎片 2 (3數)"/><input id="f3" class="input-ctrl" placeholder="碎片 3 (4英)" style="text-transform:uppercase;"/><input id="f4" class="input-ctrl" placeholder="碎片 4 (3數)"/></div><button class="btn btn-primary" id="escGo" style="margin-top:14px;">解鎖巨型逃生門！</button>`, (mb) => {
-            mb.querySelector("#escGo").onclick = () => {
-              const ok = mb.querySelector("#f1").value.trim().toUpperCase()==="GIGO"
-                && mb.querySelector("#f2").value.trim()==="874"
-                && mb.querySelector("#f3").value.trim().toUpperCase()==="VLSI"
-                && mb.querySelector("#f4").value.trim()==="350";
-              if (ok) {
-                state.escaped = true; sfx.win(); saveState(); closeModal(); renderCurrentScene();
-                speak("恭喜你！成功逃離數位方舟第 01 關：數位科技的概念！");
-                setTimeout(() => openPassCert(), 1200);
-              } else { state.errors++; sfx.err(); toast("密碼錯誤！提示：GIGO / 874 / VLSI / 350", "err"); }
-            };
-          });
-        }
-      });
-    }
-  };
-
-  function openPassCert() {
-    openModal("🎉 通關電子通行證 — LV.01 數位科技的概念", `
-      <div style="border:2px solid var(--amber);border-radius:12px;padding:16px;background:linear-gradient(135deg,#0b192c,#172554);">
-        <h2 style="margin:0 0 8px;color:#fcd34d;">ARK-0 // ESCAPE COMPLETE</h2>
-        <p style="margin:4px 0;"><strong>姓名／班級／座號：</strong> <input id="pName" class="input-ctrl" value="${state.playerInfo}" style="max-width:260px;"/></p>
-        <p style="font-family:var(--mono);font-size:0.9rem;color:#a5f3fc;margin:10px 0;">
-          探索場景：10 / 10 ｜ 道具：${state.items.length} 件 ｜ 碎片：${state.fragments.length} / 4<br/>
-          總耗時：${Math.floor(state.elapsedSec/60)}分${state.elapsedSec%60}秒 ｜ 錯誤：${state.errors} ｜ 提示：${state.hintsUsed}
-        </p>
-        <p style="font-size:0.86rem;color:#94a3b8;margin:0;">請截圖此通行證作為學習成果證明！</p>
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">檢視</h2>
+        <button class="close-x" onclick="closeModal()" aria-label="關閉">×</button>
       </div>
-    `, (mb) => {
-      mb.querySelector("#pName").addEventListener("input", (e) => { state.playerInfo = e.target.value; saveState(); });
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  
+window.GAME_CONFIG = {
+  prefix: 'lv01',
+  levelCode: 'LV.01',
+  storageKey: 'digitalArk_lv01_v1',
+  seriesTitle: '數位方舟：15重核心解鎖',
+  passTitle: 'Sector 01 數位科技探索通行證',
+  victoryMsg: '恭喜破解《數位科技的概念》全部 10 大場景！從資料處理、演進世代到低軌衛星與矽光子，您已成功開啟方舟第一重氣密逃生門。',
+  totalPuzzles: 9,
+  shardSlots: [
+    { key: 's_gigo', label: '碎片①' },
+    { key: 's_lib',  label: '碎片②' },
+    { key: 's_vlsi', label: '碎片③' },
+    { key: 's_star', label: '碎片④' }
+  ],
+  shardAnswers: { s_gigo: 'GIGO', s_lib: '874', s_vlsi: 'VLSI', s_star: '350' },
+  elevatorStops: [
+    { id: 's4',  floorNum: 1, floorLabel: '1F 基礎概念與資料層', sub: '夜雨銀行連廊（可前往 S2/S3）' },
+    { id: 's6',  floorNum: 2, floorLabel: '2F 演進與網路架構層', sub: '全像台灣戰情室（可前往 S5/S7）' },
+    { id: 's10', floorNum: 3, floorLabel: '3F 前沿科技與逃生層', sub: '太空量子觀景逃生艙（最終出口）' }
+  ]
+};
+
+const ITEMS = {
+  badge: { icon: '🪪', name: '方舟導覽識別卡', desc: '1F 迎賓大廳拾取，記載全館 3 層樓架構與補救教學案例。' },
+  tape:  { icon: '📼', name: '批次結算磁帶', desc: '紀錄月底薪資核算、水電帳單與統測閱卷等批次處理資料。' },
+  icard: { icon: '💳', name: 'IC 晶片卡', desc: '內嵌積體電路（IC），類似健保卡與金融卡可儲存大量資料。' }
+};
+
+const SCENE_ORDER = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
+
+const SCENES = {
+  s1: {
+    id: 's1', floorNum: 1, floorLabel: '1F 基礎概念與資料層', name: '晨曦迎賓大廳',
+    desc: '挑高白色大理石大廳灑落金色晨光。兩側通往原始紀錄室與薪資會計室。',
+    narrate: '歡迎來到數位方舟第一關，數位科技的概念。先檢查導覽識別卡與成績資料對照台，再往東側原始紀錄室或西側薪資會計室前進。',
+    palette: ['#0f2942', '#1d4f6e', '#d6c3a5'], accent: '#38bdf8', svgMotif: 'lobby', fx: 'dust',
+    exits: [
+      { dir: 'east', to: 's2', label: '→ 東門：S2 原始紀錄室' },
+      { dir: 'west', to: 's3', label: '← 西門：S3 薪資會計室' }
+    ],
+    hotspots: [
+      { x: 28, y: 63, type: 'item', itemId: 'badge', icon: '🪪', label: '導覽識別卡' },
+      { x: 52, y: 54, type: 'info', icon: '📊', label: '表1-1 資料 vs 資訊',
+        clueKey: 'lv01_table11', clueText: '表1-1：原始成績（怡惠10、芳雯50、建國60）是資料；平均40分／不及格／需補救教學是資訊。',
+        infoHtml: `<p>人類對事物客觀記錄的文字、數字、符號或影片照片稱為<strong>資料（Data）</strong>；經過有系統處理後，能協助決策的結果稱為<strong>資訊（Information）</strong>。</p>
+        <table class="table-mini"><tr><th>類型</th><th>說明</th><th>課本範例</th></tr>
+        <tr><td>資料</td><td>對事實客觀的描述、無特定意義</td><td>怡惠10分、芳雯50分、建國60分</td></tr>
+        <tr><td>資訊</td><td>有特定意義、可幫助決策</td><td>全班平均40分 → 平均不及格 → <strong>有必要進行補救教學</strong></td></tr></table>` },
+      { x: 84, y: 56, type: 'door', dir: 'east', to: 's2', icon: '🚪', label: '往 S2 紀錄室' },
+      { x: 16, y: 56, type: 'door', dir: 'west', to: 's3', icon: '🚪', label: '往 S3 會計室' }
+    ]
+  },
+  s2: {
+    id: 's2', floorNum: 1, floorLabel: '1F 基礎概念與資料層', name: '原始紀錄與工業機房',
+    desc: '堆滿檔案櫃與磁帶機的紀錄室，中央終端不斷吐出錯誤的成績報表！',
+    narrate: '這裡是原始紀錄室，必須完成資料與資訊分類，並輸入資料處理三大步驟與錯誤術語，才能取得第一枚記憶碎片。',
+    palette: ['#1c242b', '#2b3438', '#111619'], accent: '#f59e0b', svgMotif: 'lab', fx: 'steam',
+    exits: [
+      { dir: 'west', to: 's1', label: '← 西門：S1 迎賓大廳' },
+      { dir: 'north', to: 's4', label: '↑ 北門：S4 夜雨銀行連廊' }
+    ],
+    hotspots: [
+      { x: 48, y: 52, type: 'puzzle', puzzleId: 'p1_ipo', icon: '🖥️', label: 'GIGO 淨化終端' },
+      { x: 76, y: 40, type: 'info', icon: '📋', label: 'GIGO 電腦小辭典',
+        clueKey: 'lv01_gigo_tip', clueText: 'GIGO（Garbage In Garbage Out）：垃圾進、垃圾出，強調輸入正確資料的重要性。',
+        infoHtml: `<p><strong>GIGO（Garbage In Garbage Out，垃圾進、垃圾出）</strong>是指資料處理中若輸入不正確的資料（如達德把考試成績打錯），就會產生不正確的資訊。</p><p class="muted">資料處理流程：<strong>輸入（Input）→ 處理（Process）→ 輸出（Output）</strong>。</p>` },
+      { x: 16, y: 60, type: 'door', dir: 'west', to: 's1', icon: '🚪', label: '回 S1 大廳' },
+      { x: 84, y: 56, type: 'door', dir: 'north', to: 's4', icon: '🚪', label: '往 S4 銀行連廊' }
+    ]
+  },
+  s3: {
+    id: 's3', floorNum: 1, floorLabel: '1F 基礎概念與資料層', name: '暖黃薪資會計室',
+    desc: '每月最後一天才啟動的大型核算機台，負責彙整出缺勤與帳單資料。',
+    narrate: '歡迎進入薪資會計室，請辨識哪些日常業務最適合採用先彙集、再一次處理的批次處理模式。',
+    palette: ['#3b2a14', '#5c3f1d', '#24180b'], accent: '#fbbf24', svgMotif: 'generic', fx: 'gold',
+    exits: [
+      { dir: 'east', to: 's1', label: '→ 東門：S1 迎賓大廳' },
+      { dir: 'north', to: 's4', label: '↑ 北門：S4 夜雨銀行連廊' }
+    ],
+    hotspots: [
+      { x: 46, y: 50, type: 'puzzle', puzzleId: 'p2_batch', icon: '🧾', label: '批次結算配電盤' },
+      { x: 72, y: 62, type: 'item', itemId: 'tape', icon: '📼', label: '批次結算磁帶' },
+      { x: 85, y: 52, type: 'door', dir: 'east', to: 's1', icon: '🚪', label: '回 S1 大廳' },
+      { x: 16, y: 52, type: 'door', dir: 'north', to: 's4', icon: '🚪', label: '往 S4 銀行連廊' }
+    ]
+  },
+  s4: {
+    id: 's4', floorNum: 1, floorLabel: '1F 基礎概念與資料層', name: '夜雨銀行連廊（1F 電梯廳）',
+    desc: '落地窗外斜雨不停，銀行 ATM 提款機與感應刷卡終端閃爍藍光，旁有中央電梯。',
+    narrate: '這裡是夜雨銀行連廊，同時也是 1 樓電梯廳。完成即時處理與付款方式判定後，即可搭乘電梯前往 2 樓或 3 樓。',
+    palette: ['#091326', '#112240', '#050a18'], accent: '#38bdf8', svgMotif: 'generic', fx: 'rain',
+    exits: [
+      { dir: 'south', to: 's2', label: '↓ 南門：S2 原始紀錄室' },
+      { dir: 'west', to: 's3', label: '← 西門：S3 薪資會計室' },
+      { dir: 'elevator', to: 's6', label: '🛗 中央電梯（1F ⇄ 2F / 3F）' }
+    ],
+    hotspots: [
+      { x: 35, y: 52, type: 'puzzle', puzzleId: 'p3_atm', icon: '🏧', label: 'ATM 與結帳判定台' },
+      { x: 72, y: 48, type: 'elevator', icon: '🛗', label: '中央垂直電梯' }
+    ]
+  },
+  s5: {
+    id: 's5', floorNum: 2, floorLabel: '2F 演進與網路架構層', name: '胡桃木古典圖書館',
+    desc: '溫暖桌燈照亮高聳書架，館內查詢系統正在等待使用者輸入下一個命令。',
+    narrate: '進入 2 樓古典圖書館。試著使用交談式藏書查詢系統尋找解憂雜貨店，記錄螢幕顯示的關鍵索書號。',
+    palette: ['#2c1c12', '#472c1a', '#1b110b'], accent: '#f59e0b', svgMotif: 'generic', fx: 'gold',
+    exits: [
+      { dir: 'east', to: 's6', label: '→ 東門：S6 全像台灣戰情室' }
+    ],
+    hotspots: [
+      { x: 50, y: 52, type: 'puzzle', puzzleId: 'p4_lib', icon: '📚', label: '交談式藏書查詢機' },
+      { x: 84, y: 55, type: 'door', dir: 'east', to: 's6', icon: '🚪', label: '回 S6 戰情室' }
+    ]
+  },
+  s6: {
+    id: 's6', floorNum: 2, floorLabel: '2F 演進與網路架構層', name: '全像台灣戰情室（2F 電梯廳）',
+    desc: '深青色環形戰情室內，中央投影著分支機構連線至營運中心的分散式處理網路。',
+    narrate: '這裡是 2 樓中央電梯廳與全像台灣戰情室，請在調度矩陣正確勾選表 1-2 生活實例對應的資料處理型態。',
+    palette: ['#07222b', '#0d3b49', '#04141a'], accent: '#22d3ee', svgMotif: 'warroom', fx: 'packets',
+    exits: [
+      { dir: 'west', to: 's5', label: '← 西門：S5 古典圖書館' },
+      { dir: 'east', to: 's7', label: '→ 東門：S7 電腦世代博物館' },
+      { dir: 'elevator', to: 's10', label: '🛗 中央電梯（2F ⇄ 1F / 3F）' }
+    ],
+    hotspots: [
+      { x: 50, y: 50, type: 'puzzle', puzzleId: 'p5_matrix', icon: '🌐', label: '四大處理型態矩陣' },
+      { x: 18, y: 56, type: 'door', dir: 'west', to: 's5', icon: '🚪', label: '往 S5 圖書館' },
+      { x: 82, y: 56, type: 'door', dir: 'east', to: 's7', icon: '🚪', label: '往 S7 博物館' },
+      { x: 50, y: 78, type: 'elevator', icon: '🛗', label: '中央電梯（往 1F / 3F）' }
+    ]
+  },
+  s7: {
+    id: 's7', floorNum: 2, floorLabel: '2F 演進與網路架構層', name: '電腦世代博物館',
+    desc: '暖金色穹頂展廳陳列著真空管、電晶體、積體電路晶圓與超大型積體電路晶片。',
+    narrate: '歡迎來到電腦世代博物館，請依照電子元件演進順序重新排列第一代到第四代，解鎖第三枚記憶碎片。',
+    palette: ['#3d2f18', '#5e4926', '#21190c'], accent: '#fbbf24', svgMotif: 'museum', fx: 'gold',
+    exits: [
+      { dir: 'west', to: 's6', label: '← 西門：S6 全像台灣戰情室' }
+    ],
+    hotspots: [
+      { x: 50, y: 52, type: 'puzzle', puzzleId: 'p6_gen', icon: '🕰️', label: '四世代演進排序櫃' },
+      { x: 25, y: 66, type: 'item', itemId: 'icard', icon: '💳', label: 'IC 晶片卡展品' },
+      { x: 78, y: 40, type: 'info', icon: '🤖', label: '第五代電腦（AI）',
+        clueKey: 'lv01_gen5', clueText: '第五代電腦具備人工智慧（AI），能自主學習、推理與解決問題（機器人、自駕車、智慧監控）。',
+        infoHtml: `<p>具有<strong>人工智慧（AI）</strong>的電腦常稱為「第五代電腦」，能模仿人類思考模式、自主學習與推理，應用於自動化機器人、智慧監控系統、自動駕駛車等。</p>` },
+      { x: 14, y: 56, type: 'door', dir: 'west', to: 's6', icon: '🚪', label: '回 S6 戰情室' }
+    ]
+  },
+  s8: {
+    id: 's8', floorNum: 3, floorLabel: '3F 前沿科技與逃生層', name: '暮紫元宇宙與 AI 藝廊',
+    desc: '沉浸式混合實境穿戴裝置與 AI 繪圖作品懸浮在霓虹紫青光芒之中。',
+    narrate: '抵達 3 樓元宇宙與 AI 藝廊，完成前沿科技配對並體驗 MR 混合實境掃描濾鏡。',
+    palette: ['#24113d', '#3b1963', '#120822'], accent: '#c084fc', svgMotif: 'generic', fx: 'violet',
+    exits: [
+      { dir: 'east', to: 's10', label: '→ 東門：S10 太空量子逃生艙' }
+    ],
+    hotspots: [
+      { x: 46, y: 50, type: 'puzzle', puzzleId: 'p7_future', icon: '🥽', label: 'MR 與 AI 科技配對台' },
+      { x: 72, y: 62, type: 'info', icon: '📡', label: '啟動 MR 網格預覽',
+        infoHtml: `<p><strong>混合實境（MR）</strong>結合虛擬與現實環境互動，例如 Apple Vision Pro 與 Switch《瑪利歐賽車實況：家庭賽車場》。</p><button class="btn btn-primary" onclick="closeModal();triggerMrScan()">立即體驗 5 秒 MR 網格掃描</button>` },
+      { x: 84, y: 56, type: 'door', dir: 'east', to: 's10', icon: '🚪', label: '回 S10 逃生艙' }
+    ]
+  },
+  s9: {
+    id: 's9', floorNum: 3, floorLabel: '3F 前沿科技與逃生層', name: '冰白矽光子無塵室',
+    desc: '層流雷射緩緩掃過無塵空間，光波導晶片將電訊號化作光束，接收低軌衛星訊號。',
+    narrate: '這裡是矽光子無塵室，校準光波導概念與 Starlink 低軌衛星規格，即可獲得最後一枚記憶碎片。',
+    palette: ['#133046', '#1e4e6e', '#0a1c2b'], accent: '#7dd3fc', svgMotif: 'lab', fx: 'laser',
+    exits: [
+      { dir: 'west', to: 's10', label: '← 西門：S10 太空量子逃生艙' }
+    ],
+    hotspots: [
+      { x: 50, y: 50, type: 'puzzle', puzzleId: 'p8_siph', icon: '🛰️', label: '光波導與低軌衛星鎖' },
+      { x: 16, y: 56, type: 'door', dir: 'west', to: 's10', icon: '🚪', label: '回 S10 逃生艙' }
+    ]
+  },
+  s10: {
+    id: 's10', floorNum: 3, floorLabel: '3F 前沿科技與逃生層', name: '太空量子觀景逃生艙',
+    desc: '穹頂中央懸掛金色吊燈量子電腦，窗外地球弧線與低軌衛星閃耀，正前方是氣密逃生門！',
+    narrate: '抵達最終地點，太空量子觀景逃生艙！備齊 4 枚記憶碎片並通過素養 3 連問，就能開啟氣密逃生門。',
+    palette: ['#04091a', '#0c1f3d', '#02050e'], accent: '#38bdf8', svgMotif: 'space', fx: 'stars',
+    exits: [
+      { dir: 'west', to: 's8', label: '← 西門：S8 元宇宙藝廊' },
+      { dir: 'east', to: 's9', label: '→ 東門：S9 矽光子無塵室' },
+      { dir: 'elevator', to: 's6', label: '🛗 中央電梯（3F ⇄ 2F / 1F）' }
+    ],
+    hotspots: [
+      { x: 50, y: 50, type: 'final', puzzleId: 'p_final', icon: '🔐', label: '核心總控氣密逃生門' },
+      { x: 24, y: 36, type: 'info', icon: '⚛️', label: '量子電腦 qubit 展牌',
+        infoHtml: `<p><strong>量子電腦（Quantum Computer）</strong>使用<strong>量子位元（qubit）</strong>，可同時處於 0 與 1 的疊加狀態，面對巨量資料與 AI 等需龐大運算的任務具極高潛力。</p>` },
+      { x: 14, y: 62, type: 'door', dir: 'west', to: 's8', icon: '🚪', label: '往 S8 藝廊' },
+      { x: 86, y: 62, type: 'door', dir: 'east', to: 's9', icon: '🚪', label: '往 S9 無塵室' },
+      { x: 50, y: 78, type: 'elevator', icon: '🛗', label: '中央電梯（往 2F / 1F）' }
+    ]
+  }
+};
+
+const HINTS = {
+  p1_ipo:   ['資料轉資訊經過：輸入 → 處理 → 輸出（I-P-O）。', '達德打錯成績導致報表錯誤，四個英文字母簡稱是什麼？', '輸入錯誤術語填入 <strong>GIGO</strong>。'],
+  p2_batch: ['批次處理適合「先彙集、再定期一次處理」的工作。', '月底印帳單、薪資結算、統測閱卷都是批次；飛機導航需要馬上回應。', '前三項選「批次處理」，飛機導航與銀行提款選「非批次」。'],
+  p3_atm:   ['ATM 提款、智慧手錶刷卡與悠遊卡扣款都會立刻更新餘額。', '信用卡帳單是月底才一起計算總金額寄出。', '悠遊卡＝即時處理；信用卡帳單＝批次處理；智慧手錶結帳最不可能＝批次處理。'],
+  p4_lib:   ['點擊查詢按鈕模擬《解憂雜貨店》藏書查詢。', '注意 Server 對話框回傳的索書號前 3 碼數字！', '索書號前 3 碼是 <strong>874</strong>。'],
+  p5_matrix:['對照課本表 1-2：銀行 ATM 與跨館借閱皆涵蓋即時＋交談＋分散三種。', '網路訂票＝即時＋交談（無分散、無批次）。', '薪資／統測／水電只勾「批次」；申請會員只勾「交談」。'],
+  p6_gen:   ['第一代電腦元件耗電高、體積大（真空管，如 ENIAC）。', '順序：真空管 → 電晶體 → 積體電路(IC) → 超大型積體電路(VLSI)。', '最現代的一代縮寫為 <strong>VLSI</strong>，且電晶體速度不可能快過 VLSI。'],
+  p7_future:['Switch 瑪利歐賽車實況家庭賽車場是虛實互動。', 'Midjourney 是 AI 繪圖軟體；ChatGPT 由 OpenAI 開發。', '選：混合實境（MR）、AI 繪圖、OpenAI 自然語言聊天機器人。'],
+  p8_siph:  ['矽光子以「光波導」將電訊號轉成光訊號傳輸。', '課本圖 1-9：Starlink Aviation 運行於 2,000 km 以下，延遲 0.02 秒以下。', '傳輸速度數字填入 <strong>350</strong>（Mbps）。'],
+  p_final:  ['先完成綜合素養 3 題選擇題。', '4 枚碎片分別來自 S2 / S5 / S7 / S9。', '答案依序為 <strong>GIGO</strong>、<strong>874</strong>、<strong>VLSI</strong>、<strong>350</strong>。']
+};
+
+  
+/* ============================================================================
+ * 1. STATE & STORAGE
+ * ============================================================================ */
+const CFG = window.GAME_CONFIG;
+const IMG_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+const DB_NAME = `digitalArk_imgdb_${CFG.prefix}`;
+const DB_STORE = 'scenePhotos';
+
+const state = {
+  currentScene: 's1',
+  visited: ['s1'],
+  solved: {},
+  items: [],
+  selectedItem: null,
+  shards: {},
+  clues: [],
+  hintStage: {},
+  cleared: false,
+  completedAt: null,
+  modePreferPhoto: true,
+  subtleHotspots: false,
+  soundOn: true,
+  mrActive: false,
+  photoProbeCache: {},   // sceneId -> { url, ext, status: 'ok'|'none' }
+  probePromises: {},     // sceneId -> in-flight Promise
+  idbUrls: {},           // sceneId -> objectURL
+  activeBgSource: { type: 'svg', label: '內建 SVG' }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(CFG.storageKey);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.currentScene && SCENES[saved.currentScene]) state.currentScene = saved.currentScene;
+    if (Array.isArray(saved.visited)) state.visited = saved.visited.filter(id => SCENES[id]);
+    if (saved.solved && typeof saved.solved === 'object') state.solved = saved.solved;
+    if (Array.isArray(saved.items)) state.items = saved.items;
+    if (saved.shards && typeof saved.shards === 'object') state.shards = saved.shards;
+    if (Array.isArray(saved.clues)) state.clues = saved.clues;
+    if (saved.hintStage && typeof saved.hintStage === 'object') state.hintStage = saved.hintStage;
+    if (typeof saved.cleared === 'boolean') state.cleared = saved.cleared;
+    if (saved.completedAt) state.completedAt = saved.completedAt;
+    if (typeof saved.modePreferPhoto === 'boolean') state.modePreferPhoto = saved.modePreferPhoto;
+    if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
+  } catch (e) { console.warn('State load error:', e); }
+}
+
+function saveState() {
+  try {
+    const payload = {
+      level: CFG.levelCode,
+      completed: state.cleared,
+      cleared: state.cleared,
+      completedAt: state.completedAt,
+      currentScene: state.currentScene,
+      visited: state.visited,
+      solved: state.solved,
+      items: state.items,
+      shards: state.shards,
+      clues: state.clues,
+      hintStage: state.hintStage,
+      modePreferPhoto: state.modePreferPhoto,
+      soundOn: state.soundOn,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(CFG.storageKey, JSON.stringify(payload));
+  } catch (e) { console.warn('State save error:', e); }
+}
+
+/* ============================================================================
+ * 2. AUDIO & SPEECH SYNTHESIS
+ * ============================================================================ */
+let audioCtx = null;
+function playTone(freq = 520, dur = 0.09, type = 'sine', vol = 0.08) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sfx = {
+  click: () => playTone(560, 0.055, 'triangle', 0.06),
+  ok: () => { playTone(523, 0.1, 'sine', 0.08); setTimeout(() => playTone(659, 0.12, 'sine', 0.08), 80); setTimeout(() => playTone(784, 0.16, 'sine', 0.09), 170); },
+  bad: () => { playTone(210, 0.14, 'sawtooth', 0.07); setTimeout(() => playTone(165, 0.18, 'sawtooth', 0.07), 110); },
+  move: () => { playTone(320, 0.08, 'sine', 0.05); setTimeout(() => playTone(430, 0.09, 'sine', 0.05), 60); },
+  pickup: () => { playTone(660, 0.08, 'triangle', 0.08); setTimeout(() => playTone(990, 0.14, 'triangle', 0.08), 70); },
+  victory: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'triangle', 0.09), i * 110)); }
+};
+
+function speakCurrent() {
+  if (!('speechSynthesis' in window)) { toast('此瀏覽器不支援語音導覽'); return; }
+  window.speechSynthesis.cancel();
+  const s = SCENES[state.currentScene];
+  const u = new SpeechSynthesisUtterance(`${s.floorLabel}，${s.name}。${s.narrate}`);
+  u.lang = 'zh-TW'; u.rate = 1.02;
+  window.speechSynthesis.speak(u);
+  toast('🔊 正在播放場景語音導覽');
+}
+
+/* ============================================================================
+ * 3. INDEXEDDB LOCAL IMAGE STORAGE (for instant teacher preview)
+ * ============================================================================ */
+function openImgDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbPut(sceneId, blob) {
+  const db = await openImgDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put(blob, sceneId);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDelete(sceneId) {
+  const db = await openImgDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).delete(sceneId);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbLoadAll() {
+  try {
+    const db = await openImgDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const store = tx.objectStore(DB_STORE);
+      const req = store.openCursor();
+      req.onsuccess = (ev) => {
+        const cur = ev.target.result;
+        if (cur) {
+          const url = URL.createObjectURL(cur.value);
+          state.idbUrls[cur.key] = url;
+          cur.continue();
+        } else resolve();
+      };
+      req.onerror = () => resolve();
     });
+  } catch (e) {}
+}
+
+/* ============================================================================
+ * 4. AUTO-LOAD ./images/{prefix}_s{n}.{jpg|jpeg|png|webp}
+ * ============================================================================ */
+function tryLoadUrl(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+function probeRepoImage(sceneId, force = false) {
+  if (!force && state.photoProbeCache[sceneId]) return Promise.resolve(state.photoProbeCache[sceneId]);
+  if (!force && state.probePromises[sceneId]) return state.probePromises[sceneId];
+  const p = (async () => {
+    const base = `./images/${CFG.prefix}_${sceneId}`;
+    for (const ext of IMG_EXTS) {
+      const url = `${base}.${ext}`;
+      const ok = await tryLoadUrl(url);
+      if (ok) {
+        const info = { status: 'ok', url, ext };
+        state.photoProbeCache[sceneId] = info;
+        delete state.probePromises[sceneId];
+        return info;
+      }
+    }
+    const miss = { status: 'none', url: null, ext: null };
+    state.photoProbeCache[sceneId] = miss;
+    delete state.probePromises[sceneId];
+    return miss;
+  })();
+  state.probePromises[sceneId] = p;
+  return p;
+}
+
+async function applySceneBackground(sceneId) {
+  const photoEl = document.getElementById('bgPhoto');
+  const svgWrap = document.getElementById('bgSvgWrap');
+  const badge = document.getElementById('srcBadge');
+  const scene = SCENES[sceneId];
+
+  // Always prepare SVG fallback underneath
+  svgWrap.innerHTML = buildSceneSvg(sceneId, scene);
+
+  if (!state.modePreferPhoto) {
+    photoEl.classList.remove('visible');
+    svgWrap.classList.remove('hidden-under-photo');
+    state.activeBgSource = { type: 'svg', label: '內建 SVG（手動切換）' };
+    badge.className = 'src-badge';
+    badge.textContent = '🎨 內建 SVG 畫面';
+    return;
   }
 
-  /* 全域按鈕綁定 */
-  $("btnPrev").addEventListener("click", () => { sfx.click(); goScene(state.scene - 1); });
-  $("btnNext").addEventListener("click", () => { sfx.click(); goScene(state.scene + 1); });
-  $("modalClose").addEventListener("click", closeModal);
-  $("modalBg").addEventListener("click", (e) => { if (e.target === $("modalBg")) closeModal(); });
+  // Priority 1: IndexedDB local upload
+  if (state.idbUrls[sceneId]) {
+    if (state.currentScene !== sceneId) return;
+    photoEl.src = state.idbUrls[sceneId];
+    photoEl.classList.add('visible');
+    svgWrap.classList.add('hidden-under-photo');
+    state.activeBgSource = { type: 'local', label: '本機預覽圖（IndexedDB）' };
+    badge.className = 'src-badge local';
+    badge.textContent = '🖼️ 本機預覽實景圖';
+    return;
+  }
 
-  $("btnAudio").addEventListener("click", () => { state.audioOn = !state.audioOn; if (state.audioOn) sfx.click(); saveState(); updateNav(); });
-  $("btnSpeech").addEventListener("click", () => {
-    state.speechOn = !state.speechOn;
-    if (state.speechOn) speak(SCENES_META[state.scene - 1].nar);
-    saveState(); updateNav();
-  });
-  $("btnTeacher").addEventListener("click", () => {
-    state.teacherMode = !state.teacherMode;
-    sfx.click(); saveState(); updateNav();
-    toast(state.teacherMode ? "已開啟教師測試模式：所有 10 個場景皆可自由切換" : "已關閉教師測試模式", "ok");
-  });
-  $("btnReset").addEventListener("click", () => {
-    try { localStorage.removeItem(STORE_KEY); } catch {}
-    state = DEFAULT_STATE();
-    renderInventory(); updateNav(); renderCurrentScene();
-    toast("已重置本關所有進度與道具！", "ok");
-  });
+  // Show SVG while probing repo folder
+  photoEl.classList.remove('visible');
+  svgWrap.classList.remove('hidden-under-photo');
+  badge.className = 'src-badge';
+  badge.textContent = '🔍 偵測實景圖中…';
 
-  $("btnMap").addEventListener("click", () => {
-    sfx.click();
-    openModal("🗺️ LV.01 樓層建築平面圖（10 大互動場景）", `
-      <div class="map-grid">${SCENES_META.map(m => {
-        const unlocked = state.teacherMode || m.id <= state.maxUnlocked;
-        const cls = m.id === state.scene ? "current" : (state.doneScenes[m.id] ? "done" : (unlocked ? "unlocked" : ""));
-        return `<button class="map-node ${cls}" data-go="${m.id}" ${unlocked ? "" : "disabled"}>
-          <div style="font-family:var(--mono);font-size:0.74rem;color:var(--text-dim);">SCENE ${String(m.id).padStart(2,"0")}</div>
-          <div style="font-weight:700;font-size:0.86rem;margin-top:2px;">${m.name}</div>
-          <div style="font-size:0.74rem;color:var(--text-dim);">${m.sub}</div>
-        </button>`;
-      }).join("")}</div>
-    `, (mb) => {
-      mb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { closeModal(); goScene(Number(b.dataset.go)); });
+  // Priority 2: ./images/{prefix}_{sceneId}.{jpg,jpeg,png,webp}
+  const info = await probeRepoImage(sceneId);
+  if (state.currentScene !== sceneId || !state.modePreferPhoto) return;
+
+  if (info.status === 'ok') {
+    photoEl.src = info.url;
+    photoEl.classList.add('visible');
+    svgWrap.classList.add('hidden-under-photo');
+    state.activeBgSource = { type: 'photo', label: info.url };
+    badge.className = 'src-badge photo';
+    badge.textContent = `📷 實景圖：${CFG.prefix}_${sceneId}.${info.ext}`;
+  } else {
+    photoEl.classList.remove('visible');
+    svgWrap.classList.remove('hidden-under-photo');
+    state.activeBgSource = { type: 'svg', label: '內建 SVG（尚未放置圖片）' };
+    badge.className = 'src-badge';
+    badge.textContent = `🎨 內建 SVG（待放 ${CFG.prefix}_${sceneId}.jpg）`;
+  }
+}
+
+async function probeAllScenesSilent() {
+  for (const id of SCENE_ORDER) {
+    await probeRepoImage(id);
+  }
+}
+
+/* ============================================================================
+ * 5. CANVAS ATMOSPHERIC FX ENGINE
+ * ============================================================================ */
+let fxAnimId = null;
+let fxParticles = [];
+let currentFxType = 'dust';
+
+function initFx(fxType) {
+  currentFxType = fxType || 'dust';
+  const canvas = document.getElementById('fxCanvas');
+  if (!canvas) return;
+  canvas.width = 1280; canvas.height = 720;
+  fxParticles = [];
+  const count = currentFxType === 'rain' ? 70 : currentFxType === 'stars' ? 95 : 40;
+  for (let i = 0; i < count; i++) {
+    fxParticles.push({
+      x: Math.random() * 1280,
+      y: Math.random() * 720,
+      r: currentFxType === 'stars' ? Math.random() * 1.8 + 0.4 : Math.random() * 2.6 + 0.8,
+      vx: currentFxType === 'rain' ? -2.2 : currentFxType === 'packets' ? (Math.random() * 2.2 + 0.8) : (Math.random() - 0.5) * 0.45,
+      vy: currentFxType === 'rain' ? (Math.random() * 7 + 9) : currentFxType === 'steam' ? -(Math.random() * 0.9 + 0.3) : (Math.random() - 0.5) * 0.35,
+      a: Math.random() * 0.65 + 0.2,
+      phase: Math.random() * Math.PI * 2
     });
-  });
+  }
+}
 
-  $("btnHub").addEventListener("click", () => {
-    sfx.click();
-    openModal("🏠 數位方舟：15 關總覽大廳", `<div class="map-grid">${LEVEL_REGISTRY.map(lv => `
-      <div class="map-node ${lv.unlocked ? "unlocked" : ""}" style="${lv.unlocked ? "" : "opacity:0.5;"}">
-        <div style="font-family:var(--mono);font-size:0.74rem;">LV.${String(lv.id).padStart(2,"0")}</div>
-        <div style="font-weight:700;font-size:0.84rem;">${lv.title}</div>
-        <div style="font-size:0.72rem;color:var(--text-dim);">${lv.unlocked ? "10 個互動場景" : "待擴充"}</div>
-      </div>`).join("")}</div>`);
-  });
+function fxLoop() {
+  const canvas = document.getElementById('fxCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 1280, 720);
+    const t = performance.now() * 0.001;
+    if (currentFxType === 'rain') {
+      ctx.strokeStyle = 'rgba(125,211,252,0.34)';
+      ctx.lineWidth = 1.4;
+      for (const p of fxParticles) {
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 5, p.y + 18); ctx.stroke();
+        p.x += p.vx; p.y += p.vy;
+        if (p.y > 740) { p.y = -20; p.x = Math.random() * 1340; }
+      }
+    } else if (currentFxType === 'laser') {
+      const y = ((t * 120) % 720);
+      const grad = ctx.createLinearGradient(0, y - 35, 0, y + 35);
+      grad.addColorStop(0, 'rgba(56,189,248,0)');
+      grad.addColorStop(0.5, 'rgba(56,189,248,0.22)');
+      grad.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = grad; ctx.fillRect(0, y - 35, 1280, 70);
+      for (const p of fxParticles) {
+        ctx.fillStyle = `rgba(186,230,253,${p.a * 0.6})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill();
+        p.x += p.vx; if (p.x > 1280) p.x = 0; if (p.x < 0) p.x = 1280;
+      }
+    } else if (currentFxType === 'stars') {
+      for (const p of fxParticles) {
+        const tw = 0.45 + 0.55 * Math.sin(t * 2 + p.phase);
+        ctx.fillStyle = `rgba(224,242,254,${p.a * tw})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      // moving low-Earth-orbit satellite streak
+      const sx = ((t * 58) % 1460) - 90;
+      const sy = 110 + Math.sin(sx * 0.004) * 35;
+      const sg = ctx.createLinearGradient(sx - 90, sy, sx, sy);
+      sg.addColorStop(0, 'rgba(56,189,248,0)');
+      sg.addColorStop(1, 'rgba(253,230,138,0.9)');
+      ctx.strokeStyle = sg; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx - 90, sy); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
+    } else if (currentFxType === 'packets') {
+      for (const p of fxParticles) {
+        ctx.fillStyle = `rgba(56,189,248,${p.a})`;
+        ctx.fillRect(p.x, p.y, 10, 3);
+        p.x += p.vx; if (p.x > 1280) { p.x = -12; p.y = Math.random() * 680; }
+      }
+    } else if (currentFxType === 'waves') {
+      ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= 1280; x += 16) {
+        const y = 360 + Math.sin(x * 0.015 + t * 2.4) * 42;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(192,132,252,0.2)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= 1280; x += 16) {
+        const sq = Math.sin(x * 0.02 - t * 2.0) > 0 ? -36 : 36;
+        const y = 430 + sq;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    } else {
+      const col = currentFxType === 'gold' ? '251,191,36' : currentFxType === 'violet' ? '192,132,252' : '226,232,240';
+      for (const p of fxParticles) {
+        ctx.fillStyle = `rgba(${col},${p.a * 0.6})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = 1280; if (p.x > 1280) p.x = 0;
+        if (p.y < 0) p.y = 720; if (p.y > 720) p.y = 0;
+      }
+    }
+  }
+  fxAnimId = requestAnimationFrame(fxLoop);
+}
 
-  $("btnNotes").addEventListener("click", () => {
-    sfx.click();
-    openModal("📖 線索筆記本（已收集碎片 & 速查表）", `
-      <p><strong>核心密碼碎片：</strong>
-        ${["GIGO","874","VLSI","350"].map(f => `<span style="font-family:var(--mono);margin-right:8px;color:${state.fragments.includes(f)?'#fcd34d':'#475569'};">${state.fragments.includes(f)?f:'????'}</span>`).join("")}
-      </p>
-      <ul style="font-size:0.9rem;line-height:1.85;padding-left:18px;">
-        <li><strong>表 1-1：</strong>資料（原始事實）→ 處理 → 資訊（決策依據）；GIGO 垃圾進、垃圾出。</li>
-        <li><strong>表 1-2：</strong>批次（薪資/閱卷/帳單）、即時（飛航/監控/悠遊卡）、交談（會員）、複合（ATM/訂票）。</li>
-        <li><strong>表 1-3：</strong>真空管 → 電晶體 → IC → VLSI（體積大→小、慢→快、耗電高→低、昂貴→便宜）。</li>
-        <li><strong>未來科技：</strong>量子電腦 qubit、元宇宙 MR、Midjourney、ChatGPT、低軌衛星 350 Mbps、矽光子光波導。</li>
-      </ul>
-    `);
-  });
+/* ============================================================================
+ * 6. SVG FALLBACK SCENE GENERATOR
+ * ============================================================================ */
+function buildSceneSvg(id, s) {
+  const [c1, c2, c3] = s.palette;
+  const accent = s.accent || '#38bdf8';
+  let decor = '';
+  if (s.svgMotif === 'lobby') {
+    decor = `
+      <polygon points="0,720 340,410 940,410 1280,720" fill="${c3}" opacity="0.55"/>
+      <rect x="460" y="90" width="360" height="290" fill="#0f172a" opacity="0.3" rx="18"/>
+      <line x1="220" y1="0" x2="540" y2="720" stroke="#fef3c7" stroke-width="90" opacity="0.08"/>
+      <line x1="740" y1="0" x2="1080" y2="720" stroke="#fef3c7" stroke-width="70" opacity="0.06"/>
+      <rect x="290" y="420" width="76" height="150" rx="8" fill="#1e293b" stroke="${accent}" stroke-width="3"/>
+      <rect x="914" y="420" width="76" height="150" rx="8" fill="#1e293b" stroke="${accent}" stroke-width="3"/>
+      <rect x="520" y="210" width="240" height="165" rx="12" fill="none" stroke="${accent}" stroke-width="4" opacity="0.65"/>`;
+  } else if (s.svgMotif === 'lab') {
+    decor = `
+      <rect x="60" y="120" width="240" height="460" fill="#0b1322" stroke="#334155" stroke-width="4"/>
+      <rect x="980" y="120" width="240" height="460" fill="#0b1322" stroke="#334155" stroke-width="4"/>
+      <rect x="360" y="430" width="560" height="150" rx="8" fill="#1f2937" stroke="#64748b" stroke-width="3"/>
+      <rect x="405" y="340" width="160" height="90" rx="6" fill="#0f172a" stroke="${accent}" stroke-width="3"/>
+      <path d="M420 385 Q450 350 480 385 T545 385" fill="none" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="705" y="340" width="160" height="90" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="3"/>
+      <path d="M720 400 L745 400 L745 365 L775 365 L775 400 L805 400 L805 365 L845 365" fill="none" stroke="#c084fc" stroke-width="3"/>`;
+  } else if (s.svgMotif === 'museum') {
+    decor = `
+      <path d="M180 650 L180 280 Q640 20 1100 280 L1100 650" fill="none" stroke="${accent}" stroke-width="5" opacity="0.45"/>
+      <ellipse cx="640" cy="145" rx="220" ry="70" fill="#fef3c7" opacity="0.16"/>
+      ${[260, 480, 720, 940].map((x,i) => `
+        <rect x="${x}" y="390" width="90" height="190" fill="#451a03" opacity="0.7" stroke="#d97706" stroke-width="2"/>
+        <rect x="${x-6}" y="295" width="102" height="95" fill="rgba(255,255,255,0.08)" stroke="#fcd34d" stroke-width="2"/>
+        <circle cx="${x+45}" cy="342" r="${20-i*2}" fill="${i===3?'#fbbf24':accent}" opacity="0.65"/>`).join('')}`;
+  } else if (s.svgMotif === 'space') {
+    decor = `
+      <ellipse cx="640" cy="700" rx="760" ry="260" fill="#0c4a6e" opacity="0.42"/>
+      <ellipse cx="640" cy="710" rx="720" ry="240" fill="none" stroke="#7dd3fc" stroke-width="4" opacity="0.5"/>
+      <rect x="490" y="210" width="300" height="320" rx="24" fill="#0f172a" stroke="${accent}" stroke-width="5"/>
+      <line x1="640" y1="210" x2="640" y2="530" stroke="${accent}" stroke-width="4"/>
+      <circle cx="640" cy="370" r="68" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="18 10"/>
+      <polygon points="580,55 700,55 660,180 620,180" fill="#d97706" opacity="0.45"/>`;
+  } else if (s.svgMotif === 'warroom') {
+    decor = `
+      <ellipse cx="640" cy="540" rx="280" ry="56" fill="#0e7490" opacity="0.35" stroke="${accent}" stroke-width="3"/>
+      <circle cx="640" cy="325" r="145" fill="rgba(56,189,248,0.1)" stroke="${accent}" stroke-width="3"/>
+      <ellipse cx="640" cy="325" rx="145" ry="50" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.7"/>
+      <ellipse cx="640" cy="325" rx="60" ry="145" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.7"/>
+      <rect x="110" y="130" width="260" height="170" rx="10" fill="#082f49" opacity="0.65" stroke="${accent}" stroke-width="2"/>
+      <rect x="910" y="130" width="260" height="170" rx="10" fill="#082f49" opacity="0.65" stroke="${accent}" stroke-width="2"/>`;
+  } else {
+    decor = `
+      <rect x="140" y="150" width="220" height="390" rx="10" fill="rgba(0,0,0,0.28)" stroke="${accent}" stroke-width="2.5" opacity="0.75"/>
+      <rect x="920" y="150" width="220" height="390" rx="10" fill="rgba(0,0,0,0.28)" stroke="${accent}" stroke-width="2.5" opacity="0.75"/>
+      <rect x="440" y="210" width="400" height="250" rx="14" fill="rgba(15,23,42,0.48)" stroke="${accent}" stroke-width="3"/>
+      <line x1="480" y1="280" x2="800" y2="280" stroke="${accent}" stroke-width="2" opacity="0.45"/>
+      <line x1="480" y1="340" x2="800" y2="340" stroke="${accent}" stroke-width="2" opacity="0.35"/>`;
+  }
+  return `
+  <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg_${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="62%" stop-color="${c2}"/>
+        <stop offset="100%" stop-color="${c3}"/>
+      </linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#bg_${id})"/>
+    <!-- Architectural perspective grid -->
+    <g stroke="${accent}" stroke-opacity="0.14" stroke-width="1.5">
+      <line x1="0" y1="0" x2="320" y2="240"/><line x1="1280" y1="0" x2="960" y2="240"/>
+      <line x1="0" y1="720" x2="320" y2="490"/><line x1="1280" y1="720" x2="960" y2="490"/>
+      <rect x="320" y="240" width="640" height="250" fill="none"/>
+      <line x1="0" y1="610" x2="1280" y2="610"/>
+    </g>
+    ${decor}
+    <text x="640" y="684" text-anchor="middle" fill="#e2e8f0" fill-opacity="0.24" font-size="18" font-weight="700" letter-spacing="4">${CFG.prefix.toUpperCase()} · ${id.toUpperCase()} · ${s.name}</text>
+  </svg>`;
+}
 
-  $("btnHint").addEventListener("click", () => {
-    sfx.click();
-    const list = HINTS[state.scene] || [];
-    const tier = Math.min(3, (state.hintTier[state.scene] || 0) + 1);
-    state.hintTier[state.scene] = tier;
-    state.hintsUsed += 1; saveState();
-    openModal(`💡 場景 ${String(state.scene).padStart(2,"0")} 提示（${tier}/3）`,
-      list.slice(0, tier).map((h, i) => `<p><strong>提示 ${i+1}：</strong>${h}</p>`).join("")
-    );
-  });
+/* ============================================================================
+ * 7. CORE UI RENDERING & NAVIGATION
+ * ============================================================================ */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => el.classList.remove('show'), 2600);
+}
 
-  /* 初始化 */
-  renderInventory();
-  updateNav();
-  renderCurrentScene();
-})();
-</script>
+function addClue(key, text) {
+  if (!state.clues.some(c => c.key === key)) {
+    state.clues.push({ key, text, at: new Date().toLocaleTimeString('zh-TW', { hour12: false }) });
+    saveState();
+  }
+}
+
+function grantItem(itemId) {
+  if (!state.items.includes(itemId)) {
+    state.items.push(itemId);
+    sfx.pickup();
+    const def = ITEMS[itemId];
+    toast(`🎒 獲得道具：${def.icon} ${def.name}`);
+    addClue(`item_${itemId}`, `拾取道具：${def.name}（${def.desc}）`);
+    saveState();
+    renderDock();
+  }
+}
+
+function grantShard(shardKey, val, note) {
+  if (!state.shards[shardKey]) {
+    state.shards[shardKey] = val;
+    addClue(`shard_${shardKey}`, `取得記憶碎片 [${shardKey}] ＝ ${val}${note ? '（' + note + '）' : ''}`);
+    toast(`💎 取得記憶碎片：${val}`);
+    saveState();
+    renderDock();
+  }
+}
+
+function markSolved(puzzleId) {
+  if (!state.solved[puzzleId]) {
+    state.solved[puzzleId] = true;
+    saveState();
+    renderHotspots();
+    renderDock();
+  }
+}
+
+function renderTopbar() {
+  const s = SCENES[state.currentScene];
+  document.getElementById('floorBadge').textContent = `${s.floorLabel} · ${s.id.toUpperCase()}`;
+  const btnMode = document.getElementById('btnBgToggle');
+  btnMode.textContent = state.modePreferPhoto ? '🖼️ 優先實景圖' : '🎨 僅顯示 SVG';
+  btnMode.classList.toggle('btn-active', state.modePreferPhoto);
+
+  const btnHs = document.getElementById('btnHsToggle');
+  btnHs.textContent = state.subtleHotspots ? '👁️ 熱點淡化' : '👁️ 熱點顯眼';
+  const btnSnd = document.getElementById('btnSound');
+  btnSnd.textContent = state.soundOn ? '🔊 音效開' : '🔇 音效關';
+}
+
+function renderHotspots() {
+  const layer = document.getElementById('hotspotLayer');
+  const s = SCENES[state.currentScene];
+  layer.innerHTML = '';
+  for (const h of s.hotspots) {
+    // hide already-picked item? keep showing as checked
+    const isItemOwned = h.type === 'item' && state.items.includes(h.itemId);
+    const isSolved = h.puzzleId && state.solved[h.puzzleId];
+    const btn = document.createElement('button');
+    btn.className = 'hotspot'
+      + (h.type === 'item' ? ' item' : '')
+      + (h.type === 'door' ? ' door' : '')
+      + (h.type === 'final' ? ' final-door' : '')
+      + ((isSolved || isItemOwned) ? ' solved' : '')
+      + (state.subtleHotspots ? ' subtle' : '');
+    btn.style.left = h.x + '%';
+    btn.style.top = h.y + '%';
+    btn.innerHTML = `<span>${h.icon} ${h.label}</span>${(isSolved || isItemOwned) ? '<span class="hs-check">✓</span>' : ''}`;
+    btn.onclick = () => onHotspotClick(h);
+    layer.appendChild(btn);
+  }
+}
+
+function renderDock() {
+  const s = SCENES[state.currentScene];
+  // Exits
+  const exRow = document.getElementById('exitsRow');
+  exRow.innerHTML = '';
+  for (const ex of s.exits) {
+    const b = document.createElement('button');
+    b.className = 'btn exit-btn' + (ex.dir === 'elevator' ? ' elev-btn' : '');
+    b.textContent = ex.label;
+    b.onclick = () => {
+      if (ex.dir === 'elevator') openElevatorModal();
+      else moveToScene(ex.to, ex.dir);
+    };
+    exRow.appendChild(b);
+  }
+  // Inventory
+  const invRow = document.getElementById('itemsRow');
+  invRow.innerHTML = '';
+  Object.keys(ITEMS).forEach(itemId => {
+    const it = ITEMS[itemId];
+    const owned = state.items.includes(itemId);
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'inv-chip' + (owned ? ' owned' : '') + (state.selectedItem === itemId ? ' selected' : '');
+    c.textContent = owned ? `${it.icon} ${it.name}` : `🔒 未取得道具`;
+    c.title = owned ? it.desc : '尚未在場景中撿取';
+    if (owned) {
+      c.onclick = () => {
+        sfx.click();
+        state.selectedItem = state.selectedItem === itemId ? null : itemId;
+        toast(state.selectedItem ? `已裝備：${it.name}` : '已取消裝備道具');
+        renderDock();
+      };
+    }
+    invRow.appendChild(c);
+  });
+  // Shards
+  const shRow = document.getElementById('shardsRow');
+  shRow.innerHTML = '';
+  CFG.shardSlots.forEach(slot => {
+    const val = state.shards[slot.key];
+    const d = document.createElement('div');
+    d.className = 'shard-slot' + (val ? ' got' : '');
+    d.textContent = val ? `💎 ${val}` : `❓ ${slot.label}`;
+    shRow.appendChild(d);
+  });
+  // Progress
+  const solvedCount = Object.keys(state.solved).length;
+  document.getElementById('progText').textContent = `${solvedCount} / ${CFG.totalPuzzles}`;
+}
+
+function renderScene(sceneId, animDir = 'fade') {
+  state.currentScene = sceneId;
+  if (!state.visited.includes(sceneId)) state.visited.push(sceneId);
+  saveState();
+
+  const s = SCENES[sceneId];
+  document.getElementById('stId').textContent = `${s.floorLabel} · 場景 ${s.id.toUpperCase()}`;
+  document.getElementById('stName').textContent = s.name;
+  document.getElementById('stDesc').textContent = s.desc;
+
+  const inner = document.getElementById('stageInner');
+  inner.classList.remove('enter-anim');
+  void inner.offsetWidth;
+  inner.classList.add('enter-anim');
+
+  renderTopbar();
+  renderHotspots();
+  renderDock();
+  initFx(s.fx);
+  applySceneBackground(sceneId);
+}
+
+function moveToScene(targetId, dir = 'north') {
+  if (!SCENES[targetId]) return;
+  sfx.move();
+  const inner = document.getElementById('stageInner');
+  const cls = dir === 'west' ? 'exit-west' : dir === 'east' ? 'exit-east' : dir === 'south' ? 'exit-south' : 'exit-north';
+  inner.classList.add(cls);
+  setTimeout(() => {
+    inner.classList.remove(cls);
+    renderScene(targetId, dir);
+  }, 220);
+}
+
+function travelByElevator(targetId, targetFloorNum) {
+  closeModal();
+  const curFloorNum = SCENES[state.currentScene].floorNum;
+  const ov = document.getElementById('elevOverlay');
+  const numEl = document.getElementById('elevNum');
+  const txtEl = document.getElementById('elevTxt');
+  ov.classList.add('active');
+  txtEl.textContent = targetFloorNum > curFloorNum ? '中央電梯上升中…' : '中央電梯下降中…';
+  let step = curFloorNum;
+  numEl.textContent = step + 'F';
+  sfx.move();
+  const stepDir = targetFloorNum > curFloorNum ? 1 : -1;
+  const timer = setInterval(() => {
+    if (step === targetFloorNum) {
+      clearInterval(timer);
+      playTone(720, 0.14, 'sine', 0.08);
+      setTimeout(() => {
+        ov.classList.remove('active');
+        renderScene(targetId, 'fade');
+      }, 280);
+      return;
+    }
+    step += stepDir;
+    numEl.textContent = step + 'F';
+    playTone(360 + step * 70, 0.08, 'triangle', 0.06);
+  }, 280);
+}
+
+/* ============================================================================
+ * 8. MODAL HELPERS & BUILT-IN UTILITY MODALS
+ * ============================================================================ */
+function openModal(title, html, footHtml = '') {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalFoot').innerHTML = footHtml || `<button class="btn" onclick="closeModal()">關閉</button>`;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function onHotspotClick(h) {
+  sfx.click();
+  if (h.type === 'door') {
+    moveToScene(h.to, h.dir);
+    return;
+  }
+  if (h.type === 'elevator') {
+    openElevatorModal();
+    return;
+  }
+  if (h.type === 'item') {
+    grantItem(h.itemId);
+    const it = ITEMS[h.itemId];
+    openModal(`${it.icon} 取得道具：${it.name}`, `<p>${it.desc}</p><p class="muted">道具已收進下方道具欄，需要時可點選裝備查看用途。</p>`);
+    return;
+  }
+  if (h.type === 'info') {
+    if (h.clueKey && h.clueText) addClue(h.clueKey, h.clueText);
+    openModal(`${h.icon} ${h.label}`, h.infoHtml || `<p>${h.clueText}</p>`);
+    return;
+  }
+  if (h.type === 'puzzle' || h.type === 'final') {
+    openPuzzleModal(h.puzzleId);
+  }
+}
+
+function openElevatorModal() {
+  const cur = state.currentScene;
+  const rows = CFG.elevatorStops.map(st => {
+    const isHere = cur === st.id;
+    return `<div class="puz-row">
+      <div><strong>${st.floorLabel}</strong> — ${SCENES[st.id].name}<br><span class="muted">${st.sub}</span></div>
+      ${isHere
+        ? `<span class="floor-pill">目前樓層</span>`
+        : `<button class="btn btn-gold" onclick="travelByElevator('${st.id}', ${st.floorNum})">搭乘前往 ${st.floorNum}F</button>`}
+    </div>`;
+  }).join('');
+  openModal('🛗 中央垂直電梯井', `<p class="muted">電梯連通本關卡 3 個樓層的電梯廳（1F / 2F / 3F），請選擇目標樓層：</p><div class="puz-box">${rows}</div>`);
+}
+
+function openMapModal() {
+  sfx.click();
+  const floors = [3, 2, 1];
+  const html = floors.map(f => {
+    const fScenes = SCENE_ORDER.map(id => SCENES[id]).filter(s => s.floorNum === f);
+    const cards = fScenes.map(s => {
+      const isCur = s.id === state.currentScene;
+      const isVis = state.visited.includes(s.id);
+      const hasPuz = s.hotspots.some(h => h.puzzleId);
+      const puzDone = s.hotspots.filter(h => h.puzzleId).every(h => state.solved[h.puzzleId]);
+      const pInfo = state.photoProbeCache[s.id];
+      const picBadge = state.idbUrls[s.id] ? '🖼️本機' : (pInfo && pInfo.status === 'ok' ? '📷實景' : '🎨SVG');
+      return `<button class="map-node ${isCur ? 'current' : ''} ${isVis ? 'visited' : ''} ${hasPuz && puzDone ? 'cleared' : ''}" onclick="closeModal();renderScene('${s.id}','fade')">
+        <div><strong>${s.id.toUpperCase()}</strong> · <span class="muted">${picBadge}</span></div>
+        <div style="margin-top:3px;font-weight:700;">${s.name}</div>
+        <div class="muted">${isCur ? '📍 目前位置' : (hasPuz && puzDone ? '✅ 謎題已解' : isVis ? '👁️ 已造訪' : '未探索')}</div>
+      </button>`;
+    }).join('');
+    return `<div class="floor-band"><div class="floor-band-title">${fScenes[0].floorLabel}</div><div class="map-nodes">${cards}</div></div>`;
+  }).join('');
+  openModal('🗺️ 3 層樓空間剖面平面圖', `<p class="muted">各樓層走廊雙向連通，跨樓層可透過中央電梯井移動（教師或複習時亦可點擊房間快速傳送）。</p>${html}`);
+}
+
+function openHintModal() {
+  sfx.click();
+  const s = SCENES[state.currentScene];
+  const activeH = s.hotspots.find(h => h.puzzleId && !state.solved[h.puzzleId]) || s.hotspots.find(h => h.puzzleId);
+  if (!activeH) {
+    openModal('💡 場景提示', `<p>這個場景目前沒有未解謎題，可以觀察周邊或從下方出口前往相鄰房間。</p>`);
+    return;
+  }
+  const hints = HINTS[activeH.puzzleId] || ['觀察場景文字與互動按鈕。', '留意教科書上的關鍵定義與數字。', '參考線索筆記本紀錄。'];
+  const stage = Math.min((state.hintStage[activeH.puzzleId] || 0) + 1, hints.length);
+  state.hintStage[activeH.puzzleId] = stage;
+  saveState();
+  const list = hints.slice(0, stage).map((t, i) => `<div class="puz-box"><strong>提示 ${i + 1} / ${hints.length}</strong><br>${t}</div>`).join('');
+  openModal(`💡 ${s.name} — 三段式提示`, list,
+    stage < hints.length
+      ? `<button class="btn btn-gold" onclick="openHintModal()">顯示下一段提示</button><button class="btn" onclick="closeModal()">關閉</button>`
+      : `<button class="btn" onclick="closeModal()">了解</button>`
+  );
+}
+
+function openNotesModal() {
+  sfx.click();
+  const cluesHtml = state.clues.length
+    ? state.clues.map(c => `<div class="puz-row"><div>${c.text}</div><span class="muted">${c.at}</span></div>`).join('')
+    : `<p class="muted">尚未蒐集到線索，探索場景並解謎後會自動記錄在這裡。</p>`;
+  openModal('📓 偵探線索筆記本', `<div class="puz-box">${cluesHtml}</div>`);
+}
+
+function openTeacherModal() {
+  sfx.click();
+  const jumpBtns = SCENE_ORDER.map(id => `<button class="btn" onclick="closeModal();renderScene('${id}','fade')">${id.toUpperCase()} ${SCENES[id].name}</button>`).join('');
+  openModal('🎓 教師測試與課堂管理', `
+    <div class="puz-box">
+      <strong>快速跳轉場景</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${jumpBtns}</div>
+    </div>
+    <div class="puz-box">
+      <strong>測試輔助動作</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button class="btn btn-gold" onclick="grantAllShardsForTest()">💎 一鍵領取全部記憶碎片</button>
+        <button class="btn btn-ok" onclick="triggerMrScan()">📡 啟動 MR 網格掃描 (5秒)</button>
+        <button class="btn btn-danger" onclick="resetProgress()">🗑️ 清除本關存檔重新開始</button>
+      </div>
+    </div>
+    <p class="muted">存檔鍵值：<code class="inline">${CFG.storageKey}</code>｜返回總大廳連結：<code class="inline">./index.html</code></p>
+  `);
+}
+
+function grantAllShardsForTest() {
+  Object.entries(CFG.shardAnswers).forEach(([k, v]) => grantShard(k, v, '教師測試'));
+  Object.keys(ITEMS).forEach(grantItem);
+  closeModal();
+  toast('已領取所有碎片與道具（測試模式）');
+}
+
+function triggerMrScan() {
+  const ov = document.getElementById('mrGridOverlay');
+  ov.classList.add('active');
+  sfx.move();
+  toast('📡 MR 混合實境網格掃描中（5 秒）…');
+  setTimeout(() => ov.classList.remove('active'), 5000);
+}
+
+function resetProgress() {
+  if (!confirm('確定要清除本關所有進度與已解謎題嗎？')) return;
+  localStorage.removeItem(CFG.storageKey);
+  location.reload();
+}
+
+async function openImageManagerModal() {
+  sfx.click();
+  // Ensure fresh probe if user just placed files
+  openModal('🖼️ 實景圖片管理與自動讀取狀態', `<p class="muted">正在掃描 <code class="inline">./images/${CFG.prefix}_s1.* ～ ${CFG.prefix}_s10.*</code> …</p>`);
+  await probeAllScenesSilent();
+
+  const slotsHtml = SCENE_ORDER.map(id => {
+    const s = SCENES[id];
+    const idb = state.idbUrls[id];
+    const repo = state.photoProbeCache[id];
+    let statusText = `<span style="color:#94a3b8;">🎨 尚未放置（顯示內建 SVG）</span>`;
+    let thumb = `<div>等待 ${CFG.prefix}_${id}.jpg</div>`;
+    if (idb) {
+      statusText = `<span style="color:#fde68a;">🖼️ 已暫存本機預覽圖</span>`;
+      thumb = `<img src="${idb}" alt="${id}"/>`;
+    } else if (repo && repo.status === 'ok') {
+      statusText = `<span style="color:#6ee7b7;">📷 已自動讀取 ${CFG.prefix}_${id}.${repo.ext}</span>`;
+      thumb = `<img src="${repo.url}" alt="${id}"/>`;
+    }
+    return `<div class="img-slot" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleSlotDrop(event,'${id}',this)">
+      <div class="img-slot-thumb">${thumb}</div>
+      <div class="img-slot-meta">
+        <strong>${id.toUpperCase()} · ${s.name}</strong><br>
+        建議檔名：<code class="inline">${CFG.prefix}_${id}.jpg</code><br>
+        ${statusText}
+      </div>
+      <div class="img-slot-actions">
+        <label class="btn btn-primary" style="cursor:pointer;">上傳預覽<input type="file" accept="image/*" style="display:none" onchange="handleSlotFile(this.files[0],'${id}')"/></label>
+        ${idb ? `<button class="btn btn-danger" onclick="removeLocalPhoto('${id}')">移除</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  openModal('🖼️ 實景圖片管理與自動讀取狀態', `
+    <div class="img-mgr-note">
+      <strong>自動讀取規則（全班 Vercel 部署專用）：</strong><br>
+      系統進入每個場景時，會自動偵測 <code class="inline">./images/${CFG.prefix}_s編號.{jpg, jpeg, png, webp}</code>；若偵測到圖片就會立刻覆蓋成實景背景，若尚未放圖則無縫顯示內建 SVG 建築插畫。<br>
+      ※ 下方「上傳預覽」僅儲存在您目前瀏覽器的 <strong>IndexedDB</strong>（方便事先看效果）；若要讓全班學生在 Vercel 都看到實景圖，請把改好小寫檔名的圖片上傳至 GitHub 的 <code class="inline">images/</code> 資料夾！
+    </div>
+    <div class="img-slot-grid">${slotsHtml}</div>
+  `, `<button class="btn btn-primary" onclick="rescanRepoPhotos()">🔄 重新掃描 ./images/</button><button class="btn" onclick="closeModal()">關閉</button>`);
+}
+
+async function rescanRepoPhotos() {
+  state.photoProbeCache = {}; state.probePromises = {};
+  await openImageManagerModal();
+  applySceneBackground(state.currentScene);
+  toast('已重新掃描 ./images/ 資料夾');
+}
+
+async function handleSlotFile(file, sceneId) {
+  if (!file) return;
+  await idbPut(sceneId, file);
+  if (state.idbUrls[sceneId]) URL.revokeObjectURL(state.idbUrls[sceneId]);
+  state.idbUrls[sceneId] = URL.createObjectURL(file);
+  state.modePreferPhoto = true;
+  saveState();
+  await openImageManagerModal();
+  if (state.currentScene === sceneId) applySceneBackground(sceneId);
+  toast(`✅ 已載入 ${sceneId.toUpperCase()} 本機預覽圖`);
+}
+
+function handleSlotDrop(ev, sceneId, el) {
+  ev.preventDefault();
+  el.classList.remove('dragover');
+  const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if (file) handleSlotFile(file, sceneId);
+}
+
+async function removeLocalPhoto(sceneId) {
+  await idbDelete(sceneId);
+  if (state.idbUrls[sceneId]) { URL.revokeObjectURL(state.idbUrls[sceneId]); delete state.idbUrls[sceneId]; }
+  await openImageManagerModal();
+  if (state.currentScene === sceneId) applySceneBackground(sceneId);
+  toast(`已移除 ${sceneId.toUpperCase()} 本機預覽圖`);
+}
+
+function toggleBgMode() {
+  state.modePreferPhoto = !state.modePreferPhoto;
+  saveState();
+  renderTopbar();
+  applySceneBackground(state.currentScene);
+  toast(state.modePreferPhoto ? '已切換：優先顯示實景圖片' : '已切換：僅顯示內建 SVG');
+}
+
+function toggleHotspots() {
+  state.subtleHotspots = !state.subtleHotspots;
+  renderTopbar();
+  renderHotspots();
+  toast(state.subtleHotspots ? '已淡化熱點標記（沉浸賞圖）' : '已恢復顯眼熱點標記');
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  saveState();
+  renderTopbar();
+}
+
+function showVictory() {
+  state.cleared = true;
+  state.completedAt = new Date().toISOString();
+  saveState();
+  sfx.victory();
+  const curtain = document.getElementById('airlockCurtain');
+  curtain.classList.add('open');
+  setTimeout(() => curtain.classList.add('slide'), 60);
+  setTimeout(() => {
+    curtain.classList.remove('open', 'slide');
+    const timeStr = new Date(state.completedAt).toLocaleString('zh-TW', { hour12: false });
+    openModal(`🎉 ${CFG.levelCode} 通關成功！`, `
+      <div class="pass-card">
+        <div class="muted">${CFG.seriesTitle}</div>
+        <h3>${CFG.passTitle}</h3>
+        <p>${CFG.victoryMsg}</p>
+        <div style="margin:10px 0;font-size:13px;">
+          已蒐集記憶碎片：<strong>${CFG.shardSlots.map(s => state.shards[s.key] || '-').join(' / ')}</strong><br>
+          解開謎題數：<strong>${Object.keys(state.solved).length} / ${CFG.totalPuzzles}</strong><br>
+          通關時間：<strong>${timeStr}</strong>
+        </div>
+        <div class="pass-stamp">VERIFIED · ${CFG.levelCode} CLEARED</div>
+      </div>
+    `, `<a class="btn btn-ok" href="./index.html?cleared=${CFG.prefix}">← 返回總控大廳（回傳通關狀態）</a><button class="btn" onclick="closeModal()">繼續留在場景自由探索</button>`);
+  }, 1150);
+}
+
+function startGame(resetToS1 = false) {
+  document.getElementById('introScreen').style.display = 'none';
+  sfx.move();
+  if (resetToS1) renderScene('s1', 'fade');
+  else renderScene(state.currentScene, 'fade');
+}
+
+function setFb(elId, ok, msg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.className = 'feedback ' + (ok ? 'ok' : 'bad');
+  el.innerHTML = msg;
+}
+
+/* ============================================================================
+ * 9. BOOTSTRAP
+ * ============================================================================ */
+window.addEventListener('DOMContentLoaded', async () => {
+  loadState();
+  await idbLoadAll();
+  renderTopbar();
+  renderScene(state.currentScene, 'fade');
+  fxLoop();
+  // Silently pre-probe all scenes in background so map status is ready
+  probeAllScenesSilent();
+});
+
+  
+let lv01GenOrder = ['ic', 'vac', 'vlsi', 'tran'];
+const GEN_LABELS = {
+  vac:  '真空管（ENIAC / ABC，1946～1959）',
+  tran: '電晶體（TRADIC，1959～1964）',
+  ic:   '積體電路 IC（IBM System/360，1964～1971）',
+  vlsi: '超大型積體電路 VLSI（1971～現今）'
+};
+
+function openPuzzleModal(pid) {
+  if (pid === 'p1_ipo') {
+    openModal('🖥️ GIGO 淨化終端（資料處理與 I-P-O）', `
+      <p>達德輸入班上考試成績時不慎打錯，造成整份成績單輸出異常。請校正這台終端：</p>
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 「怡惠10分、芳雯50分、建國60分」屬於？</span>
+          <select id="q1_type" class="puz-select"><option value="">請選擇</option><option value="data">資料（Data）</option><option value="info">資訊（Information）</option></select></div>
+        <div class="puz-row"><span>2. 「資料 → 資訊」的正確處理順序？</span>
+          <select id="q1_ipo" class="puz-select"><option value="">請選擇</option><option value="pio">處理 → 輸入 → 輸出</option><option value="ipo">輸入 → 處理 → 輸出</option><option value="iop">輸入 → 輸出 → 處理</option></select></div>
+        <div class="puz-row"><span>3. 「垃圾進、垃圾出」的英文簡稱（4 碼）？</span>
+          <input id="q1_gigo" class="puz-input" placeholder="輸入 4 個英文字母" maxlength="6"/></div>
+      </div>
+      <div id="fb_p1" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="checkLv01P1()">驗證淨化</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'p2_batch') {
+    const items = [
+      ['電信公司月底列印帳單', 'batch'],
+      ['統測考試電腦閱卷作業', 'batch'],
+      ['員工月底薪資核算', 'batch'],
+      ['飛機即時導航與飛航管制', 'other'],
+      ['銀行 ATM 即時提款扣款', 'other']
+    ];
+    openModal('🧾 批次結算配電盤', `
+      <p>請判定以下作業是否適合採用<strong>批次處理（先彙集資料再一次處理）</strong>：</p>
+      <div class="puz-box">${items.map((it, i) => `
+        <div class="puz-row"><span>${i+1}. ${it[0]}</span>
+          <select id="q2_${i}" class="puz-select"><option value="">選擇</option><option value="batch">適合批次處理</option><option value="other">不適合（需即時等）</option></select></div>`).join('')}
+      </div><div id="fb_p2" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="checkLv01P2()">送出檢核</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'p3_atm') {
+    openModal('🏧 ATM 與行動結帳判定台', `
+      <p>明華在華泰名品城看到顧客使用悠遊卡、信用卡與智慧手錶感應結帳。請依情境回答：</p>
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 悠遊卡小額付款直接從卡片扣款屬於？</span>
+          <select id="q3_1" class="puz-select"><option value="">選擇</option><option value="rt">即時處理</option><option value="bt">批次處理</option><option value="it">交談式處理</option></select></div>
+        <div class="puz-row"><span>2. 信用卡收到每月帳單後才統一計算屬於？</span>
+          <select id="q3_2" class="puz-select"><option value="">選擇</option><option value="rt">即時處理</option><option value="bt">批次處理</option><option value="it">交談式處理</option></select></div>
+        <div class="puz-row"><span>3. 智慧手錶感應結帳<strong>最不可能</strong>採用？</span>
+          <select id="q3_3" class="puz-select"><option value="">選擇</option><option value="rt">即時處理</option><option value="dt">分散式處理</option><option value="bt">批次處理</option></select></div>
+      </div><div id="fb_p3" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="checkLv01P3()">解鎖電梯指引</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'p4_lib') {
+    openModal('📚 交談式藏書查詢機', `
+      <p>這是一台典型的<strong>交談式處理</strong>系統：你輸入查詢命令後，系統回應結果並等待下一個指令。</p>
+      <div class="puz-box">
+        <div class="puz-row"><span>輸入書名：<code class="inline">解憂雜貨店</code></span>
+          <button class="btn btn-gold" onclick="document.getElementById('libRes').style.display='block';sfx.ok();">🔍 查詢館藏</button></div>
+        <div id="libRes" style="display:none;margin-top:8px;padding:10px;border-radius:8px;background:#082f49;border:1px solid #38bdf8;">
+          <strong>Server 回覆：</strong> 索書號為 <code class="inline" style="font-size:15px;color:#fde68a;">874.57 4037D</code>（系統等待您輸入下一個命令…）
+        </div>
+        <div class="puz-row" style="margin-top:10px;"><span>請輸入索書號前 3 碼以領取碎片②：</span>
+          <input id="q4_code" class="puz-input" placeholder="3 位數字" maxlength="5"/></div>
+      </div><div id="fb_p4" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="checkLv01P4()">提取碎片</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'p5_matrix') {
+    const rows = [
+      ['薪資計算作業',       ['b']],
+      ['統測閱卷',           ['b']],
+      ['銀行 ATM 提款',      ['r','i','d']],
+      ['網路訂票',           ['r','i']],
+      ['飛航管制／安全監控', ['r']],
+      ['申請成為會員',       ['i']],
+      ['跨館圖書借閱系統',   ['r','i','d']]
+    ];
+    window.__lv01MatrixAns = rows;
+    openModal('🌐 表 1-2 四大資料處理型態複選矩陣', `
+      <p class="muted">請為每個生活實例勾選<strong>所有符合</strong>的資料處理型態（可複選）：</p>
+      <table class="table-mini">
+        <tr><th>生活實例</th><th>批次</th><th>即時</th><th>交談式</th><th>分散式</th></tr>
+        ${rows.map((r, idx) => `<tr><td>${r[0]}</td>
+          ${['b','r','i','d'].map(k => `<td style="text-align:center;"><input type="checkbox" id="mx_${idx}_${k}"/></td>`).join('')}
+        </tr>`).join('')}
+      </table><div id="fb_p5" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="checkLv01P5()">驗證矩陣</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'p6_gen') {
+    renderGenModal();
+  } else if (pid === 'p7_future') {
+    openModal('🥽 元宇宙、MR 與 AI 繪圖配對台', `
+      <div class="puz-box">
+        <div class="puz-row"><span>1. Switch《瑪利歐賽車實況》虛實互動技術？</span>
+          <select id="q7_1" class="puz-select"><option value="">選擇</option><option value="q">量子電腦</option><option value="mr">混合實境（MR）</option><option value="leos">低軌衛星</option></select></div>
+        <div class="puz-row"><span>2. Midjourney、DALL·E 2 屬於哪種技術？</span>
+          <select id="q7_2" class="puz-select"><option value="">選擇</option><option value="aiart">AI 人工智慧繪圖</option><option value="siph">矽光子</option><option value="batch">批次處理</option></select></div>
+        <div class="puz-row"><span>3. ChatGPT 由哪間公司開發？</span>
+          <select id="q7_3" class="puz-select"><option value="">選擇</option><option value="apple">Apple</option><option value="openai">OpenAI</option><option value="bell">Bell 實驗室</option></select></div>
+      </div><div id="fb_p7" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="checkLv01P7()">確認配對</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'p8_siph') {
+    openModal('🛰️ 矽光子光波導與低軌衛星鎖', `
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 矽光子（SiPh）以「光波導」將電訊號轉成？</span>
+          <select id="q8_1" class="puz-select"><option value="">選擇</option><option value="light">光訊號</option><option value="sound">聲波訊號</option><option value="analog">電話語音</option></select></div>
+        <div class="puz-row"><span>2. 低軌衛星（LEOS）運行高度在地面幾公里以下？</span>
+          <select id="q8_2" class="puz-select"><option value="">選擇</option><option value="200">200 公里</option><option value="2000">2,000 公里</option><option value="36000">36,000 公里</option></select></div>
+        <div class="puz-row"><span>3. 課本 Starlink Aviation 傳輸速度為多少 Mbps？</span>
+          <input id="q8_spd" class="puz-input" placeholder="填入數字（例：100）"/></div>
+      </div><div id="fb_p8" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="checkLv01P8()">啟動光束解鎖</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'p_final') {
+    openModal('🔐 核心總控氣密逃生門（雙階段解鎖）', `
+      <p><strong>第一階段：綜合素養 3 連問</strong></p>
+      <div class="puz-box">
+        <div class="puz-row"><span>Q1. 電腦劃分為第一～四代的主要依據？</span>
+          <select id="f1_1" class="puz-select"><option value="">選擇</option><option value="use">用途</option><option value="comp">使用之電子元件</option><option value="year">發展年代</option></select></div>
+        <div class="puz-row"><span>Q2. 航空網站「網路訂票」同時採用哪兩種處理型態？</span>
+          <select id="f1_2" class="puz-select"><option value="">選擇</option><option value="bi">批次＋交談式</option><option value="ir">交談式＋即時</option><option value="db">分散＋批次</option></select></div>
+        <div class="puz-row"><span>Q3. 下列世代比較敘述何者<strong>錯誤</strong>？</span>
+          <select id="f1_3" class="puz-select"><option value="">選擇</option><option value="a">VLSI 體積小於 IC</option><option value="b">電晶體速度比 VLSI 快</option><option value="c">真空管耗電高於 VLSI</option></select></div>
+      </div>
+      <p style="margin-top:12px;"><strong>第二階段：四重記憶碎片拼裝鎖</strong></p>
+      <div class="puz-box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;">
+        <div><span class="muted">碎片①（S2）</span><input id="fs1" class="puz-input" value="${state.shards.s_gigo||''}" placeholder="G___"/></div>
+        <div><span class="muted">碎片②（S5）</span><input id="fs2" class="puz-input" value="${state.shards.s_lib||''}" placeholder="___"/></div>
+        <div><span class="muted">碎片③（S7）</span><input id="fs3" class="puz-input" value="${state.shards.s_vlsi||''}" placeholder="V___"/></div>
+        <div><span class="muted">碎片④（S9）</span><input id="fs4" class="puz-input" value="${state.shards.s_star||''}" placeholder="___"/></div>
+      </div>
+      <div id="fb_pf" class="feedback"></div>
+    `, `<button class="btn btn-gold" onclick="checkLv01Final()">🚀 開啟氣密逃生門</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  }
+}
+
+function renderGenModal() {
+  const listHtml = lv01GenOrder.map((k, idx) => `
+    <div class="order-item">
+      <span><strong>${idx+1}.</strong> ${GEN_LABELS[k]}</span>
+      <span style="display:flex;gap:4px;">
+        <button class="btn" ${idx===0?'disabled':''} onclick="swapLv01Gen(${idx},${idx-1})">▲</button>
+        <button class="btn" ${idx===3?'disabled':''} onclick="swapLv01Gen(${idx},${idx+1})">▼</button>
+      </span>
+    </div>`).join('');
+  openModal('🕰️ 四世代電子元件演進排序櫃', `
+    <p>請點擊 ▲ / ▼，由<strong>最早（第一代）到近期（第四代）</strong>排列：</p>
+    <div class="puz-box">${listHtml}</div>
+    <div class="puz-box">
+      <div class="puz-row"><span>演進趨勢：越晚期的世代，體積／耗電／價格怎麼變化？</span>
+        <select id="q6_trend" class="puz-select"><option value="">選擇</option><option value="down">變小、變低、變便宜、速度變快</option><option value="up">變大、變高、變昂貴、速度變慢</option></select></div>
+    </div><div id="fb_p6" class="feedback"></div>
+  `, `<button class="btn btn-primary" onclick="checkLv01P6()">驗證時光順序</button><button class="btn" onclick="closeModal()">關閉</button>`);
+}
+function swapLv01Gen(i, j) {
+  const t = lv01GenOrder[i]; lv01GenOrder[i] = lv01GenOrder[j]; lv01GenOrder[j] = t;
+  sfx.click(); renderGenModal();
+}
+
+function checkLv01P1() {
+  const ok = document.getElementById('q1_type').value === 'data'
+          && document.getElementById('q1_ipo').value === 'ipo'
+          && document.getElementById('q1_gigo').value.trim().toUpperCase() === 'GIGO';
+  if (ok) { sfx.ok(); markSolved('p1_ipo'); grantShard('s_gigo', 'GIGO', 'S2 淨化終端'); setFb('fb_p1', true, '✅ 淨化成功！取得記憶碎片①：<strong>GIGO</strong>'); }
+  else { sfx.bad(); setFb('fb_p1', false, '❌ 尚有錯誤，提示：資料→資訊為輸入→處理→輸出，術語為 4 碼 GIGO。'); }
+}
+function checkLv01P2() {
+  const exp = ['batch','batch','batch','other','other'];
+  const ok = exp.every((v, i) => document.getElementById('q2_' + i).value === v);
+  if (ok) { sfx.ok(); markSolved('p2_batch'); addClue('lv01_batch', '批次處理適用於薪資核算、帳單列印、統測閱卷等可彙集後一次處理的作業。'); setFb('fb_p2', true, '✅ 批次配電盤通過！已記錄線索至筆記本。'); }
+  else { sfx.bad(); setFb('fb_p2', false, '❌ 有誤！請確認哪些需要「立即回應」（飛航管制、銀行提款）。'); }
+}
+function checkLv01P3() {
+  const ok = document.getElementById('q3_1').value === 'rt'
+          && document.getElementById('q3_2').value === 'bt'
+          && document.getElementById('q3_3').value === 'bt';
+  if (ok) { sfx.ok(); markSolved('p3_atm'); setFb('fb_p3', true, '✅ 判定正確！可點擊中央電梯前往 2F 全像台灣戰情室。'); }
+  else { sfx.bad(); setFb('fb_p3', false, '❌ 請再檢視：悠遊卡立即扣款＝即時；信用卡帳單月底一起結＝批次。'); }
+}
+function checkLv01P4() {
+  const ok = document.getElementById('q4_code').value.trim() === '874';
+  if (ok) { sfx.ok(); markSolved('p4_lib'); grantShard('s_lib', '874', '解憂雜貨店索書號'); setFb('fb_p4', true, '✅ 正確！取得記憶碎片②：<strong>874</strong>'); }
+  else { sfx.bad(); setFb('fb_p4', false, '❌ 請先點擊「查詢館藏」，填入索書號前 3 碼數字。'); }
+}
+function checkLv01P5() {
+  const rows = window.__lv01MatrixAns;
+  const ok = rows.every((r, idx) => ['b','r','i','d'].every(k => document.getElementById(`mx_${idx}_${k}`).checked === r[1].includes(k)));
+  if (ok) { sfx.ok(); markSolved('p5_matrix'); addClue('lv01_mx', '表1-2：ATM與跨館借閱＝即時+交談+分散；網路訂票＝即時+交談。'); setFb('fb_p5', true, '✅ 全數勾選正確！網路矩陣同步完成。'); }
+  else { sfx.bad(); setFb('fb_p5', false, '❌ 有欄位不符，請核對：ATM與跨館借閱有3個勾；網路訂票有2個勾；薪資與統測只勾批次。'); }
+}
+function checkLv01P6() {
+  const ok = lv01GenOrder.join(',') === 'vac,tran,ic,vlsi' && document.getElementById('q6_trend').value === 'down';
+  if (ok) { sfx.ok(); markSolved('p6_gen'); grantShard('s_vlsi', 'VLSI', '第四代超大型積體電路'); setFb('fb_p6', true, '✅ 演進順序正確！取得記憶碎片③：<strong>VLSI</strong>'); }
+  else { sfx.bad(); setFb('fb_p6', false, '❌ 正確順序：真空管 → 電晶體 → 積體電路(IC) → 超大型積體電路(VLSI)，且越晚期越輕薄便宜快速。'); }
+}
+function checkLv01P7() {
+  const ok = document.getElementById('q7_1').value === 'mr'
+          && document.getElementById('q7_2').value === 'aiart'
+          && document.getElementById('q7_3').value === 'openai';
+  if (ok) { sfx.ok(); markSolved('p7_future'); setFb('fb_p7', true, '✅ 前沿科技配對成功！歡迎體驗 5 秒 MR 網格掃描。'); }
+  else { sfx.bad(); setFb('fb_p7', false, '❌ 再確認一下：瑪利歐實況＝混合實境(MR)、Midjourney＝AI繪圖、ChatGPT＝OpenAI。'); }
+}
+function checkLv01P8() {
+  const ok = document.getElementById('q8_1').value === 'light'
+          && document.getElementById('q8_2').value === '2000'
+          && document.getElementById('q8_spd').value.trim() === '350';
+  if (ok) { sfx.ok(); markSolved('p8_siph'); grantShard('s_star', '350', 'Starlink Aviation 350Mbps'); setFb('fb_p8', true, '✅ 光波導與低軌衛星校準完成！取得記憶碎片④：<strong>350</strong>'); }
+  else { sfx.bad(); setFb('fb_p8', false, '❌ 提示：光訊號、2,000 公里以下、350 Mbps。'); }
+}
+function checkLv01Final() {
+  const qOk = document.getElementById('f1_1').value === 'comp'
+           && document.getElementById('f1_2').value === 'ir'
+           && document.getElementById('f1_3').value === 'b';
+  const sOk = document.getElementById('fs1').value.trim().toUpperCase() === 'GIGO'
+           && document.getElementById('fs2').value.trim() === '874'
+           && document.getElementById('fs3').value.trim().toUpperCase() === 'VLSI'
+           && document.getElementById('fs4').value.trim() === '350';
+  if (qOk && sOk) {
+    sfx.ok(); markSolved('p_final'); closeModal(); showVictory();
+  } else {
+    sfx.bad(); setFb('fb_pf', false, '❌ 檢核未通過！請確認 3 題選擇題答案，以及四枚碎片（GIGO / 874 / VLSI / 350）。');
+  }
+}
+
+  </script>
 </body>
 </html>
