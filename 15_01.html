@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>數位方舟：15重核心解鎖 — LV.01 數位科技的概念</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --bg-elev: #0b182a;
+    --panel: #0e1e33;
+    --panel-2: #132844;
+    --border: rgba(34, 211, 238, 0.28);
+    --border-soft: rgba(148, 163, 184, 0.2);
+    --cyan: #22d3ee;
+    --cyan-dim: rgba(34, 211, 238, 0.14);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.14);
+    --red: #f43f5e;
+    --red-dim: rgba(244, 63, 94, 0.15);
+    --green: #10b981;
+    --green-dim: rgba(16, 185, 129, 0.16);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* 科幻背景網格與掃描線 */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.12), transparent 40%),
+      radial-gradient(circle at 82% 85%, rgba(245, 158, 11, 0.08), transparent 45%),
+      linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+    background-size: auto, auto, 42px 42px, 42px 42px;
+    pointer-events: none;
+  }
+  body::after {
+    content: "";
+    position: fixed; inset: 0; z-index: -1;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0) 0px,
+      rgba(255,255,255,0) 2px,
+      rgba(0,0,0,0.08) 3px
+    );
+    pointer-events: none;
+  }
+
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* 頂部導覽列 */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 17, 31, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar-left, .topbar-center, .topbar-right {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; letter-spacing: 0.04em; color: var(--cyan);
+    font-size: 1rem;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+    animation: pulse 2s infinite;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem; font-weight: 600;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    min-height: 38px;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--panel-2);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #0891b2, #22d3ee);
+    color: #03121e; border-color: transparent; font-weight: 800;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #06b6d4, #67e8f9);
+    color: #03121e;
+  }
+  .btn-amber {
+    background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d;
+  }
+  .btn-green {
+    background: var(--green-dim); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7;
+  }
+  .btn-red {
+    background: var(--red-dim); border-color: rgba(244, 63, 94, 0.5); color: #fda4af;
+  }
+  .btn-sm { padding: 5px 10px; font-size: 0.82rem; min-height: 32px; }
+  .btn.active {
+    background: var(--cyan-dim); border-color: var(--cyan); color: #a5f3fc;
+  }
+
+  .stat-pill {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .stat-pill .val { color: var(--cyan); font-weight: 700; }
+  .stat-pill.err .val { color: var(--red); }
+
+  /* 場景節點進度條 */
+  .scene-nodes {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .node {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--border-soft);
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .node.current {
+    border-color: var(--cyan); color: #03121e; background: var(--cyan);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+  }
+  .node.done {
+    border-color: var(--green); background: var(--green-dim); color: #6ee7b7;
+  }
+  .node-line {
+    width: 14px; height: 2px; background: var(--border-soft);
+  }
+  .node-line.done { background: var(--green); }
+
+  /* 主容器 */
+  .container {
+    width: 100%; max-width: 1180px; margin: 0 auto;
+    padding: 18px 14px 48px;
+  }
+  .hidden { display: none !important; }
+
+  .card {
+    background: linear-gradient(180deg, rgba(14, 30, 51, 0.94), rgba(10, 22, 38, 0.96));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 16px; }
+  .card-title {
+    margin: 0 0 8px;
+    font-size: 1.15rem; font-weight: 800; color: var(--cyan);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .badge {
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--cyan-dim); color: #67e8f9; border: 1px solid var(--border);
+  }
+  .badge-amber { background: var(--amber-dim); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+  .badge-green { background: var(--green-dim); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+  .badge-red { background: var(--red-dim); color: #fda4af; border-color: rgba(244,63,94,0.45); }
+
+  /* 大廳 Hub */
+  .hero {
+    display: grid; gap: 16px; grid-template-columns: 1fr;
+    margin-bottom: 18px;
+    position: relative; overflow: hidden;
+  }
+  @media (min-width: 840px) {
+    .hero { grid-template-columns: 1.45fr 1fr; align-items: center; }
+  }
+  .hero h1 {
+    margin: 0 0 8px; font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, #e0f2fe, #22d3ee, #fcd34d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .progress-track {
+    width: 100%; height: 12px; border-radius: 999px;
+    background: #06101d; border: 1px solid var(--border-soft); overflow: hidden;
+    margin: 8px 0 4px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0891b2, #22d3ee, #10b981);
+    transition: width 0.4s ease;
+  }
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 640px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .level-grid { grid-template-columns: repeat(5, 1fr); } }
+
+  .level-card {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    min-height: 140px;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+  }
+  .level-card.unlocked {
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+    cursor: pointer;
+  }
+  .level-card.unlocked:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(34, 211, 238, 0.25);
+  }
+  .level-card.cleared {
+    border-color: var(--green);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), var(--panel));
+  }
+  .level-card.locked {
+    opacity: 0.58;
+  }
+  .level-num { font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim); font-weight: 700; }
+  .level-title { font-weight: 800; font-size: 0.98rem; }
+  .level-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--text-dim); }
+
+  /* 場景共用排版 */
+  .scene-header {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .story-box {
+    background: rgba(7, 17, 31, 0.78);
+    border-left: 4px solid var(--cyan);
+    padding: 12px 14px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+  }
+  .svg-stage {
+    width: 100%;
+    background: radial-gradient(circle at 50% 30%, #102642, #07111f 75%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .svg-stage svg { width: 100%; height: auto; display: block; }
+
+  .hotspot {
+    cursor: pointer;
+    transition: filter 0.18s ease, transform 0.18s ease;
+    transform-origin: center;
+  }
+  .hotspot:hover { filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.9)); }
+
+  .grid-2 { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 780px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .grid-3 { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 680px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 980px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+  /* 卡片分類 (點擊選取 + 點擊槽位) */
+  .pool {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    min-height: 54px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(7, 17, 31, 0.65);
+    border: 1px dashed var(--border-soft);
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.88rem; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--cyan); }
+  .chip.selected {
+    background: var(--cyan); color: #03121e; border-color: #67e8f9;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+    transform: translateY(-2px);
+  }
+  .chip.ok { border-color: var(--green); background: var(--green-dim); color: #a7f3d0; }
+  .chip.bad { border-color: var(--red); background: var(--red-dim); color: #fecdd3; }
+
+  .dropzone {
+    background: rgba(7, 17, 31, 0.72);
+    border: 2px dashed rgba(34, 211, 238, 0.35);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    min-height: 112px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    cursor: pointer;
+  }
+  .dropzone.armed {
+    border-color: var(--amber);
+    background: rgba(245, 158, 11, 0.08);
+  }
+  .dropzone h4 { margin: 0 0 8px; font-size: 0.95rem; color: var(--amber); }
+
+  /* 輸入框 */
+  .input-ctrl {
+    background: #06101d;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--cyan);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    width: 100%;
+    max-width: 240px;
+  }
+  .input-ctrl:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+  }
+  .select-ctrl {
+    background: #06101d;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 0.9rem;
+    width: 100%;
+  }
+
+  /* 矩陣配電盤 */
+  .matrix-row {
+    background: rgba(7, 17, 31, 0.72);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .matrix-row.ok { border-color: var(--green); }
+  .matrix-row.bad { border-color: var(--red); }
+  .matrix-title { font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+  .toggle-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .toggle-btn {
+    border: 1px solid var(--border-soft);
+    background: var(--panel);
+    color: var(--text-dim);
+    padding: 6px 12px; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .toggle-btn.on {
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+    color: #a5f3fc;
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.28);
+  }
+
+  /* 反應爐卡片 */
+  .reactor-card {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .reactor-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .reactor-card.active-target { border-color: var(--amber); box-shadow: 0 0 16px rgba(245, 158, 11, 0.25); }
+  .reactor-card.lit {
+    border-color: var(--green);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.16), var(--panel));
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
+  }
+  .reactor-card svg { width: 92px; height: 92px; }
+
+  /* 時代槽位 */
+  .era-slot {
+    background: rgba(7, 17, 31, 0.78);
+    border: 2px dashed rgba(34, 211, 238, 0.35);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    text-align: center;
+    min-height: 92px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+  .era-slot.filled { border-style: solid; border-color: var(--cyan); background: var(--cyan-dim); }
+  .era-slot.ok { border-color: var(--green); background: var(--green-dim); }
+
+  /* 回饋訊息 */
+  .feedback {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    margin-top: 10px;
+    border: 1px solid transparent;
+  }
+  .feedback.ok { background: var(--green-dim); border-color: rgba(16,185,129,0.5); color: #a7f3d0; }
+  .feedback.err { background: var(--red-dim); border-color: rgba(244,63,94,0.5); color: #fecdd3; }
+  .feedback.info { background: var(--cyan-dim); border-color: var(--border); color: #bae6fd; }
+
+  /* 氣密門通關演出 */
+  .airlock-wrap {
+    position: relative;
+    height: 180px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: radial-gradient(circle at center, rgba(16,185,129,0.35), #040b14 70%);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .airlock-door {
+    position: absolute; top: 0; bottom: 0; width: 50%;
+    background: linear-gradient(135deg, #0f253f, #091728);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 1.1rem; color: var(--cyan); font-weight: 800;
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .airlock-door.left { left: 0; border-right: 3px solid var(--amber); }
+  .airlock-door.right { right: 0; border-left: 3px solid var(--amber); }
+  .airlock-wrap.open .airlock-door.left { transform: translateX(-100%); }
+  .airlock-wrap.open .airlock-door.right { transform: translateX(100%); }
+  .airlock-core {
+    text-align: center; padding: 12px; z-index: 1;
+  }
+
+  /* 彈窗 Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(3, 9, 18, 0.8);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    border-radius: var(--radius);
+    width: 100%; max-width: 720px;
+    max-height: 86vh;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .modal-body { padding: 16px 18px; overflow-y: auto; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  table.ref-table {
+    width: 100%; border-collapse: collapse; font-size: 0.86rem;
+  }
+  table.ref-table th, table.ref-table td {
+    border: 1px solid var(--border-soft); padding: 8px; text-align: left;
+  }
+  table.ref-table th { background: rgba(34,211,238,0.12); color: #67e8f9; }
+
+  /* 測試選單 */
+  .dropdown { position: relative; }
+  .dropdown-menu {
+    position: absolute; right: 0; top: calc(100% + 6px);
+    min-width: 210px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 6px;
+    z-index: 60;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .dropdown-menu button {
+    text-align: left; width: 100%;
+    background: transparent; border: none; color: var(--text);
+    padding: 7px 10px; border-radius: 6px; font-size: 0.84rem;
+  }
+  .dropdown-menu button:hover { background: var(--cyan-dim); color: #a5f3fc; }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 100; display: flex; flex-direction: column; gap: 8px;
+    width: min(92vw, 420px); pointer-events: none;
+  }
+  .toast {
+    background: rgba(14, 30, 51, 0.96);
+    border: 1px solid var(--cyan);
+    color: var(--text);
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    box-shadow: var(--shadow); font-size: 0.9rem;
+    text-align: center;
+    animation: fadeUp 0.25s ease;
+  }
+  .toast.ok { border-color: var(--green); color: #a7f3d0; }
+  .toast.err { border-color: var(--red); color: #fecdd3; }
+
+  /* 動畫 */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.92); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
+  }
+  .shake { animation: shake 0.35s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes flowGlow {
+    0% { opacity: 0.4; }
+    50% { opacity: 1; filter: drop-shadow(0 0 10px #22d3ee); }
+    100% { opacity: 0.4; }
+  }
+  .flow-active { animation: flowGlow 0.9s ease 2; }
+  .spin-slow { transform-origin: center; animation: spin 9s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* 通行證 */
+  .cert-card {
+    border: 2px solid var(--amber);
+    background: linear-gradient(135deg, #0b192c, #10253f 55%, #1d2236);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 0 32px rgba(245, 158, 11, 0.22);
+  }
+</style>
+</head>
+<body>
+
+<!-- 頂部導覽列 -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="btnHub" class="btn btn-sm" title="返回 15 關總覽大廳">← 大廳</button>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>數位方舟：15重核心解鎖</span>
+    </div>
+  </div>
+
+  <div class="topbar-center hidden" id="hudGameCenter">
+    <div class="scene-nodes" id="sceneNodes" aria-label="場景進度"></div>
+    <span class="stat-pill">耗時 <span class="val" id="statTime">00:00</span></span>
+    <span class="stat-pill err">錯誤 <span class="val" id="statErrors">0</span></span>
+  </div>
+
+  <div class="topbar-right">
+    <button id="btnInventory" class="btn btn-sm">📓 圖鑑筆記</button>
+    <button id="btnHint" class="btn btn-sm btn-amber hidden">💡 提示</button>
+    <button id="btnAudio" class="btn btn-sm active" title="切換音效">🔊 音效開</button>
+    <button id="btnSpeech" class="btn btn-sm" title="切換語音導覽">🗣 語音關</button>
+    <div class="dropdown">
+      <button id="btnTestMenu" class="btn btn-sm" title="教師測試選單">⚙ 選單 ▾</button>
+      <div id="testMenuPanel" class="dropdown-menu hidden">
+        <button data-jump="0">返回 15 關大廳</button>
+        <button data-jump="1">跳至 場景 1/5 原始紀錄室</button>
+        <button data-jump="2">跳至 場景 2/5 中控調度廊</button>
+        <button data-jump="3">跳至 場景 3/5 時光元件博物館</button>
+        <button data-jump="4">跳至 場景 4/5 前沿科技實驗艙</button>
+        <button data-jump="5">跳至 場景 5/5 核心總控逃生門</button>
+        <hr style="border:none;border-top:1px solid var(--border-soft);width:100%;margin:4px 0;">
+        <button id="btnResetLv1" style="color:#fda4af;">重置第 01 關進度</button>
+        <button id="btnResetAll" style="color:#fda4af;">清空全部存檔</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 畫面 0：15 關總覽大廳 -->
+  <section id="viewHub">
+    <div class="card hero">
+      <div>
+        <span class="badge">ARK-0 SYSTEM // 緊急解鎖任務</span>
+        <h1>數位方舟：15重核心解鎖</h1>
+        <p style="color:var(--text-dim);margin:0 0 12px;">
+          方舟主核心 <strong>ARK-0</strong> 突發異常失控，15 道數位科技密封艙全面鎖死。請身為核心修復官的你，逐一破解每一道數位科技謎題、蒐集記憶碎片並重建知識圖鑑，奪回方舟控制權！
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button id="btnStartLv1" class="btn btn-primary">▶ 進入第 01 關：數位科技的概念</button>
+          <span class="stat-pill">已通關 <span class="val" id="hubClearCount">0</span> / 15 關</span>
+        </div>
+      </div>
+      <div style="background:rgba(7,17,31,0.72);border:1px solid var(--border);border-radius:var(--radius);padding:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+          <span>總體修復進度</span>
+          <span style="font-family:var(--mono);color:var(--cyan);" id="hubProgressPct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="hubProgressFill" style="width:0%"></div></div>
+        <div style="font-size:0.82rem;color:var(--text-dim);margin-top:8px;">
+          已收集碎片：<span style="font-family:var(--mono);color:var(--amber);" id="hubFragCount">0</span> / 4（LV.01）
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-dim);margin-top:6px;">
+          支援：電腦 / 平板 / 手機觸控操作・Web Audio 合成音效・繁中語音導覽・localStorage 自動存檔
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>15 道密封艙總覽</span>
+        <span class="badge badge-amber">LV.01 可玩 · LV.02～LV.15 預留擴充插槽</span>
+      </div>
+      <div class="level-grid" id="levelGrid"></div>
+    </div>
+  </section>
+
+  <!-- 畫面 1：遊戲主場景容器 -->
+  <section id="viewGame" class="hidden"></section>
+</main>
+
+<!-- 線索筆記包 / 圖鑑 Modal -->
+<div id="modalInventory" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0;color:var(--cyan);">📓 線索筆記包 & 數位科技圖鑑</h3>
+      <button class="btn btn-sm" id="closeInventory">✕ 關閉</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs" id="invTabs"></div>
+      <div id="invContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3 段式提示 Modal -->
+<div id="modalHint" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0;color:var(--amber);" id="hintTitle">💡 3 段式提示終端</h3>
+      <button class="btn btn-sm" id="closeHint">✕ 關閉</button>
+    </div>
+    <div class="modal-body" id="hintBody"></div>
+  </div>
+</div>
+
+<!-- 通用資訊彈窗 (線索 / 銘牌) -->
+<div id="modalInfo" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">
+      <h3 style="margin:0;color:var(--cyan);" id="infoTitle">線索檢視</h3>
+      <button class="btn btn-sm" id="closeInfo">✕ 關閉</button>
+    </div>
+    <div class="modal-body" id="infoBody"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =====================================================================
+   * 15 關總覽註冊表（擴充指南）
+   * 若要新增第 02～15 關：
+   * 1. 將對應項目的 unlocked 設為 true，並填寫正確的 title / summary
+   * 2. 在 scenes 陣列定義該關卡各場景渲染函式名稱與標題
+   * 3. 於 SCENE_RENDERERS 註冊該場景的 DOM 渲染與驗證邏輯即可
+   * ===================================================================== */
+  const LEVEL_REGISTRY = [
+    { id: 1, title: "數位科技的概念", unlocked: true, scenes: ["原始紀錄室", "中控調度廊", "時光元件博物館", "前沿科技實驗艙", "核心總控逃生門"] },
+    { id: 2, title: "數位化概念", unlocked: false, scenes: [] },
+    { id: 3, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 4, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 5, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 6, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 7, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 8, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 9, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 10, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 11, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 12, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 13, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 14, title: "待注入資料模組", unlocked: false, scenes: [] },
+    { id: 15, title: "待注入資料模組", unlocked: false, scenes: [] }
+  ];
+
+  const STORAGE_KEY = "digital_ark_15_save_v1";
+
+  const DEFAULT_STATE = () => ({
+    view: "hub", // 'hub' | 'game'
+    currentLevel: 1,
+    scene: 1, // 1..5
+    completedScenes: { 1: false, 2: false, 3: false, 4: false, 5: false },
+    fragments: [], // ['GIGO', '874', 'VLSI', '350']
+    codex: [], // ['t11', 't12', 't13', 'future']
+    clearedLevels: [], // [1]
+    elapsedSec: 0,
+    errors: 0,
+    hintsUsed: 0,
+    hintTier: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    playerName: "核心修復官",
+    audioOn: true,
+    speechOn: false,
+    // 場景內部子狀態（避免切場遺失）
+    s1: { assign: {}, aSolved: false, bSolved: false },
+    s2: { matrixSolved: false, doorSolved: false },
+    s3: { slots: [null, null, null, null], aSolved: false, bSolved: false, cSolved: false },
+    s4: { matched: {}, aSolved: false, bSolved: false },
+    s5: { qSolved: false, lockSolved: false }
+  });
+
+  let state = loadState();
+  let timerHandle = null;
+  let invActiveTab = "frags";
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return DEFAULT_STATE();
+      const parsed = JSON.parse(raw);
+      return Object.assign(DEFAULT_STATE(), parsed, {
+        completedScenes: Object.assign(DEFAULT_STATE().completedScenes, parsed.completedScenes || {}),
+        hintTier: Object.assign(DEFAULT_STATE().hintTier, parsed.hintTier || {}),
+        s1: Object.assign(DEFAULT_STATE().s1, parsed.s1 || {}),
+        s2: Object.assign(DEFAULT_STATE().s2, parsed.s2 || {}),
+        s3: Object.assign(DEFAULT_STATE().s3, parsed.s3 || {}),
+        s4: Object.assign(DEFAULT_STATE().s4, parsed.s4 || {}),
+        s5: Object.assign(DEFAULT_STATE().s5, parsed.s5 || {})
+      });
+    } catch {
+      return DEFAULT_STATE();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  /* =====================================================================
+   * Web Audio 合成音效系統
+   * ===================================================================== */
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!state.audioOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch { return null; }
+  }
+  function playTone(freq, dur = 0.09, type = "sine", gainVal = 0.08, delay = 0) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+  const sfx = {
+    click: () => playTone(560, 0.06, "triangle", 0.06),
+    select: () => playTone(740, 0.08, "sine", 0.07),
+    ok: () => { playTone(523.25, 0.14, "triangle", 0.09, 0); playTone(659.25, 0.14, "triangle", 0.09, 0.09); playTone(783.99, 0.22, "triangle", 0.1, 0.18); },
+    err: () => { playTone(185, 0.16, "sawtooth", 0.08, 0); playTone(150, 0.2, "sawtooth", 0.08, 0.12); },
+    door: () => { playTone(160, 0.35, "sawtooth", 0.06, 0); playTone(240, 0.3, "triangle", 0.07, 0.12); playTone(480, 0.35, "sine", 0.07, 0.25); },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.35, "triangle", 0.1, i * 0.11));
+    }
+  };
+
+  /* =====================================================================
+   * Web Speech 繁體中文語音導覽
+   * ===================================================================== */
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-TW";
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+  function maybeAutoSpeak(text) {
+    if (state.speechOn) speak(text);
+  }
+
+  /* =====================================================================
+   * 小工具
+   * ===================================================================== */
+  const $ = (id) => document.getElementById(id);
+  function showToast(msg, kind = "") {
+    const wrap = $("toastWrap");
+    if (!wrap) return;
+    const div = document.createElement("div");
+    div.className = "toast " + kind;
+    div.textContent = msg;
+    wrap.appendChild(div);
+    setTimeout(() => { div.style.opacity = "0"; setTimeout(() => div.remove(), 250); }, 2600);
+  }
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, "0");
+    const s = (sec % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  }
+  function addError(el) {
+    state.errors += 1;
+    sfx.err();
+    if (el) {
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+    }
+    updateHud();
+    saveState();
+  }
+  function addReward(sceneNum, frag, codexId, codexName) {
+    state.completedScenes[sceneNum] = true;
+    if (frag && !state.fragments.includes(frag)) state.fragments.push(frag);
+    if (codexId && !state.codex.includes(codexId)) {
+      state.codex.push(codexId);
+      showToast(`解鎖圖鑑：${codexName}`, "ok");
+    }
+    saveState();
+    updateHud();
+  }
+  function openInfoModal(title, html) {
+    const t = $("infoTitle"), b = $("infoBody"), m = $("modalInfo");
+    if (t) t.textContent = title;
+    if (b) b.innerHTML = html;
+    if (m) m.classList.remove("hidden");
+  }
+
+  function startTimer() {
+    if (timerHandle) return;
+    timerHandle = setInterval(() => {
+      if (state.view === "game" && !state.clearedLevels.includes(1)) {
+        state.elapsedSec += 1;
+        const el = $("statTime");
+        if (el) el.textContent = formatTime(state.elapsedSec);
+        if (state.elapsedSec % 5 === 0) saveState();
+      }
+    }, 1000);
+  }
+
+  function updateHud() {
+    const isGame = state.view === "game";
+    const hudCenter = $("hudGameCenter");
+    const btnHint = $("btnHint");
+    const btnAudio = $("btnAudio");
+    const btnSpeech = $("btnSpeech");
+
+    if (hudCenter) hudCenter.classList.toggle("hidden", !isGame);
+    if (btnHint) btnHint.classList.toggle("hidden", !isGame);
+    if (btnAudio) {
+      btnAudio.textContent = state.audioOn ? "🔊 音效開" : "🔇 音效關";
+      btnAudio.classList.toggle("active", state.audioOn);
+    }
+    if (btnSpeech) {
+      btnSpeech.textContent = state.speechOn ? "🗣 語音開" : "🗣 語音關";
+      btnSpeech.classList.toggle("active", state.speechOn);
+    }
+    const tEl = $("statTime"), eEl = $("statErrors");
+    if (tEl) tEl.textContent = formatTime(state.elapsedSec);
+    if (eEl) eEl.textContent = String(state.errors);
+
+    const nodes = $("sceneNodes");
+    if (nodes && isGame) {
+      let html = "";
+      for (let i = 1; i <= 5; i++) {
+        const cls = state.scene === i ? "current" : (state.completedScenes[i] ? "done" : "");
+        html += `<button class="node ${cls}" data-node="${i}" title="場景 ${i}/5">${i}</button>`;
+        if (i < 5) html += `<span class="node-line ${state.completedScenes[i] ? "done" : ""}"></span>`;
+      }
+      nodes.innerHTML = html;
+      nodes.querySelectorAll(".node").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.getAttribute("data-node"));
+          if (target <= state.scene || state.completedScenes[target - 1] || state.completedScenes[target]) {
+            sfx.click();
+            goScene(target);
+          } else {
+            showToast("請先完成目前場景以解鎖後續區域", "err");
+          }
+        });
+      });
+    }
+  }
+
+  /* =====================================================================
+   * 3 段式提示資料
+   * ===================================================================== */
+  const HINTS = {
+    1: [
+      "先點擊畫面中的「成績紙條」與「損毀紀錄簿」，觀察達德把哪個分數輸入錯誤了。",
+      "原始「資料」是客觀記錄的事實（如單科或個人分數）；「資訊」是經過彙整計算後能協助決策的結果。輸入錯誤資料導致輸出錯誤稱為「垃圾進、垃圾出」。",
+      "答案：原始資料＝怡惠10分、芳雯50分、建國60分；決策資訊＝全班平均40分、該班平均不及格、該班有必要進行補救教學。錯誤值 500 改回 50，英文縮寫輸入 GIGO。"
+    ],
+    2: [
+      "點擊上方三個裝置線索：「圖書館查詢機」裡藏著門禁密碼，《解憂雜貨店》的索書號就是線索！",
+      "批次處理：彙整後一次處理（閱卷、帳單）；即時處理：立即回應（飛航管制、悠遊卡、ATM）；交談式：一問一答（會員申請、訂票、ATM）；分散式：分支就地處理再回傳總公司（ATM）。",
+      "答案：①批次 ②即時 ③交談 ④即時+交談 ⑤即時+交談+分散 ⑥悠遊卡=即時、信用卡帳單=批次。門禁數字鎖輸入 874。"
+    ],
+    3: [
+      "可以點擊任意一個元件展示櫃打開銘牌，裡面記載了年代與代表電腦。",
+      "電子元件越後期體積越小、速度越快、耗電越低、價格越便宜。第一部通用型電腦是在 1946 年製造、使用真空管的電腦。",
+      "答案：順序為 真空管 → 電晶體 → 積體電路 IC → 超大型積體電路 VLSI。劃分依據：使用之電子元件。趨勢：大→小、慢→快、高→低、昂貴→便宜。銘牌密鑰：ENIAC。"
+    ],
+    4: [
+      "仔細讀每道警訊中的關鍵字：疊加狀態 qubit、現實與虛擬互動、Midjourney 繪圖、OpenAI、低於 2,000 公里衛星、光波導。",
+      "Switch《瑪利歐賽車實況：家庭賽車場》屬於混合實境（MR / 元宇宙）；Starlink Aviation 是低軌衛星，延遲 0.02 秒以下，課本有列出它的傳輸速度（單位 Mbps）。",
+      "答案：6 爐配對好後，在光波導輸出鎖輸入 Starlink Aviation 傳輸速度：350。"
+    ],
+    5: [
+      "打開右上角的「📓 圖鑑筆記」可以回顧所有表 1-1～1-3 與你收集到的 4 枚碎片。",
+      "Q1 選具有決策意義的平均分數；Q2 智慧手錶感應刷卡需要立即扣款，不會用批次；Q3 後期元件速度一定比早期元件快。",
+      "答案：綜合題正解為 C、C、B。四重記憶碎片依序為：GIGO、874、VLSI、350。"
+    ]
+  };
+
+  function openHintModal() {
+    const sc = state.scene;
+    const body = $("hintBody");
+    const title = $("hintTitle");
+    if (!body || !title) return;
+    title.textContent = `💡 場景 ${sc}/5 — 3 段式提示終端`;
+    const tier = state.hintTier[sc] || 0;
+    const list = HINTS[sc] || [];
+    let html = `<p style="margin-top:0;color:var(--text-dim);font-size:0.9rem;">每次展開下一段提示會計入「使用提示次數」，建議卡關時逐段開啟。</p>`;
+    for (let i = 0; i < 3; i++) {
+      const unlocked = i < tier;
+      const labels = ["第 1 段：線索方向", "第 2 段：課本核心觀念", "第 3 段：直接破題答案"];
+      html += `<div class="card" style="padding:12px;margin-top:10px;border-color:${unlocked ? "var(--amber)" : "var(--border-soft)"};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="color:${unlocked ? "#fcd34d" : "var(--text-dim)"};">${labels[i]}</strong>
+          ${unlocked ? `<span class="badge badge-green">已展開</span>` : `<button class="btn btn-sm btn-amber" data-unlock-hint="${i + 1}" ${i > tier ? "disabled" : ""}>展開提示</button>`}
+        </div>
+        ${unlocked ? `<p style="margin:8px 0 0;font-size:0.92rem;">${list[i]}</p>` : `<p style="margin:8px 0 0;font-size:0.84rem;color:var(--text-dim);">尚未解鎖</p>`}
+      </div>`;
+    }
+    body.innerHTML = html;
+    body.querySelectorAll("[data-unlock-hint]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextTier = Number(btn.getAttribute("data-unlock-hint"));
+        state.hintTier[sc] = Math.max(state.hintTier[sc] || 0, nextTier);
+        state.hintsUsed += 1;
+        sfx.select();
+        saveState();
+        openHintModal();
+      });
+    });
+    $("modalHint").classList.remove("hidden");
+  }
+
+  /* =====================================================================
+   * 圖鑑筆記包
+   * ===================================================================== */
+  function openInventory() {
+    renderInventory();
+    $("modalInventory").classList.remove("hidden");
+  }
+  function renderInventory() {
+    const tabs = [
+      { id: "frags", label: `記憶碎片 (${state.fragments.length}/4)` },
+      { id: "t11", label: "表 1-1 資料與資訊" },
+      { id: "t12", label: "表 1-2 處理型態" },
+      { id: "t13", label: "表 1-3 電腦世代" },
+      { id: "future", label: "前沿科技速查" }
+    ];
+    $("invTabs").innerHTML = tabs.map(t =>
+      `<button class="btn btn-sm ${invActiveTab === t.id ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
+    ).join("");
+    $("invTabs").querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => { sfx.click(); invActiveTab = b.dataset.tab; renderInventory(); });
+    });
+
+    const content = $("invContent");
+    if (invActiveTab === "frags") {
+      const meta = [
+        { code: "GIGO", title: "D1 淨化密鑰", desc: "Garbage In, Garbage Out（垃圾進、垃圾出）" },
+        { code: "874", title: "D2 索書號前 3 碼", desc: "《解憂雜貨店》索書號 874.57 4037D" },
+        { code: "VLSI", title: "D3 第四代元件", desc: "超大型積體電路（現代個人電腦）" },
+        { code: "350", title: "D4 低軌衛星速度", desc: "Starlink Aviation 傳輸速度 350 Mbps" }
+      ];
+      content.innerHTML = `<div class="grid-2">${meta.map(m => {
+        const got = state.fragments.includes(m.code);
+        return `<div class="card" style="padding:12px;border-color:${got ? "var(--amber)" : "var(--border-soft)"};opacity:${got ? 1 : 0.6};">
+          <div style="font-family:var(--mono);font-size:1.25rem;font-weight:800;color:${got ? "#fcd34d" : "var(--text-dim)"};">${got ? m.code : "????"}</div>
+          <div style="font-weight:700;margin-top:4px;">${m.title}</div>
+          <div style="font-size:0.84rem;color:var(--text-dim);">${got ? m.desc : "尚未收集，完成對應場景即可解鎖"}</div>
+        </div>`;
+      }).join("")}</div>`;
+    } else if (invActiveTab === "t11") {
+      content.innerHTML = `
+        <table class="ref-table">
+          <tr><th>項目</th><th>說明</th><th>舉例</th></tr>
+          <tr><td><strong>資料 (Data)</strong></td><td>對事實客觀的描述、沒有特定意義、無法協助決策</td><td>怡惠 10 分、芳雯 50 分、建國 60 分</td></tr>
+          <tr><td><strong>資訊 (Information)</strong></td><td>資料處理後的結果、具有特定意義、可幫助決策</td><td>全班平均 40 分、該班平均不及格、有必要補救教學</td></tr>
+        </table>
+        <p style="font-size:0.88rem;color:var(--amber);margin-top:10px;"><strong>GIGO 原則：</strong>輸入不正確的資料，就會產生不正確的資訊（輸入 → 處理 → 輸出）。</p>
+      `;
+    } else if (invActiveTab === "t12") {
+      content.innerHTML = `
+        <table class="ref-table">
+          <tr><th>生活實例</th><th>批次</th><th>即時</th><th>交談</th><th>分散</th></tr>
+          <tr><td>薪資計算 / 統測閱卷 / 水電費</td><td>✓</td><td></td><td></td><td></td></tr>
+          <tr><td>銀行 ATM 提款</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>網路訂票</td><td></td><td>✓</td><td>✓</td><td></td></tr>
+          <tr><td>飛航管制 / 安全監控</td><td></td><td>✓</td><td></td><td></td></tr>
+          <tr><td>申請成為會員</td><td></td><td></td><td>✓</td><td></td></tr>
+        </table>
+      `;
+    } else if (invActiveTab === "t13") {
+      content.innerHTML = `
+        <table class="ref-table">
+          <tr><th>世代</th><th>代表元件與年代</th><th>特色演進（1→4代）</th></tr>
+          <tr><td>第一代</td><td>真空管 (1946～1959) — ENIAC / ABC</td><td>體積大、慢、耗電高、昂貴</td></tr>
+          <tr><td>第二代</td><td>電晶體 (1959～1964) — TRADIC</td><td>體積縮小、較省電</td></tr>
+          <tr><td>第三代</td><td>積體電路 IC (1964～1971) — IBM System/360</td><td>數十電晶體封裝晶片</td></tr>
+          <tr><td>第四代</td><td>超大型積體電路 VLSI (1971～) — 個人電腦</td><td>體積小、快、耗電低、便宜</td></tr>
+          <tr><td>第五代</td><td>人工智慧 AI</td><td>自主學習、推理、自駕車與機器人</td></tr>
+        </table>
+      `;
+    } else {
+      content.innerHTML = `
+        <ul style="padding-left:18px;font-size:0.9rem;line-height:1.8;">
+          <li><strong>量子電腦：</strong>量子位元（qubit）同時處理 0 與 1 的疊加狀態。</li>
+          <li><strong>元宇宙 / 混合實境 (MR)：</strong>虛擬與現實互動，如 Apple Vision Pro、Switch 家庭賽車場。</li>
+          <li><strong>AI 繪圖：</strong>Disco Diffusion、Midjourney、DALL·E 2。</li>
+          <li><strong>ChatGPT：</strong>OpenAI 自然語言處理，可寫文章、翻譯、寫程式與除錯。</li>
+          <li><strong>低軌衛星 (LEOS)：</strong>運行於 2,000 公里以下，Starlink Aviation 達 350 Mbps、延遲 &lt; 0.02 秒。</li>
+          <li><strong>矽光子 (SiPh)：</strong>積體光路晶片內以光波導將電訊號轉成光訊號。</li>
+        </ul>
+      `;
+    }
+  }
+
+  /* =====================================================================
+   * 畫面 0：15 關總覽大廳
+   * ===================================================================== */
+  function renderHub() {
+    state.view = "hub";
+    $("viewHub").classList.remove("hidden");
+    $("viewGame").classList.add("hidden");
+    updateHud();
+
+    const cleared = state.clearedLevels.length;
+    $("hubClearCount").textContent = String(cleared);
+    const pct = Math.round((cleared / 15) * 100);
+    $("hubProgressPct").textContent = pct + "%";
+    $("hubProgressFill").style.width = pct + "%";
+    $("hubFragCount").textContent = String(state.fragments.length);
+
+    const grid = $("levelGrid");
+    grid.innerHTML = LEVEL_REGISTRY.map(lv => {
+      const isCleared = state.clearedLevels.includes(lv.id);
+      const cls = lv.unlocked ? (isCleared ? "unlocked cleared" : "unlocked") : "locked";
+      const statusText = lv.unlocked
+        ? (isCleared ? `<span class="badge badge-green">已通關</span>` : `<span class="badge">可進入</span>`)
+        : `<span class="badge badge-red">密封鎖定</span>`;
+      const meta = lv.unlocked
+        ? (isCleared
+            ? `耗時 ${formatTime(state.elapsedSec)} · 碎片 ${state.fragments.length}/4`
+            : `5 個互動場景 · 碎片 ${state.fragments.length}/4`)
+        : `待注入資料`;
+      return `
+        <div class="level-card ${cls}" data-lv="${lv.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="level-num">LV.${String(lv.id).padStart(2, "0")}</span>
+            ${statusText}
+          </div>
+          <div class="level-title">${lv.title}</div>
+          <div class="level-meta">${meta}</div>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".level-card.unlocked").forEach(card => {
+      card.addEventListener("click", () => {
+        sfx.click();
+        startLevel1();
+      });
+    });
+    saveState();
+  }
+
+  function startLevel1() {
+    state.view = "game";
+    state.currentLevel = 1;
+    $("viewHub").classList.add("hidden");
+    $("viewGame").classList.remove("hidden");
+    startTimer();
+    goScene(state.scene || 1);
+  }
+
+  function goScene(num) {
+    state.scene = Math.min(5, Math.max(1, num));
+    updateHud();
+    saveState();
+    const renderer = SCENE_RENDERERS[state.scene];
+    if (renderer) renderer($("viewGame"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* =====================================================================
+   * 場景 1/5：原始紀錄室 — 資料 vs 資訊 & GIGO 淨化台
+   * ===================================================================== */
+  function renderScene1(root) {
+    const story = "門口檔案機不斷發出紅燈警報！達德誤把考試成績輸入錯誤，導致「垃圾進、垃圾出」，系統無法正確輸出班級決策資訊。請先點擊線索檢視，再完成分類與淨化！";
+    const cards = [
+      { id: "c1", text: "怡惠 10 分", type: "data" },
+      { id: "c2", text: "芳雯 50 分", type: "data" },
+      { id: "c3", text: "建國 60 分", type: "data" },
+      { id: "c4", text: "全班平均 40 分", type: "info" },
+      { id: "c5", text: "該班平均不及格", type: "info" },
+      { id: "c6", text: "該班有必要進行補救教學", type: "info" }
+    ];
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="scene-header">
+          <div>
+            <span class="badge">SCENE 1 / 5</span>
+            <h2 class="card-title" style="margin-top:6px;">【原始紀錄室】資料 vs. 資訊與 GIGO 淨化台</h2>
+          </div>
+          <button class="btn btn-sm" id="s1Speak">🗣 朗讀劇情</button>
+        </div>
+        <div class="story-box">${story}</div>
+
+        <!-- 自製 SVG：I-P-O 流程與線索物件 -->
+        <div class="svg-stage">
+          <svg viewBox="0 0 820 205" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="205" rx="12" fill="rgba(7,17,31,0.55)"/>
+            <!-- 輸入節點 -->
+            <g id="svgInput" transform="translate(45,45)">
+              <rect width="175" height="90" rx="12" fill="#0e1e33" stroke="#22d3ee" stroke-width="2"/>
+              <text x="87" y="34" text-anchor="middle" fill="#67e8f9" font-size="16" font-weight="bold">輸入 (Input)</text>
+              <text x="87" y="58" text-anchor="middle" fill="#cbd5e1" font-size="13">原始成績資料</text>
+              <text id="svgAvgIn" x="87" y="78" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="monospace">10, 500, 60</text>
+            </g>
+            <path d="M225 90 L295 90" stroke="#22d3ee" stroke-width="4" stroke-dasharray="8 5"/>
+            <polygon points="295,82 315,90 295,98" fill="#22d3ee"/>
+            <!-- 處理節點 -->
+            <g id="svgProcess" transform="translate(320,45)">
+              <rect width="180" height="90" rx="12" fill="#0e1e33" stroke="#f59e0b" stroke-width="2"/>
+              <text x="90" y="34" text-anchor="middle" fill="#fcd34d" font-size="16" font-weight="bold">處理 (Process)</text>
+              <text x="90" y="58" text-anchor="middle" fill="#cbd5e1" font-size="13">彙整・計算・分析</text>
+              <text x="90" y="78" text-anchor="middle" fill="#94a3b8" font-size="12">平均 = 總分 ÷ 3</text>
+            </g>
+            <path d="M505 90 L575 90" stroke="#22d3ee" stroke-width="4" stroke-dasharray="8 5"/>
+            <polygon points="575,82 595,90 575,98" fill="#22d3ee"/>
+            <!-- 輸出節點 -->
+            <g id="svgOutput" transform="translate(600,45)">
+              <rect width="175" height="90" rx="12" fill="#0e1e33" stroke="#f43f5e" stroke-width="2"/>
+              <text x="87" y="34" text-anchor="middle" fill="#fda4af" font-size="16" font-weight="bold">輸出 (Output)</text>
+              <text x="87" y="58" text-anchor="middle" fill="#cbd5e1" font-size="13">決策參考資訊</text>
+              <text id="svgAvgOut" x="87" y="78" text-anchor="middle" fill="#f43f5e" font-size="13" font-family="monospace">平均: 190 分 (!)</text>
+            </g>
+
+            <!-- 可點擊線索 1：紙條 -->
+            <g class="hotspot" id="cluePaper" transform="translate(45,152)">
+              <rect width="230" height="38" rx="8" fill="#132844" stroke="#22d3ee"/>
+              <text x="115" y="24" text-anchor="middle" fill="#a5f3fc" font-size="13">📄 點擊檢視：散落成績紙條</text>
+            </g>
+            <!-- 可點擊線索 2：損毀紀錄簿 -->
+            <g class="hotspot" id="clueBook" transform="translate(300,152)">
+              <rect width="245" height="38" rx="8" fill="#2a1220" stroke="#f43f5e"/>
+              <text x="122" y="24" text-anchor="middle" fill="#fecdd3" font-size="13">🚨 點擊檢視：達德的損毀紀錄簿</text>
+            </g>
+            <!-- 警報燈 -->
+            <g transform="translate(600,152)">
+              <rect width="175" height="38" rx="8" fill="#0e1e33" stroke="#f43f5e"/>
+              <circle id="gigoLed" cx="26" cy="19" r="7" fill="#f43f5e"/>
+              <text id="gigoLedTxt" x="98" y="24" text-anchor="middle" fill="#fda4af" font-size="13" font-family="monospace">GIGO 警報中</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 機關 A：分類抽屜 -->
+        <div class="card" style="padding:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">機關 A：分類抽屜 <span class="badge ${state.s1.aSolved ? "badge-green" : "badge-amber"}">${state.s1.aSolved ? "已解鎖" : "點擊選取卡片 → 再點擊目標抽屜"}</span></h3>
+          <p style="font-size:0.86rem;color:var(--text-dim);margin:0 0 8px;">將下列 6 張卡片正確分類至「原始資料 (Data)」與「決策資訊 (Information)」（點擊已放入的卡片可退回待選區）。</p>
+          <div class="pool" id="s1Pool"></div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="dropzone" id="zoneData">
+              <h4>📥 原始資料 (Data)</h4>
+              <div class="pool" id="s1DataBox" style="border:none;background:transparent;padding:0;"></div>
+            </div>
+            <div class="dropzone" id="zoneInfo">
+              <h4>📊 決策資訊 (Information)</h4>
+              <div class="pool" id="s1InfoBox" style="border:none;background:transparent;padding:0;"></div>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="s1CheckA" ${state.s1.aSolved ? "disabled" : ""}>驗證分類抽屜</button>
+            <button class="btn btn-sm" id="s1ClearA" ${state.s1.aSolved ? "disabled" : ""}>清空重排</button>
+          </div>
+          <div id="s1MsgA"></div>
+        </div>
+
+        <!-- 機關 B：GIGO 淨化終端 -->
+        <div class="card" style="padding:14px;margin-top:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">機關 B：GIGO 淨化終端 <span class="badge ${state.s1.bSolved ? "badge-green" : "badge-amber"}">${state.s1.bSolved ? "已解鎖" : "修正數值 + 輸入縮寫"}</span></h3>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:0.88rem;color:var(--text-dim);">芳雯的成績（目前錯誤輸入為 500，請修正）：</label>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+                <input type="number" id="s1ScoreInput" class="input-ctrl" value="${state.s1.bSolved ? 50 : 500}" style="max-width:130px;" ${state.s1.bSolved ? "disabled" : ""}/>
+                <button class="btn btn-amber" id="s1RunProcess">執行資料處理</button>
+              </div>
+              <div id="s1CalcOut" style="font-family:var(--mono);font-size:0.86rem;color:#94a3b8;margin-top:8px;">
+                ${state.s1.bSolved ? "輸出結果：全班平均 40 分（正確！）" : "目前輸出：全班平均 190 分（異常！）"}
+              </div>
+            </div>
+            <div>
+              <label style="font-size:0.88rem;color:var(--text-dim);">此「垃圾進、垃圾出」現象的英文 4 字縮寫：</label>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+                <input type="text" id="s1GigoInput" class="input-ctrl" placeholder="例如：XXXX" maxlength="4" value="${state.s1.bSolved ? "GIGO" : ""}" style="max-width:160px;text-transform:uppercase;" ${state.s1.bSolved ? "disabled" : ""}/>
+                <button class="btn btn-primary" id="s1UnlockB" ${state.s1.bSolved ? "disabled" : ""}>解鎖氣密門</button>
+              </div>
+            </div>
+          </div>
+          <div id="s1MsgB"></div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-green" id="s1Next" ${state.completedScenes[1] ? "" : "disabled"}>前往 場景 2/5：中控調度廊 →</button>
+        </div>
+      </div>
+    `;
+
+    maybeAutoSpeak(story);
+    $("s1Speak").addEventListener("click", () => speak(story));
+    $("cluePaper").addEventListener("click", () => {
+      sfx.select();
+      openInfoModal("📄 散落成績紙條", `<p>紙條上記錄著三位同學原始分數：</p><ul><li>怡惠：<strong>10 分</strong></li><li>芳雯：<strong>50 分</strong></li><li>建國：<strong>60 分</strong></li></ul><p style="color:var(--text-dim);font-size:0.88rem;">平均計算：(10 + 50 + 60) ÷ 3 = <strong>40 分</strong></p>`);
+    });
+    $("clueBook").addEventListener("click", () => {
+      sfx.select();
+      openInfoModal("🚨 達德的損毀紀錄簿", `<p>紀錄顯示：達德在輸入成績時，誤將<strong>芳雯的 50 分</strong>打成 <strong>500 分</strong>！</p><p>導致系統算出錯誤的全班平均 <strong>190 分</strong>。這正是課本強調的<strong>「垃圾進、垃圾出 (GIGO)」</strong>原則。</p>`);
+    });
+
+    let pickedId = null;
+    function drawChips() {
+      const pool = $("s1Pool"), dBox = $("s1DataBox"), iBox = $("s1InfoBox");
+      pool.innerHTML = ""; dBox.innerHTML = ""; iBox.innerHTML = "";
+      cards.forEach(c => {
+        const where = state.s1.assign[c.id] || "pool";
+        const btn = document.createElement("button");
+        btn.className = "chip" + (pickedId === c.id ? " selected" : "");
+        btn.textContent = c.text;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.s1.aSolved) return;
+          sfx.click();
+          if (where !== "pool") {
+            delete state.s1.assign[c.id];
+            pickedId = null;
+            drawChips();
+          } else {
+            pickedId = pickedId === c.id ? null : c.id;
+            drawChips();
+          }
+        });
+        if (where === "data") dBox.appendChild(btn);
+        else if (where === "info") iBox.appendChild(btn);
+        else pool.appendChild(btn);
+      });
+      $("zoneData").classList.toggle("armed", Boolean(pickedId));
+      $("zoneInfo").classList.toggle("armed", Boolean(pickedId));
+    }
+    $("zoneData").addEventListener("click", () => {
+      if (!pickedId || state.s1.aSolved) return;
+      state.s1.assign[pickedId] = "data"; pickedId = null; sfx.select(); drawChips();
+    });
+    $("zoneInfo").addEventListener("click", () => {
+      if (!pickedId || state.s1.aSolved) return;
+      state.s1.assign[pickedId] = "info"; pickedId = null; sfx.select(); drawChips();
+    });
+    $("s1ClearA").addEventListener("click", () => {
+      state.s1.assign = {}; pickedId = null; sfx.click(); drawChips();
+    });
+    drawChips();
+
+    function checkS1Complete() {
+      if (state.s1.aSolved && state.s1.bSolved) {
+        addReward(1, "GIGO", "t11", "表 1-1 資料與資訊比較、GIGO 原則");
+        const next = $("s1Next");
+        if (next) next.disabled = false;
+        showToast("獲得記憶碎片 [D1: GIGO]！", "ok");
+      }
+    }
+
+    $("s1CheckA").addEventListener("click", () => {
+      if (Object.keys(state.s1.assign).length < 6) {
+        $("s1MsgA").innerHTML = `<div class="feedback err">還有卡片尚未放入抽屜喔！</div>`;
+        return;
+      }
+      const allRight = cards.every(c => state.s1.assign[c.id] === c.type);
+      if (allRight) {
+        state.s1.aSolved = true; sfx.ok(); saveState();
+        $("s1MsgA").innerHTML = `<div class="feedback ok">✓ 分類完全正確！單純事實為「資料」，彙整後能協助決策的結果才是「資訊」。</div>`;
+        $("s1CheckA").disabled = true; $("s1ClearA").disabled = true;
+        checkS1Complete();
+      } else {
+        addError($("s1CheckA"));
+        $("s1MsgA").innerHTML = `<div class="feedback err">分類有誤：請檢查哪些是「單純分數記錄」、哪些是「處理後的平均或教學決策」。</div>`;
+      }
+    });
+
+    $("s1RunProcess").addEventListener("click", () => {
+      const val = Number($("s1ScoreInput").value);
+      const avg = Math.round(((10 + val + 60) / 3) * 10) / 10;
+      $("svgInput").classList.add("flow-active");
+      setTimeout(() => $("svgProcess").classList.add("flow-active"), 250);
+      setTimeout(() => $("svgOutput").classList.add("flow-active"), 500);
+      setTimeout(() => {
+        $("svgInput").classList.remove("flow-active");
+        $("svgProcess").classList.remove("flow-active");
+        $("svgOutput").classList.remove("flow-active");
+      }, 1500);
+      $("svgAvgIn").textContent = `10, ${val}, 60`;
+      $("svgAvgOut").textContent = `平均: ${avg} 分`;
+      $("s1CalcOut").textContent = val === 50
+        ? "輸出結果：全班平均 40 分（資料已淨化！）"
+        : `輸出結果：全班平均 ${avg} 分（仍非正確成績 50 分）`;
+      sfx.select();
+    });
+
+    $("s1UnlockB").addEventListener("click", () => {
+      const val = Number($("s1ScoreInput").value);
+      const code = ($("s1GigoInput").value || "").trim().toUpperCase();
+      if (val === 50 && code === "GIGO") {
+        state.s1.bSolved = true; sfx.door(); saveState();
+        $("gigoLed").setAttribute("fill", "#10b981");
+        $("gigoLedTxt").textContent = "已淨化 NORMAL";
+        $("gigoLedTxt").setAttribute("fill", "#6ee7b7");
+        $("s1ScoreInput").disabled = true; $("s1GigoInput").disabled = true; $("s1UnlockB").disabled = true;
+        $("s1MsgB").innerHTML = `<div class="feedback ok">✓ GIGO 淨化完成！氣密門已解鎖。</div>`;
+        checkS1Complete();
+      } else {
+        addError($("s1UnlockB"));
+        $("s1MsgB").innerHTML = `<div class="feedback err">請確認成績已改回 <strong>50</strong>，且縮寫為「垃圾進、垃圾出」的 4 個英文字母。</div>`;
+      }
+    });
+
+    $("s1Next").addEventListener("click", () => { sfx.click(); goScene(2); });
+  }
+
+  /* =====================================================================
+   * 場景 2/5：中控調度廊 — 四大資料處理型態配電盤
+   * ===================================================================== */
+  function renderScene2(root) {
+    const story = "四條電力通道代表四大資料處理型態：批次、即時、交談式、分散式。請先點擊上方裝置檢視線索，再正確勾選每個生活實例對應的所有處理型態，並輸入圖書館索書號密鑰！";
+    const rows = [
+      { id: "r1", label: "1. 統測電腦閱卷 / 水電費帳單計算", ans: ["batch"] },
+      { id: "r2", label: "2. 飛航管制系統 / 安全監控", ans: ["realtime"] },
+      { id: "r3", label: "3. 申請成為網站會員", ans: ["interactive"] },
+      { id: "r4", label: "4. 網路訂購機票（美美訂票，複選）", ans: ["realtime", "interactive"] },
+      { id: "r5", label: "5. 銀行 ATM 提款（複選）", ans: ["realtime", "interactive", "distributed"] }
+    ];
+    const types = [
+      { k: "batch", name: "批次處理" },
+      { k: "realtime", name: "即時處理" },
+      { k: "interactive", name: "交談式處理" },
+      { k: "distributed", name: "分散式處理" }
+    ];
+    const sel = { r1: new Set(), r2: new Set(), r3: new Set(), r4: new Set(), r5: new Set() };
+    if (state.s2.matrixSolved) rows.forEach(r => r.ans.forEach(a => sel[r.id].add(a)));
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="scene-header">
+          <div>
+            <span class="badge">SCENE 2 / 5</span>
+            <h2 class="card-title" style="margin-top:6px;">【中控調度廊】四大資料處理型態配電盤</h2>
+          </div>
+          <button class="btn btn-sm" id="s2Speak">🗣 朗讀劇情</button>
+        </div>
+        <div class="story-box">${story}</div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <button class="btn" id="s2ClueLib">📚 圖書館查詢機<br/><span style="font-size:0.78rem;color:var(--text-dim);">《解憂雜貨店》</span></button>
+          <button class="btn" id="s2ClueHr">🗓 人事出缺勤主機<br/><span style="font-size:0.78rem;color:var(--text-dim);">1～30日累積薪資</span></button>
+          <button class="btn" id="s2ClueHq">🌐 營運中心網路圖<br/><span style="font-size:0.78rem;color:var(--text-dim);">分支 A/B/C → 總公司</span></button>
+        </div>
+
+        <div class="card" style="padding:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">情境複選配電矩陣 <span class="badge ${state.s2.matrixSolved ? "badge-green" : "badge-amber"}">${state.s2.matrixSolved ? "電力已平衡" : "點擊切換開關（可複選）"}</span></h3>
+          <div id="s2Matrix"></div>
+
+          <!-- 雙子開關 -->
+          <div class="matrix-row ${state.s2.matrixSolved ? "ok" : ""}">
+            <div class="matrix-title">6. 明華在華泰名品城（雙子開關）</div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:0.84rem;color:var(--text-dim);">悠遊卡付款（立即扣款）：</label>
+                <select id="s2TwinA" class="select-ctrl" style="margin-top:4px;" ${state.s2.matrixSolved ? "disabled" : ""}>
+                  <option value="">— 請選擇 —</option>
+                  ${types.map(t => `<option value="${t.k}" ${state.s2.matrixSolved && t.k === "realtime" ? "selected" : ""}>${t.name}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.84rem;color:var(--text-dim);">月底信用卡帳單計算：</label>
+                <select id="s2TwinB" class="select-ctrl" style="margin-top:4px;" ${state.s2.matrixSolved ? "disabled" : ""}>
+                  <option value="">— 請選擇 —</option>
+                  ${types.map(t => `<option value="${t.k}" ${state.s2.matrixSolved && t.k === "batch" ? "selected" : ""}>${t.name}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="s2CheckMatrix" ${state.s2.matrixSolved ? "disabled" : ""}>驗證配電矩陣</button>
+          <div id="s2MsgMatrix"></div>
+        </div>
+
+        <div class="card" style="padding:14px;margin-top:14px;${state.s2.matrixSolved ? "" : "opacity:0.65;"}">
+          <h3 class="card-title" style="font-size:1.02rem;">門禁數字鎖 <span class="badge ${state.s2.doorSolved ? "badge-green" : "badge-amber"}">${state.s2.doorSolved ? "已開啟" : "完成矩陣後輸入索書號"}</span></h3>
+          <p style="font-size:0.88rem;color:var(--text-dim);margin:0 0 8px;">請輸入從「圖書館查詢機」獲得的《解憂雜貨店》索書號前 3 碼：</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="s2DoorCode" class="input-ctrl" placeholder="3 碼數字" maxlength="3" value="${state.s2.doorSolved ? "874" : ""}" style="max-width:150px;" ${state.s2.doorSolved ? "disabled" : ""}/>
+            <button class="btn btn-primary" id="s2UnlockDoor" ${state.s2.doorSolved ? "disabled" : ""}>開啟電梯門</button>
+          </div>
+          <div id="s2MsgDoor"></div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-green" id="s2Next" ${state.completedScenes[2] ? "" : "disabled"}>前往 場景 3/5：時光元件博物館 →</button>
+        </div>
+      </div>
+    `;
+
+    maybeAutoSpeak(story);
+    $("s2Speak").addEventListener("click", () => speak(story));
+    $("s2ClueLib").addEventListener("click", () => {
+      sfx.select();
+      openInfoModal("📚 圖書館查詢機（交談式處理）", `<p>查詢：<strong>《解憂雜貨店》</strong></p><p style="font-family:var(--mono);font-size:1.3rem;color:var(--amber);">索書號：874.57 4037D</p><p style="font-size:0.88rem;color:var(--text-dim);">使用者輸入書名 → 系統顯示結果並等待下一個命令，屬於「交談式處理」。</p>`);
+    });
+    $("s2ClueHr").addEventListener("click", () => {
+      sfx.select();
+      openInfoModal("🗓 人事出缺勤主機（批次處理）", `<p>每日記錄員工 1～30 日出缺勤資料，儲存於設備中，<strong>月底一次批次計算薪資</strong>。</p>`);
+    });
+    $("s2ClueHq").addEventListener("click", () => {
+      sfx.select();
+      openInfoModal("🌐 營運中心網路圖（分散式處理）", `<p>分支機構 A（存提款）、B（基本資料更改）、C（轉帳）就地處理客戶請求，再將初步處理的資料透過網路傳回<strong>總公司營運中心</strong>進一步處理。</p>`);
+    });
+
+    const mBox = $("s2Matrix");
+    mBox.innerHTML = rows.map(r => `
+      <div class="matrix-row ${state.s2.matrixSolved ? "ok" : ""}" id="row_${r.id}">
+        <div class="matrix-title">${r.label}</div>
+        <div class="toggle-group">
+          ${types.map(t => `<button class="toggle-btn ${sel[r.id].has(t.k) ? "on" : ""}" data-row="${r.id}" data-type="${t.k}" ${state.s2.matrixSolved ? "disabled" : ""}>${t.name}</button>`).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    mBox.querySelectorAll(".toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.s2.matrixSolved) return;
+        sfx.click();
+        const r = btn.dataset.row, t = btn.dataset.type;
+        if (sel[r].has(t)) sel[r].delete(t); else sel[r].add(t);
+        btn.classList.toggle("on", sel[r].has(t));
+      });
+    });
+
+    $("s2CheckMatrix").addEventListener("click", () => {
+      let okCount = 0;
+      rows.forEach(r => {
+        const picked = Array.from(sel[r.id]).sort().join(",");
+        const ans = [...r.ans].sort().join(",");
+        const el = $("row_" + r.id);
+        const match = picked === ans;
+        if (el) { el.classList.toggle("ok", match); el.classList.toggle("bad", !match); }
+        if (match) okCount++;
+      });
+      const twinOk = $("s2TwinA").value === "realtime" && $("s2TwinB").value === "batch";
+      if (okCount === rows.length && twinOk) {
+        state.s2.matrixSolved = true; sfx.ok(); saveState();
+        $("s2MsgMatrix").innerHTML = `<div class="feedback ok">✓ 四大處理型態配電完全正確！現在請輸入門禁數字鎖。</div>`;
+        $("s2CheckMatrix").disabled = true;
+      } else {
+        addError($("s2CheckMatrix"));
+        $("s2MsgMatrix").innerHTML = `<div class="feedback err">尚有錯誤項目（矩陣答對 ${okCount}/5，雙子開關 ${twinOk ? "正確" : "有誤"}）。提示：ATM 同時兼具即時、交談式與分散式。</div>`;
+      }
+    });
+
+    $("s2UnlockDoor").addEventListener("click", () => {
+      if (!state.s2.matrixSolved) {
+        $("s2MsgDoor").innerHTML = `<div class="feedback err">請先完成上方的配電矩陣驗證！</div>`;
+        return;
+      }
+      const code = ($("s2DoorCode").value || "").trim();
+      if (code === "874") {
+        state.s2.doorSolved = true; sfx.door();
+        addReward(2, "874", "t12", "表 1-2 資料處理型態實例");
+        $("s2DoorCode").disabled = true; $("s2UnlockDoor").disabled = true;
+        $("s2Next").disabled = false;
+        $("s2MsgDoor").innerHTML = `<div class="feedback ok">✓ 電梯門已開啟！獲得記憶碎片 [D2: 874]。</div>`;
+      } else {
+        addError($("s2UnlockDoor"));
+        $("s2MsgDoor").innerHTML = `<div class="feedback err">密碼錯誤，請點擊上方「圖書館查詢機」確認《解憂雜貨店》索書號前 3 碼。</div>`;
+      }
+    });
+
+    $("s2Next").addEventListener("click", () => { sfx.click(); goScene(3); });
+  }
+
+  /* =====================================================================
+   * 場景 3/5：時光元件博物館 — 電腦四世代與 AI 演化廳
+   * ===================================================================== */
+  function renderScene3(root) {
+    const story = "四個玻璃展示櫃的歷史電子元件順序錯亂，第五代 AI 全息台陷入休眠。請先依序排出第 1～4 代元件，設定演化趨勢並解開銘牌密鑰！";
+    const items = [
+      { id: "ic", name: "積體電路 IC", era: "1964～1971", detail: "1958 年德州儀器發明；1964 年 IBM System/360；IC 金融卡、健保卡皆內嵌此元件。" },
+      { id: "vlsi", name: "超大型積體電路 VLSI", era: "1971～", detail: "更高密度積體電路，體積大幅縮小，現代個人電腦的主要元件。" },
+      { id: "vac", name: "真空管", era: "1946～1959", detail: "1937 ABC 雛型、1946 第一部通用型電腦 ENIAC；耗電高、佔空間。" },
+      { id: "trans", name: "電晶體", era: "1959～1964", detail: "1947 年美國 Bell 實驗室研發；1954 年第一部電晶體電腦 TRADIC。" }
+    ];
+    const orderAns = ["vac", "trans", "ic", "vlsi"];
+    let picked = null;
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="scene-header">
+          <div>
+            <span class="badge">SCENE 3 / 5</span>
+            <h2 class="card-title" style="margin-top:6px;">【時光元件博物館】電腦四世代與 AI 演化廳</h2>
+          </div>
+          <button class="btn btn-sm" id="s3Speak">🗣 朗讀劇情</button>
+        </div>
+        <div class="story-box">${story}</div>
+
+        <!-- 機關 A：世代排序 -->
+        <div class="card" style="padding:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">機關 A：依早期 → 近期排入展示台 <span class="badge ${state.s3.aSolved ? "badge-green" : "badge-amber"}">${state.s3.aSolved ? "順序正確" : "點擊元件卡片 → 點擊展示台"}</span></h3>
+          <div class="grid-2" id="s3Cards" style="margin-bottom:12px;"></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;" id="s3Slots"></div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn btn-primary" id="s3CheckA" ${state.s3.aSolved ? "disabled" : ""}>驗證世代順序</button>
+            <button class="btn btn-sm" id="s3ClearA" ${state.s3.aSolved ? "disabled" : ""}>重排</button>
+          </div>
+          <div id="s3MsgA"></div>
+        </div>
+
+        <!-- 機關 B：演化趨勢 -->
+        <div class="card" style="padding:14px;margin-top:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">機關 B：演化規律與劃分依據 <span class="badge ${state.s3.bSolved ? "badge-green" : "badge-amber"}">${state.s3.bSolved ? "已校正" : "選擇正確趨勢"}</span></h3>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:0.86rem;color:var(--text-dim);">我們將電腦分成第一～第四代的劃分依據為何？</label>
+            <select id="s3Basis" class="select-ctrl" style="max-width:300px;margin-top:4px;" ${state.s3.bSolved ? "disabled" : ""}>
+              <option value="">— 請選擇 —</option>
+              <option value="use">用途</option>
+              <option value="comp" ${state.s3.bSolved ? "selected" : ""}>使用之電子元件</option>
+              <option value="speed">功能與速度</option>
+              <option value="year">發展的年代</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">電腦體積（第1→4代）</label>
+              <select id="s3t1" class="select-ctrl" ${state.s3.bSolved ? "disabled" : ""}>
+                <option value="">— 請選擇 —</option><option value="bs" ${state.s3.bSolved ? "selected" : ""}>大 → 小</option><option value="sb">小 → 大</option>
+              </select></div>
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">執行速度（第1→4代）</label>
+              <select id="s3t2" class="select-ctrl" ${state.s3.bSolved ? "disabled" : ""}>
+                <option value="">— 請選擇 —</option><option value="sf" ${state.s3.bSolved ? "selected" : ""}>慢 → 快</option><option value="fs">快 → 慢</option>
+              </select></div>
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">耗電量（第1→4代）</label>
+              <select id="s3t3" class="select-ctrl" ${state.s3.bSolved ? "disabled" : ""}>
+                <option value="">— 請選擇 —</option><option value="hl" ${state.s3.bSolved ? "selected" : ""}>高 → 低</option><option value="lh">低 → 高</option>
+              </select></div>
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">價格（第1→4代）</label>
+              <select id="s3t4" class="select-ctrl" ${state.s3.bSolved ? "disabled" : ""}>
+                <option value="">— 請選擇 —</option><option value="ec" ${state.s3.bSolved ? "selected" : ""}>昂貴 → 便宜</option><option value="ce">便宜 → 昂貴</option>
+              </select></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" id="s3CheckB" ${state.s3.bSolved ? "disabled" : ""}>驗證演化規律</button>
+          <div id="s3MsgB"></div>
+        </div>
+
+        <!-- 機關 C：銘牌密鑰 -->
+        <div class="card" style="padding:14px;margin-top:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">機關 C：銘牌密鑰 <span class="badge ${state.s3.cSolved ? "badge-green" : "badge-amber"}">${state.s3.cSolved ? "AI 全息已啟動" : "英文代號"}</span></h3>
+          <p style="font-size:0.88rem;color:var(--text-dim);margin:0 0 8px;">請問：1946 年製造、使用真空管的第一部通用型電腦代號為何？（點擊上方「真空管」銘牌可查閱）</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="s3Eniac" class="input-ctrl" placeholder="輸入 5 字英文代號" value="${state.s3.cSolved ? "ENIAC" : ""}" style="max-width:180px;text-transform:uppercase;" ${state.s3.cSolved ? "disabled" : ""}/>
+            <button class="btn btn-primary" id="s3CheckC" ${state.s3.cSolved ? "disabled" : ""}>啟動第五代 AI</button>
+          </div>
+          <div id="s3MsgC"></div>
+          <div id="s3AiBanner" class="${state.completedScenes[3] ? "" : "hidden"}" style="margin-top:12px;padding:12px;border-radius:10px;background:var(--green-dim);border:1px solid var(--green);">
+            <strong style="color:#6ee7b7;">✨ 第五代電腦（人工智慧 AI）全息投影已點亮！</strong>
+            <div style="font-size:0.86rem;margin-top:4px;">具備自主學習、推理與解決問題的能力（應用：自動化機器人、智慧監控系統、自動駕駛車）。獲得記憶碎片 <code>[D3: VLSI]</code>。</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-green" id="s3Next" ${state.completedScenes[3] ? "" : "disabled"}>前往 場景 4/5：前沿科技實驗艙 →</button>
+        </div>
+      </div>
+    `;
+
+    maybeAutoSpeak(story);
+    $("s3Speak").addEventListener("click", () => speak(story));
+
+    function drawMuseum() {
+      const cBox = $("s3Cards"), sBox = $("s3Slots");
+      cBox.innerHTML = items.map(it => {
+        const used = state.s3.slots.includes(it.id);
+        return `<div class="chip ${picked === it.id ? "selected" : ""}" style="border-radius:10px;display:flex;justify-content:space-between;align-items:center;opacity:${used ? 0.5 : 1};" data-pick="${it.id}">
+          <span><strong>${it.name}</strong></span>
+          <button class="btn btn-sm" type="button" data-plaque="${it.id}">銘牌</button>
+        </div>`;
+      }).join("");
+      cBox.querySelectorAll("[data-plaque]").forEach(b => {
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const it = items.find(x => x.id === b.dataset.plaque);
+          sfx.select();
+          openInfoModal(`🏛 元件銘牌：${it.name}`, `<p><strong>年代：</strong>${it.era}</p><p>${it.detail}</p>`);
+        });
+      });
+      cBox.querySelectorAll("[data-pick]").forEach(el => {
+        el.addEventListener("click", () => {
+          if (state.s3.aSolved) return;
+          sfx.click();
+          picked = picked === el.dataset.pick ? null : el.dataset.pick;
+          drawMuseum();
+        });
+      });
+      sBox.innerHTML = [0, 1, 2, 3].map(idx => {
+        const id = state.s3.slots[idx];
+        const it = items.find(x => x.id === id);
+        return `<div class="era-slot ${it ? "filled" : ""} ${state.s3.aSolved ? "ok" : ""}" data-slot="${idx}">
+          <span class="level-num">第 ${idx + 1} 代</span>
+          <strong style="font-size:0.9rem;">${it ? it.name : "點擊置入元件"}</strong>
+        </div>`;
+      }).join("");
+      sBox.querySelectorAll("[data-slot]").forEach(sl => {
+        sl.addEventListener("click", () => {
+          if (state.s3.aSolved) return;
+          const idx = Number(sl.dataset.slot);
+          if (picked) {
+            state.s3.slots = state.s3.slots.map(x => x === picked ? null : x);
+            state.s3.slots[idx] = picked;
+            picked = null; sfx.select(); drawMuseum();
+          } else if (state.s3.slots[idx]) {
+            state.s3.slots[idx] = null; sfx.click(); drawMuseum();
+          }
+        });
+      });
+    }
+    drawMuseum();
+
+    function checkS3All() {
+      if (state.s3.aSolved && state.s3.bSolved && state.s3.cSolved) {
+        addReward(3, "VLSI", "t13", "表 1-3 電腦世代比較");
+        $("s3AiBanner").classList.remove("hidden");
+        $("s3Next").disabled = false;
+        showToast("獲得記憶碎片 [D3: VLSI]！", "ok");
+      }
+    }
+
+    $("s3ClearA").addEventListener("click", () => { state.s3.slots = [null, null, null, null]; picked = null; drawMuseum(); });
+    $("s3CheckA").addEventListener("click", () => {
+      if (state.s3.slots.join(",") === orderAns.join(",")) {
+        state.s3.aSolved = true; sfx.ok(); saveState();
+        $("s3CheckA").disabled = true; $("s3ClearA").disabled = true;
+        $("s3MsgA").innerHTML = `<div class="feedback ok">✓ 四大世代順序完全正確！</div>`;
+        drawMuseum(); checkS3All();
+      } else {
+        addError($("s3CheckA"));
+        $("s3MsgA").innerHTML = `<div class="feedback err">順序不正確，請打開各元件的「銘牌」查看年代！</div>`;
+      }
+    });
+    $("s3CheckB").addEventListener("click", () => {
+      const ok = $("s3Basis").value === "comp" && $("s3t1").value === "bs" && $("s3t2").value === "sf" && $("s3t3").value === "hl" && $("s3t4").value === "ec";
+      if (ok) {
+        state.s3.bSolved = true; sfx.ok(); saveState();
+        ["s3Basis","s3t1","s3t2","s3t3","s3t4","s3CheckB"].forEach(id => $(id).disabled = true);
+        $("s3MsgB").innerHTML = `<div class="feedback ok">✓ 演化規律校正完成！</div>`;
+        checkS3All();
+      } else {
+        addError($("s3CheckB"));
+        $("s3MsgB").innerHTML = `<div class="feedback err">部分選項有誤，請再確認電腦世代的劃分依據與第 1→4 代的演進。</div>`;
+      }
+    });
+    $("s3CheckC").addEventListener("click", () => {
+      const v = ($("s3Eniac").value || "").trim().toUpperCase();
+      if (v === "ENIAC") {
+        state.s3.cSolved = true; sfx.door(); saveState();
+        $("s3Eniac").disabled = true; $("s3CheckC").disabled = true;
+        $("s3MsgC").innerHTML = `<div class="feedback ok">✓ 銘牌密鑰正確！</div>`;
+        checkS3All();
+      } else {
+        addError($("s3CheckC"));
+        $("s3MsgC").innerHTML = `<div class="feedback err">代號錯誤，提示：點擊「真空管」的銘牌查看 1946 年的代表電腦。</div>`;
+      }
+    });
+    $("s3Next").addEventListener("click", () => { sfx.click(); goScene(4); });
+  }
+
+  /* =====================================================================
+   * 場景 4/5：前沿科技實驗艙 — 六大未來科技共鳴室
+   * ===================================================================== */
+  function renderScene4(root) {
+    const story = "六座前沿科技反應爐失去共鳴！請依據下方警訊內容，逐一點擊對應的科技反應爐進行校準，最後輸入低軌衛星的傳輸速度密鑰。";
+    const reactors = [
+      { id: "qc", name: "量子電腦", sub: "Quantum / qubit", clue: "使用量子位元（qubit）同時處理 0 與 1 的疊加狀態，運算速度比一般電腦強億倍。" },
+      { id: "mr", name: "元宇宙 / 混合實境", sub: "Metaverse / MR", clue: "Switch《瑪利歐賽車實況：家庭賽車場》讓卡丁車撞到現實家具停下、撞到虛擬寶物換禮物。" },
+      { id: "art", name: "AI 繪圖軟體", sub: "Midjourney / DALL·E 2", clue: "Jason M. Allen 透過 Midjourney 依關鍵字生成得獎畫作《Théâtre D'opéra Spatial》。" },
+      { id: "gpt", name: "AI 聊天機器人", sub: "ChatGPT (OpenAI)", clue: "由 OpenAI 開發的自然語言處理模型，可寫文章、翻譯、撰寫程式與程式除錯。" },
+      { id: "leo", name: "低軌衛星", sub: "LEOS / Starlink", clue: "運行於離地面 2,000 公里以下，Starlink Aviation 延遲時間僅 0.02 秒以下。" },
+      { id: "siph", name: "矽光子", sub: "SiPh 光波導", clue: "積體光路晶片內以「光波導」將電訊號轉成光訊號運作，大幅提高傳輸速度。" }
+    ];
+    let currentIdx = reactors.findIndex(r => !state.s4.matched[r.id]);
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="scene-header">
+          <div>
+            <span class="badge">SCENE 4 / 5</span>
+            <h2 class="card-title" style="margin-top:6px;">【前沿科技實驗艙】六大未來科技共鳴室</h2>
+          </div>
+          <button class="btn btn-sm" id="s4Speak">🗣 朗讀劇情</button>
+        </div>
+        <div class="story-box">${story}</div>
+
+        <div class="card" style="padding:14px;border-color:var(--amber);margin-bottom:14px;">
+          <div style="font-size:0.82rem;color:var(--amber);font-family:var(--mono);" id="s4PromptTag"></div>
+          <div style="font-size:1rem;font-weight:700;margin-top:4px;" id="s4PromptText"></div>
+        </div>
+
+        <div class="grid-3" id="s4Grid"></div>
+
+        <div class="card" style="padding:14px;margin-top:14px;${state.s4.aSolved ? "" : "opacity:0.65;"}">
+          <h3 class="card-title" style="font-size:1.02rem;">機關 B：光波導輸出鎖 <span class="badge ${state.s4.bSolved ? "badge-green" : "badge-amber"}">${state.s4.bSolved ? "已解鎖" : "衛星參數"}</span></h3>
+          <p style="font-size:0.88rem;color:var(--text-dim);margin:0 0 8px;">請輸入課本案例中 Starlink Aviation 低軌衛星的傳輸速度數值（單位：Mbps）：</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="number" id="s4Speed" class="input-ctrl" placeholder="數字" value="${state.s4.bSolved ? "350" : ""}" style="max-width:150px;" ${state.s4.bSolved ? "disabled" : ""}/>
+            <button class="btn btn-primary" id="s4UnlockB" ${state.s4.bSolved ? "disabled" : ""}>解鎖光波導</button>
+          </div>
+          <div id="s4MsgB"></div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-green" id="s4Next" ${state.completedScenes[4] ? "" : "disabled"}>前往 場景 5/5：核心總控逃生門 →</button>
+        </div>
+      </div>
+    `;
+
+    maybeAutoSpeak(story);
+    $("s4Speak").addEventListener("click", () => speak(story));
+
+    function svgIcon(id) {
+      const icons = {
+        qc: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#22d3ee" stroke-width="2" class="spin-slow" stroke-dasharray="10 6"/><ellipse cx="50" cy="50" rx="34" ry="13" fill="none" stroke="#67e8f9" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#f59e0b"/></svg>`,
+        mr: `<svg viewBox="0 0 100 100"><rect x="16" y="34" width="68" height="32" rx="14" fill="#132844" stroke="#22d3ee" stroke-width="3"/><circle cx="38" cy="50" r="7" fill="#67e8f9"/><circle cx="62" cy="50" r="7" fill="#67e8f9"/></svg>`,
+        art: `<svg viewBox="0 0 100 100"><rect x="18" y="20" width="64" height="60" rx="8" fill="#132844" stroke="#f59e0b" stroke-width="3"/><circle cx="40" cy="40" r="8" fill="#fcd34d"/><path d="M24 70 L46 46 L60 60 L70 50 L78 70 Z" fill="#22d3ee"/></svg>`,
+        gpt: `<svg viewBox="0 0 100 100"><rect x="18" y="24" width="64" height="44" rx="10" fill="#132844" stroke="#10b981" stroke-width="3"/><polygon points="34,68 46,68 34,82" fill="#10b981"/><line x1="30" y1="40" x2="70" y2="40" stroke="#a7f3d0" stroke-width="4"/><line x1="30" y1="53" x2="58" y2="53" stroke="#a7f3d0" stroke-width="4"/></svg>`,
+        leo: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="24" fill="#0e2a4a" stroke="#22d3ee" stroke-width="2"/><ellipse cx="50" cy="50" rx="40" ry="15" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/><circle cx="84" cy="42" r="6" fill="#fcd34d"/></svg>`,
+        siph: `<svg viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" rx="8" fill="#0e1e33" stroke="#22d3ee" stroke-width="3"/><path d="M20 40 L48 40 L58 60 L80 60" fill="none" stroke="#f59e0b" stroke-width="4"/><path d="M20 62 L80 38" fill="none" stroke="#22d3ee" stroke-width="3"/></svg>`
+      };
+      return icons[id] || "";
+    }
+
+    function drawReactors() {
+      currentIdx = reactors.findIndex(r => !state.s4.matched[r.id]);
+      if (currentIdx === -1) {
+        state.s4.aSolved = true;
+        $("s4PromptTag").textContent = "CALIBRATION COMPLETE";
+        $("s4PromptText").textContent = "✓ 六座反應爐全數點亮！請在下方輸入 Starlink Aviation 傳輸速度解鎖光波導。";
+      } else {
+        const cur = reactors[currentIdx];
+        $("s4PromptTag").textContent = `訊號校準 ${Object.keys(state.s4.matched).length + 1} / 6 — 請點擊對應的反應爐`;
+        $("s4PromptText").textContent = cur.clue;
+      }
+
+      $("s4Grid").innerHTML = reactors.map(r => {
+        const lit = Boolean(state.s4.matched[r.id]);
+        return `<div class="reactor-card ${lit ? "lit" : ""}" data-rid="${r.id}">
+          ${svgIcon(r.id)}
+          <strong>${r.name}</strong>
+          <span style="font-family:var(--mono);font-size:0.76rem;color:var(--text-dim);">${r.sub}</span>
+          ${lit ? `<span class="badge badge-green">已共鳴</span>` : `<span class="badge">點擊配對</span>`}
+        </div>`;
+      }).join("");
+
+      $("s4Grid").querySelectorAll(".reactor-card").forEach(card => {
+        card.addEventListener("click", () => {
+          if (state.s4.aSolved) return;
+          const cur = reactors[currentIdx];
+          if (card.dataset.rid === cur.id) {
+            state.s4.matched[cur.id] = true; sfx.ok(); saveState();
+            showToast(`✓ ${cur.name} 反應爐已共鳴！`, "ok");
+            drawReactors();
+          } else {
+            addError(card);
+            showToast("配對不符，請再仔細閱讀警訊特徵！", "err");
+          }
+        });
+      });
+    }
+    drawReactors();
+
+    $("s4UnlockB").addEventListener("click", () => {
+      if (!state.s4.aSolved) {
+        $("s4MsgB").innerHTML = `<div class="feedback err">請先完成 6 座反應爐的訊號校準！</div>`;
+        return;
+      }
+      if (String($("s4Speed").value).trim() === "350") {
+        state.s4.bSolved = true; sfx.door();
+        addReward(4, "350", "future", "六大前沿數位科技");
+        $("s4Speed").disabled = true; $("s4UnlockB").disabled = true;
+        $("s4Next").disabled = false;
+        $("s4MsgB").innerHTML = `<div class="feedback ok">✓ 光波導輸出鎖解開！獲得記憶碎片 [D4: 350]。</div>`;
+      } else {
+        addError($("s4UnlockB"));
+        $("s4MsgB").innerHTML = `<div class="feedback err">數值錯誤，提示：課本案例 Starlink Aviation 為 350 Mbps。</div>`;
+      }
+    });
+    $("s4Next").addEventListener("click", () => { sfx.click(); goScene(5); });
+  }
+
+  /* =====================================================================
+   * 場景 5/5：核心總控逃生門 — 最終綜合驗證與通關證書
+   * ===================================================================== */
+  function renderScene5(root) {
+    const story = "抵達最後一道氣密逃生閘門！請通過綜合素養 3 連問，並將收集到的 4 枚記憶碎片依序拼裝至逃生鎖，即可解開第 01 關核心！";
+    const cleared = state.clearedLevels.includes(1);
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="scene-header">
+          <div>
+            <span class="badge">SCENE 5 / 5</span>
+            <h2 class="card-title" style="margin-top:6px;">【核心總控逃生門】最終綜合驗證與通關證書</h2>
+          </div>
+          <button class="btn btn-sm" id="s5Speak">🗣 朗讀劇情</button>
+        </div>
+        <div class="story-box">${story}</div>
+
+        <div class="airlock-wrap ${cleared ? "open" : ""}" id="s5Airlock">
+          <div class="airlock-core">
+            <div style="font-size:1.5rem;font-weight:800;color:#6ee7b7;">CORE 01 UNLOCKED</div>
+            <div style="font-size:0.9rem;color:var(--text-dim);">第 01 關密封艙已解除鎖定</div>
+          </div>
+          <div class="airlock-door left">ARK-0 // L</div>
+          <div class="airlock-door right">R // GATE</div>
+        </div>
+
+        <!-- 防禦鎖 1：綜合素養 3 連問 -->
+        <div class="card" style="padding:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">防禦鎖 1：綜合情境素養 3 連問 <span class="badge ${state.s5.qSolved ? "badge-green" : "badge-amber"}">${state.s5.qSolved ? "已通過" : "單選驗證"}</span></h3>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <div><strong>Q1. 關於資料與資訊，下列哪一項最適合稱為「資訊」？</strong></div>
+              <select id="s5q1" class="select-ctrl" style="margin-top:6px;" ${state.s5.qSolved ? "disabled" : ""}>
+                <option value="">— 請選擇 —</option>
+                <option value="A">A. 怡惠 10 分</option>
+                <option value="B">B. 建國 60 分</option>
+                <option value="C" ${state.s5.qSolved ? "selected" : ""}>C. 全班平均 40 分且需補救教學</option>
+                <option value="D">D. 學生的姓名清單</option>
+              </select>
+            </div>
+            <div>
+              <div><strong>Q2. 透過智慧手錶感應刷卡機結帳時，最「不可能」採用哪一種資料處理型態？</strong></div>
+              <select id="s5q2" class="select-ctrl" style="margin-top:6px;" ${state.s5.qSolved ? "disabled" : ""}>
+                <option value="">— 請選擇 —</option>
+                <option value="A">A. 即時處理</option>
+                <option value="B">B. 交談式處理</option>
+                <option value="C" ${state.s5.qSolved ? "selected" : ""}>C. 批次處理</option>
+                <option value="D">D. 分散式處理</option>
+              </select>
+            </div>
+            <div>
+              <div><strong>Q3. 比較電腦電子元件，下列敘述何者「錯誤」？</strong></div>
+              <select id="s5q3" class="select-ctrl" style="margin-top:6px;" ${state.s5.qSolved ? "disabled" : ""}>
+                <option value="">— 請選擇 —</option>
+                <option value="A">A. VLSI 體積較 IC 小</option>
+                <option value="B" ${state.s5.qSolved ? "selected" : ""}>B. 電晶體運算速度快過 VLSI</option>
+                <option value="C">C. 真空管耗電量較 VLSI 高</option>
+                <option value="D">D. IC 價格低於電晶體、高於 VLSI</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" id="s5CheckQ" ${state.s5.qSolved ? "disabled" : ""}>驗證防禦鎖 1</button>
+          <div id="s5MsgQ"></div>
+        </div>
+
+        <!-- 防禦鎖 2：四重記憶碎片拼裝鎖 -->
+        <div class="card" style="padding:14px;margin-top:14px;">
+          <h3 class="card-title" style="font-size:1.02rem;">防禦鎖 2：四重記憶碎片拼裝鎖 <span class="badge ${state.s5.lockSolved ? "badge-green" : "badge-amber"}">${state.s5.lockSolved ? "已解鎖" : "可點擊碎片自動填入"}</span></h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            ${["GIGO", "874", "VLSI", "350"].map(f => `<button class="chip" type="button" data-fillfrag="${f}">碎片：${f}</button>`).join("")}
+          </div>
+          <div class="grid-2">
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">1. 垃圾進、垃圾出縮寫</label>
+              <input id="s5f1" class="input-ctrl" value="${state.s5.lockSolved ? "GIGO" : ""}" style="text-transform:uppercase;max-width:none;" ${state.s5.lockSolved ? "disabled" : ""}/></div>
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">2. 《解憂雜貨店》索書號前 3 碼</label>
+              <input id="s5f2" class="input-ctrl" value="${state.s5.lockSolved ? "874" : ""}" style="max-width:none;" ${state.s5.lockSolved ? "disabled" : ""}/></div>
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">3. 現代個人電腦第四代元件縮寫</label>
+              <input id="s5f3" class="input-ctrl" value="${state.s5.lockSolved ? "VLSI" : ""}" style="text-transform:uppercase;max-width:none;" ${state.s5.lockSolved ? "disabled" : ""}/></div>
+            <div><label style="font-size:0.84rem;color:var(--text-dim);">4. Starlink Aviation 傳輸速度（Mbps）</label>
+              <input id="s5f4" class="input-ctrl" value="${state.s5.lockSolved ? "350" : ""}" style="max-width:none;" ${state.s5.lockSolved ? "disabled" : ""}/></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" id="s5Unlock" ${state.s5.lockSolved ? "disabled" : ""}>解鎖逃生閘門！</button>
+          <div id="s5MsgLock"></div>
+        </div>
+
+        <!-- 通行證 -->
+        <div id="s5Cert" class="${cleared ? "" : "hidden"}" style="margin-top:16px;"></div>
+      </div>
+    `;
+
+    maybeAutoSpeak(story);
+    $("s5Speak").addEventListener("click", () => speak(story));
+
+    root.querySelectorAll("[data-fillfrag]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.s5.lockSolved) return;
+        sfx.click();
+        const v = btn.dataset.fillfrag;
+        if (v === "GIGO") $("s5f1").value = "GIGO";
+        if (v === "874") $("s5f2").value = "874";
+        if (v === "VLSI") $("s5f3").value = "VLSI";
+        if (v === "350") $("s5f4").value = "350";
+      });
+    });
+
+    $("s5CheckQ").addEventListener("click", () => {
+      const ok = $("s5q1").value === "C" && $("s5q2").value === "C" && $("s5q3").value === "B";
+      if (ok) {
+        state.s5.qSolved = true; sfx.ok(); saveState();
+        ["s5q1","s5q2","s5q3","s5CheckQ"].forEach(id => $(id).disabled = true);
+        $("s5MsgQ").innerHTML = `<div class="feedback ok">✓ 防禦鎖 1 已通過！</div>`;
+      } else {
+        addError($("s5CheckQ"));
+        $("s5MsgQ").innerHTML = `<div class="feedback err">尚有錯誤題目，請檢視「📓 圖鑑筆記」確認表 1-1～1-3 觀念。</div>`;
+      }
+    });
+
+    function renderCert() {
+      const stars = state.errors === 0 && state.hintsUsed === 0 ? "★★★★★"
+        : state.errors <= 2 ? "★★★★☆" : "★★★☆☆";
+      const box = $("s5Cert");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="cert-card">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+            <div>
+              <span class="badge badge-amber">PASS // ARK-0 LEVEL 01</span>
+              <h3 style="margin:6px 0 0;color:#fcd34d;font-size:1.35rem;">LV.01 通關電子通行證</h3>
+            </div>
+            <div style="font-size:1.4rem;color:#fcd34d;letter-spacing:2px;">${stars}</div>
+          </div>
+          <div class="grid-2" style="margin-top:14px;">
+            <div>
+              <label style="font-size:0.84rem;color:var(--text-dim);">修復官暱稱：</label>
+              <input id="certNameInput" class="input-ctrl" value="${state.playerName}" style="margin-top:4px;max-width:none;"/>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
+              <span class="stat-pill">總耗時 <span class="val">${formatTime(state.elapsedSec)}</span></span>
+              <span class="stat-pill err">錯誤 <span class="val">${state.errors}</span></span>
+              <span class="stat-pill">提示 <span class="val">${state.hintsUsed}</span></span>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+            <button class="btn btn-primary" id="certBackHub">← 返回 15 關大廳</button>
+            <button class="btn btn-amber" id="certReplay">↻ 重玩第 01 關</button>
+            <button class="btn" id="certOpenCodex">📓 查看完整圖鑑</button>
+          </div>
+        </div>
+      `;
+      $("certNameInput").addEventListener("input", (e) => { state.playerName = e.target.value || "核心修復官"; saveState(); });
+      $("certBackHub").addEventListener("click", () => { sfx.click(); renderHub(); });
+      $("certOpenCodex").addEventListener("click", () => { sfx.click(); openInventory(); });
+      $("certReplay").addEventListener("click", () => { resetLevel1(); });
+    }
+
+    if (cleared) renderCert();
+
+    $("s5Unlock").addEventListener("click", () => {
+      if (!state.s5.qSolved) {
+        $("s5MsgLock").innerHTML = `<div class="feedback err">請先通過防禦鎖 1（綜合情境素養 3 連問）！</div>`;
+        return;
+      }
+      const ok = ($("s5f1").value || "").trim().toUpperCase() === "GIGO"
+        && ($("s5f2").value || "").trim() === "874"
+        && ($("s5f3").value || "").trim().toUpperCase() === "VLSI"
+        && ($("s5f4").value || "").trim() === "350";
+      if (ok) {
+        state.s5.lockSolved = true;
+        state.completedScenes[5] = true;
+        if (!state.clearedLevels.includes(1)) state.clearedLevels.push(1);
+        ["s5f1","s5f2","s5f3","s5f4","s5Unlock"].forEach(id => $(id).disabled = true);
+        $("s5Airlock").classList.add("open");
+        sfx.win(); saveState(); updateHud();
+        speak("恭喜你！成功破解數位方舟第 01 關：數位科技的概念！");
+        $("s5MsgLock").innerHTML = `<div class="feedback ok">🎉 逃生閘門開啟！恭喜通關第 01 關：數位科技的概念！</div>`;
+        renderCert();
+      } else {
+        addError($("s5Unlock"));
+        $("s5MsgLock").innerHTML = `<div class="feedback err">四重密碼不正確，請檢查拼寫與數值。</div>`;
+      }
+    });
+  }
+
+  const SCENE_RENDERERS = {
+    1: renderScene1,
+    2: renderScene2,
+    3: renderScene3,
+    4: renderScene4,
+    5: renderScene5
+  };
+
+  function resetLevel1() {
+    const keepAudio = state.audioOn, keepSpeech = state.speechOn, keepName = state.playerName;
+    state = DEFAULT_STATE();
+    state.audioOn = keepAudio; state.speechOn = keepSpeech; state.playerName = keepName;
+    state.view = "game"; state.scene = 1;
+    saveState();
+    showToast("已重置第 01 關進度", "ok");
+    goScene(1);
+  }
+
+  /* =====================================================================
+   * 頂部按鈕與全域事件綁定（安全檢查元素存在）
+   * ===================================================================== */
+  function bindGlobalEvents() {
+    const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+    bind("btnHub", () => { sfx.click(); renderHub(); });
+    bind("btnStartLv1", () => { sfx.click(); startLevel1(); });
+    bind("btnInventory", () => { sfx.click(); openInventory(); });
+    bind("closeInventory", () => $("modalInventory").classList.add("hidden"));
+    bind("btnHint", () => { sfx.click(); openHintModal(); });
+    bind("closeHint", () => $("modalHint").classList.add("hidden"));
+    bind("closeInfo", () => $("modalInfo").classList.add("hidden"));
+
+    bind("btnAudio", () => { state.audioOn = !state.audioOn; if (state.audioOn) sfx.click(); updateHud(); saveState(); });
+    bind("btnSpeech", () => {
+      state.speechOn = !state.speechOn;
+      if (state.speechOn) speak("語音導覽已開啟");
+      else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      updateHud(); saveState();
+    });
+
+    bind("btnTestMenu", (e) => {
+      e.stopPropagation();
+      $("testMenuPanel").classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => {
+      const p = $("testMenuPanel");
+      if (p) p.classList.add("hidden");
+    });
+    const panel = $("testMenuPanel");
+    if (panel) {
+      panel.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const j = Number(btn.dataset.jump);
+          panel.classList.add("hidden");
+          sfx.click();
+          if (j === 0) renderHub();
+          else {
+            state.view = "game";
+            $("viewHub").classList.add("hidden");
+            $("viewGame").classList.remove("hidden");
+            startTimer();
+            goScene(j);
+          }
+        });
+      });
+    }
+    bind("btnResetLv1", () => { $("testMenuPanel").classList.add("hidden"); resetLevel1(); });
+    bind("btnResetAll", () => {
+      $("testMenuPanel").classList.add("hidden");
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      state = DEFAULT_STATE();
+      showToast("已清空全部存檔", "ok");
+      renderHub();
+    });
+  }
+
+  /* 啟動遊戲 */
+  bindGlobalEvents();
+  if (state.view === "game") {
+    startLevel1();
+  } else {
+    renderHub();
+  }
+})();
+</script>
+</body>
+</html>
