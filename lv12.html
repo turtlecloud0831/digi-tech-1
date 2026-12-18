@@ -1,1197 +1,1977 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LV.12 電腦網路的組成 — 星際網路總機艦</title>
-<style>
-  :root {
-    --bg: #07111e;
-    --panel: rgba(9, 20, 36, 0.94);
-    --border: rgba(0, 229, 255, 0.34);
-    --cyan: #00e5ff;
-    --amber: #f5b942;
-    --green: #34d399;
-    --red: #fb7185;
-    --purple: #c084fc;
-    --text: #e2e8f0;
-    --dim: #94a3b8;
-    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
-    --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    background: var(--bg); color: var(--text);
-    font-family: var(--sans); overflow: hidden; user-select: none;
-  }
-  button, input, select { font-family: inherit; color: inherit; }
-  button { cursor: pointer; }
-  .hidden { display: none !important; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LV.12 電腦網路的組成 — 星際網路總機艦</title>
+  <style>
+:root {
+  --bg: #050a14;
+  --panel: rgba(10, 18, 34, 0.86);
+  --panel-solid: #0b1426;
+  --border: rgba(56, 189, 248, 0.28);
+  --accent: #38bdf8;
+  --accent2: #fbbf24;
+  --ok: #34d399;
+  --bad: #f87171;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; min-height: 100vh;
+  background: radial-gradient(circle at top, #0d1b34 0%, #050a14 55%, #02050c 100%);
+  color: var(--text);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+button, input, select { font-family: inherit; }
 
-  .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; overflow: hidden; }
+/* TOP BAR */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(6, 12, 24, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-left, .topbar-right {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.brand-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-weight: 700; font-size: 13px; letter-spacing: 0.3px;
+}
+.floor-pill {
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a; font-size: 12px; font-weight: 700;
+}
+.btn {
+  appearance: none; border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 23, 42, 0.85); color: var(--text);
+  padding: 6px 10px; border-radius: 9px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  text-decoration: none;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); background: rgba(30, 58, 95, 0.72); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: rgba(125, 211, 252, 0.6); color: #fff;
+}
+.btn-primary:hover { background: linear-gradient(135deg, #0ea5e9, #3b82f6); }
+.btn-gold {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: rgba(253, 230, 138, 0.7); color: #111827; font-weight: 800;
+}
+.btn-ok {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: rgba(110, 231, 183, 0.6); color: #052e16; font-weight: 800;
+}
+.btn-active {
+  border-color: var(--accent2);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fef3c7;
+}
+.btn-danger { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
 
-  /* HUD 頂部欄 */
-  .topbar {
-    flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 6px; padding: 6px 12px;
-    background: rgba(5, 13, 25, 0.96); border-bottom: 1px solid var(--border); z-index: 40;
-  }
-  .tb-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .brand { display: inline-flex; align-items: center; gap: 7px; font-weight: 900; font-size: 0.92rem; color: var(--cyan); }
-  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-  .pill {
-    font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
-    padding: 3px 9px; border-radius: 999px;
-    background: rgba(0, 229, 255, 0.12); border: 1px solid var(--border); color: #cffafe; white-space: nowrap;
-  }
-  .pill-amber { background: rgba(245, 185, 66, 0.14); border-color: rgba(245, 185, 66, 0.5); color: #fde68a; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 34px; padding: 4px 10px; border-radius: 8px;
-    background: #0f213a; border: 1px solid rgba(148, 163, 184, 0.32);
-    font-size: 0.78rem; font-weight: 700; white-space: nowrap; transition: all 0.14s ease;
-  }
-  .btn:hover:not(:disabled) { border-color: var(--cyan); background: #163254; }
-  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-  .btn.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.2); color: #a5f3fc; }
-  .btn-primary { background: linear-gradient(135deg, #0891b2, #00e5ff); color: #03121e; border-color: transparent; font-weight: 800; }
-  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #06b6d4, #67e8f9); }
-  .btn-amber { background: rgba(245, 185, 66, 0.16); border-color: rgba(245, 185, 66, 0.55); color: #fde68a; }
-  .btn-green { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
-  .btn-red { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
+/* MAIN WORKSPACE */
+.app-wrap {
+  max-width: 1360px; margin: 0 auto; padding: 12px 14px 26px;
+  display: flex; flex-direction: column; gap: 10px;
+}
 
-  /* 16:9 雙層實景舞台 */
-  .stage-wrap {
-    flex: 1 1 auto; position: relative; display: flex; align-items: center; justify-content: center;
-    background: #030812; overflow: hidden; padding: 6px;
-  }
-  .scene-frame {
-    position: relative; width: 100%; max-width: 1280px; aspect-ratio: 16 / 9;
-    max-height: 100%; overflow: hidden; border-radius: 12px;
-    border: 1px solid rgba(0, 229, 255, 0.28);
-    box-shadow: 0 0 60px rgba(0,0,0,0.9); background: #07111e;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-  }
-  .tr-out-w { transform: translateX(48px); opacity: 0; }
-  .tr-out-e { transform: translateX(-48px); opacity: 0; }
-  .tr-out-n { transform: scale(1.06); opacity: 0; }
-  .tr-out-s { transform: scale(0.94); opacity: 0; }
+/* SCENE STAGE (16:9) */
+.stage-card {
+  position: relative;
+  width: 100%; aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: var(--shadow);
+  background: #060b16;
+  user-select: none;
+}
+.stage-layer {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+#bgPhoto {
+  object-fit: cover; object-position: center;
+  opacity: 0; transition: opacity 0.4s ease;
+  z-index: 1;
+}
+#bgPhoto.visible { opacity: 1; }
+#bgSvgWrap { z-index: 2; transition: opacity 0.4s ease; }
+#bgSvgWrap.hidden-under-photo { opacity: 0; pointer-events: none; }
+#bgSvgWrap svg { width: 100%; height: 100%; display: block; }
+#photoVignette {
+  z-index: 3; pointer-events: none;
+  background: radial-gradient(circle at center, rgba(2,6,23,0.06) 45%, rgba(2,6,23,0.52) 100%),
+              linear-gradient(to bottom, rgba(2,6,23,0.48) 0%, transparent 18%, transparent 78%, rgba(2,6,23,0.72) 100%);
+}
+#fxCanvas { z-index: 4; pointer-events: none; }
+#mrGridOverlay {
+  z-index: 5; pointer-events: none; opacity: 0;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.25) 1px, transparent 1px);
+  background-size: 36px 36px;
+  box-shadow: inset 0 0 80px rgba(34, 211, 238, 0.45);
+  transition: opacity 0.3s ease;
+}
+#mrGridOverlay.active { opacity: 1; }
+#hotspotLayer { z-index: 6; }
 
-  /* Layer 1: 實景圖片層 */
-  .photo-layer {
-    position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #040a14;
-  }
-  .photo-layer img {
-    width: 100%; height: 100%; object-fit: cover; display: block;
-    animation: kenBurns 18s ease-in-out infinite alternate;
-  }
-  .photo-vignette {
-    position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.06) 45%, rgba(3,8,18,0.68) 100%);
-  }
-  @keyframes kenBurns { from { transform: scale(1); } to { transform: scale(1.055) translate(-0.8%, -0.5%); } }
+/* TRANSITION ANIMATIONS */
+.stage-inner {
+  position: absolute; inset: 0;
+  transition: transform 0.32s ease, opacity 0.28s ease;
+}
+.stage-inner.exit-west { transform: translateX(48px); opacity: 0; }
+.stage-inner.exit-east { transform: translateX(-48px); opacity: 0; }
+.stage-inner.exit-north { transform: scale(1.06); opacity: 0; }
+.stage-inner.exit-south { transform: scale(0.95); opacity: 0; }
+.stage-inner.enter-anim { animation: fadeZoomIn 0.36s ease; }
+@keyframes fadeZoomIn {
+  from { opacity: 0; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
+}
 
-  /* Layer 2: SVG 建築備援層 */
-  .svg-layer { position: absolute; inset: 0; z-index: 1; }
-  .svg-layer svg { width: 100%; height: 100%; display: block; }
+/* HOTSPOTS */
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 96px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.65);
+  background: rgba(8, 17, 34, 0.68);
+  backdrop-filter: blur(8px);
+  color: #f0f9ff;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.2s ease;
+  animation: pulseGlow 2.8s infinite;
+  text-align: center;
+  line-height: 1.25;
+}
+.hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(14, 116, 144, 0.85);
+  border-color: #fde68a;
+  z-index: 12;
+}
+.hotspot.solved {
+  border-color: rgba(52, 211, 153, 0.8);
+  background: rgba(6, 78, 59, 0.72);
+  animation: none;
+}
+.hotspot.item {
+  border-color: rgba(251, 191, 36, 0.85);
+  background: rgba(120, 53, 15, 0.75);
+}
+.hotspot.door {
+  border-color: rgba(167, 139, 250, 0.8);
+  background: rgba(46, 16, 101, 0.72);
+}
+.hotspot.final-door {
+  border-color: rgba(56, 189, 248, 0.95);
+  background: linear-gradient(135deg, rgba(2,132,199,0.85), rgba(30,58,138,0.85));
+  padding: 10px 16px; font-size: 14px;
+}
+.hotspot.subtle {
+  opacity: 0.22;
+}
+.hotspot.subtle:hover { opacity: 1; }
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.42), 0 8px 20px rgba(0,0,0,0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0), 0 8px 20px rgba(0,0,0,0.45); }
+}
+.hs-check { color: #6ee7b7; font-size: 12px; }
 
-  /* Layer 3: Canvas 氛圍特效層 */
-  .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+/* SCENE HUD */
+.scene-hud-top {
+  position: absolute; top: 10px; left: 12px; right: 12px; z-index: 8;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  pointer-events: none;
+}
+.scene-title-box {
+  pointer-events: auto;
+  padding: 8px 13px; border-radius: 12px;
+  background: rgba(4, 10, 22, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  max-width: 72%;
+}
+.scene-title-box .st-id {
+  font-size: 11px; color: var(--accent2); font-weight: 800; letter-spacing: 0.8px;
+}
+.scene-title-box .st-name {
+  font-size: 17px; font-weight: 800; color: #f8fafc; margin-top: 1px;
+}
+.scene-title-box .st-desc {
+  font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.4;
+}
+.src-badge {
+  pointer-events: auto;
+  padding: 5px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  background: rgba(4, 10, 22, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1; backdrop-filter: blur(6px);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.src-badge.photo { border-color: rgba(52, 211, 153, 0.65); color: #a7f3d0; }
+.src-badge.local { border-color: rgba(251, 191, 36, 0.7); color: #fde68a; }
 
-  /* Layer 4: 互動熱點覆蓋層 */
-  .hs-layer { position: absolute; inset: 0; z-index: 18; pointer-events: none; }
-  .hs-node {
-    position: absolute; pointer-events: auto; cursor: pointer;
-    transform: translate(-50%, -50%);
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    padding: 8px 13px; border-radius: 12px;
-    background: rgba(7, 17, 30, 0.72); backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(0, 229, 255, 0.65);
-    color: #f1f5f9; font-size: clamp(0.72rem, 1.05vw, 0.88rem); font-weight: 800;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.55), 0 0 14px rgba(0, 229, 255, 0.25);
-    transition: all 0.16s ease; white-space: nowrap;
-  }
-  .hs-node:hover {
-    border-color: var(--amber); background: rgba(15, 32, 54, 0.92);
-    transform: translate(-50%, -54%) scale(1.05);
-    box-shadow: 0 10px 28px rgba(0,0,0,0.68), 0 0 22px rgba(245, 185, 66, 0.45);
-  }
-  .hs-node.solved { border-color: rgba(52, 211, 153, 0.85); box-shadow: 0 0 14px rgba(52, 211, 153, 0.35); }
-  .hs-node.locked { border-color: rgba(251, 113, 133, 0.85); }
-  .hs-node .hs-sub { font-size: 0.7em; color: #94a3b8; font-weight: 600; }
-  .hs-mode-hover .hs-node { opacity: 0.16; }
-  .hs-mode-hover .hs-node:hover { opacity: 1; }
-  .hs-mode-subtle .hs-node { opacity: 0.56; background: rgba(7, 17, 30, 0.46); }
-  .hs-mode-subtle .hs-node:hover { opacity: 1; background: rgba(7, 17, 30, 0.9); }
+/* AIRLOCK OPEN EFFECT */
+.airlock-curtain {
+  position: absolute; inset: 0; z-index: 20;
+  pointer-events: none; display: none;
+}
+.airlock-curtain.open { display: flex; }
+.airlock-door {
+  flex: 1; background: linear-gradient(135deg, #0f172a, #1e293b);
+  border: 2px solid rgba(56, 189, 248, 0.7);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 900; color: rgba(56, 189, 248, 0.55);
+}
+.airlock-curtain.slide .airlock-door.left { transform: translateX(-100%); }
+.airlock-curtain.slide .airlock-door.right { transform: translateX(100%); }
 
-  .scene-hud {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 22; pointer-events: none;
-    background: rgba(5, 13, 25, 0.8); backdrop-filter: blur(8px);
-    border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 999px;
-    padding: 4px 16px; font-size: 0.82rem; font-weight: 800; color: #f8fafc; white-space: nowrap;
-  }
+/* ELEVATOR OVERLAY */
+.elevator-overlay {
+  position: fixed; inset: 0; z-index: 95;
+  background: rgba(2, 6, 18, 0.88);
+  backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+}
+.elevator-overlay.active { display: flex; }
+.elev-num {
+  font-size: 72px; font-weight: 900; color: var(--accent2);
+  text-shadow: 0 0 32px rgba(251, 191, 36, 0.65);
+  font-variant-numeric: tabular-nums;
+}
 
-  /* 電梯滾動遮罩 */
-  .elev-overlay {
-    position: absolute; inset: 0; z-index: 35; background: rgba(4, 10, 20, 0.94);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  }
-  .elev-num { font-family: var(--mono); font-size: 5rem; font-weight: 900; color: var(--amber); text-shadow: 0 0 28px rgba(245, 185, 66, 0.75); }
+/* LOWER DOCK: EXITS + INVENTORY + SHARDS */
+.dock-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.9fr;
+  gap: 10px;
+}
+@media (max-width: 960px) {
+  .dock-grid { grid-template-columns: 1fr; }
+  .stage-card { max-height: none; }
+}
+.dock-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.dock-title {
+  font-size: 11px; font-weight: 800; color: var(--accent);
+  letter-spacing: 0.7px; margin-bottom: 7px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.exits-row, .items-row, .shards-row {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.exit-btn {
+  flex: 1 1 auto; min-width: 120px;
+  justify-content: flex-start; padding: 7px 10px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  color: #ede9fe;
+}
+.exit-btn:hover { background: rgba(76, 29, 149, 0.62); border-color: #c4b5fd; }
+.exit-btn.elev-btn {
+  border-color: rgba(251, 191, 36, 0.55); color: #fef3c7;
+}
+.inv-chip {
+  padding: 5px 9px; border-radius: 9px;
+  font-size: 12px; font-weight: 700;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  color: #64748b;
+  cursor: default;
+}
+.inv-chip.owned {
+  border-style: solid; border-color: rgba(251, 191, 36, 0.75);
+  color: #fef3c7; background: rgba(120, 53, 15, 0.35);
+  cursor: pointer;
+}
+.inv-chip.selected {
+  box-shadow: 0 0 0 2px #fde68a; background: rgba(180, 83, 9, 0.55);
+}
+.shard-slot {
+  flex: 1 1 68px; text-align: center;
+  padding: 6px 8px; border-radius: 9px;
+  border: 1px dashed rgba(56, 189, 248, 0.38);
+  background: rgba(15, 23, 42, 0.72);
+  color: #64748b; font-size: 12px; font-weight: 800;
+}
+.shard-slot.got {
+  border-style: solid; border-color: rgba(52, 211, 153, 0.8);
+  color: #a7f3d0; background: rgba(6, 78, 59, 0.45);
+}
 
-  /* 逃生門動畫層 */
-  .airlock-wrap {
-    position: absolute; inset: 0; z-index: 28; pointer-events: none; display: flex;
-  }
-  .airlock-door {
-    flex: 1; background: linear-gradient(135deg, #0f172a, #1e293b);
-    border: 3px solid var(--amber);
-    transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .airlock-open .al-left { transform: translateX(-100%); }
-  .airlock-open .al-right { transform: translateX(100%); }
+/* INTRO / TITLE OVERLAY */
+.intro-screen {
+  position: fixed; inset: 0; z-index: 90;
+  background: radial-gradient(circle at 50% 25%, rgba(14, 116, 144, 0.25), rgba(3, 7, 18, 0.96) 65%);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+}
+.intro-card {
+  max-width: 680px; width: 100%;
+  background: rgba(10, 18, 34, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 20px; padding: 28px 26px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+.intro-kicker {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16); color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.8px;
+}
+.intro-card h1 { margin: 14px 0 8px; font-size: 28px; line-height: 1.25; }
+.intro-card p { color: #cbd5e1; font-size: 14px; line-height: 1.65; margin: 0 0 18px; }
+.intro-meta {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-bottom: 20px;
+}
+.intro-stat {
+  padding: 10px 8px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 12px; color: #94a3b8;
+}
+.intro-stat strong { display: block; color: #f8fafc; font-size: 17px; margin-bottom: 2px; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
-  /* 底部常駐導航與道具欄 */
-  .bottom-dock {
-    flex: 0 0 auto; display: flex; flex-direction: column;
-    background: rgba(5, 13, 25, 0.98); border-top: 1px solid var(--border); z-index: 40;
-  }
-  .dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; }
-  .exits-row { border-bottom: 1px solid rgba(148, 163, 184, 0.16); background: rgba(10, 24, 42, 0.95); }
-  .inv-row { overflow-x: auto; flex-wrap: nowrap; }
-  .dock-label { font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
-  .inv-slots { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; }
-  .inv-chip {
-    display: inline-flex; align-items: center; gap: 5px; min-height: 32px;
-    padding: 4px 10px; border-radius: 9px;
-    background: rgba(15, 33, 58, 0.92); border: 1px solid rgba(0, 229, 255, 0.42);
-    font-size: 0.78rem; font-weight: 700; white-space: nowrap;
-  }
-  .inv-chip.selected { border-color: var(--amber); background: rgba(245, 185, 66, 0.22); color: #fef3c7; }
-  .frag-group { display: flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid rgba(148, 163, 184, 0.22); white-space: nowrap; }
-  .frag-pill {
-    font-family: var(--mono); font-size: 0.72rem; font-weight: 800;
-    padding: 3px 7px; border-radius: 5px;
-    background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.25); color: #475569;
-  }
-  .frag-pill.got { background: rgba(245, 185, 66, 0.2); border-color: var(--amber); color: #fde68a; }
+/* MODAL */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(2, 6, 18, 0.76);
+  backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center;
+  padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%; max-width: 720px; max-height: 88vh;
+  background: #0b1426;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(15, 23, 42, 0.9);
+}
+.modal-head h2 { margin: 0; font-size: 17px; color: #f8fafc; }
+.modal-body {
+  padding: 16px 18px; overflow-y: auto; line-height: 1.6; font-size: 14px;
+}
+.modal-foot {
+  padding: 12px 18px; border-top: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex; justify-content: flex-end; gap: 8px;
+  background: rgba(15, 23, 42, 0.8);
+}
+.close-x {
+  background: transparent; border: 1px solid rgba(148,163,184,0.35);
+  color: #cbd5e1; width: 32px; height: 32px; border-radius: 8px;
+  cursor: pointer; font-size: 16px;
+}
+.close-x:hover { border-color: #f87171; color: #fca5a5; }
 
-  /* Modal */
-  .modal-bg {
-    position: fixed; inset: 0; z-index: 80;
-    background: rgba(2, 6, 15, 0.8); backdrop-filter: blur(7px);
-    display: flex; align-items: center; justify-content: center; padding: 12px;
-  }
-  .modal {
-    width: 100%; max-width: 840px; max-height: 90vh;
-    background: #091526; border: 1px solid var(--cyan); border-radius: 14px;
-    display: flex; flex-direction: column; overflow: hidden; user-select: text;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.86);
-  }
-  .modal-head {
-    padding: 12px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.22);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .modal-head h3 { margin: 0; font-size: 1.04rem; color: var(--cyan); }
-  .modal-body { padding: 16px; overflow-y: auto; line-height: 1.62; font-size: 0.9rem; }
+/* PUZZLE WIDGETS */
+.puz-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 12px; padding: 12px 14px; margin: 10px 0;
+}
+.puz-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.puz-row:last-child { border-bottom: none; }
+.puz-select, .puz-input {
+  background: #060d1c; color: #f1f5f9;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px;
+}
+.puz-input { width: 100%; max-width: 240px; }
+.chk-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: 7px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  font-size: 12px; cursor: pointer;
+}
+.chk-pill input { accent-color: #38bdf8; }
+.feedback {
+  margin-top: 10px; padding: 9px 12px; border-radius: 9px;
+  font-size: 13px; font-weight: 700; display: none;
+}
+.feedback.ok { display: block; background: rgba(6, 78, 59, 0.6); border: 1px solid #34d399; color: #a7f3d0; }
+.feedback.bad { display: block; background: rgba(127, 29, 29, 0.55); border: 1px solid #f87171; color: #fecaca; }
+.opt-card {
+  display: block; width: 100%; text-align: left;
+  padding: 9px 12px; margin: 6px 0; border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.8); color: #e2e8f0;
+  cursor: pointer; font-size: 13px;
+}
+.opt-card:hover { border-color: var(--accent); background: rgba(30, 58, 95, 0.55); }
+.opt-card.picked { border-color: var(--accent2); background: rgba(120, 53, 15, 0.45); color: #fef3c7; }
+.order-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; margin: 6px 0; border-radius: 10px;
+  background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(148,163,184,0.28);
+}
 
-  .input-ctrl {
-    background: #040b16; border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 10px; font-family: var(--mono); font-size: 0.92rem; color: #67e8f9; outline: none;
-  }
-  .card-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    padding: 8px 10px; background: #0e1e36; border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 9px; margin-bottom: 7px;
-  }
-  .grid-2 { display: grid; gap: 10px; grid-template-columns: 1fr; }
-  .grid-3 { display: grid; gap: 10px; grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } .grid-3 { grid-template-columns: 1fr 1fr 1fr; } }
-  .feedback { padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; margin-top: 8px; border: 1px solid transparent; }
-  .feedback.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: #a7f3d0; }
-  .feedback.err { background: rgba(251, 113, 133, 0.16); border-color: var(--red); color: #fecdd3; }
+/* FLOOR MAP */
+.floor-band {
+  margin: 10px 0; padding: 10px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.floor-band-title {
+  font-size: 12px; font-weight: 800; color: var(--accent2); margin-bottom: 8px;
+}
+.map-nodes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px;
+}
+.map-node {
+  padding: 9px; border-radius: 10px; text-align: left;
+  background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1; cursor: pointer; font-size: 12px;
+}
+.map-node.current { border-color: var(--accent2); background: rgba(120, 53, 15, 0.48); color: #fef3c7; }
+.map-node.visited { border-color: rgba(56, 189, 248, 0.55); }
+.map-node.cleared { border-color: rgba(52, 211, 153, 0.75); }
 
-  /* 圖片管理員卡片 */
-  .photo-drop-all {
-    border: 2px dashed rgba(0, 229, 255, 0.5); border-radius: 10px; padding: 12px;
-    text-align: center; background: rgba(0, 229, 255, 0.06); margin-bottom: 12px;
-  }
-  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; }
-  .photo-card {
-    background: #0d1d33; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px;
-    padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem;
-  }
-  .photo-card.loaded { border-color: var(--green); }
-  .photo-thumb {
-    width: 100%; aspect-ratio: 16/9; border-radius: 6px; background: #040b16;
-    object-fit: cover; display: flex; align-items: center; justify-content: center;
-    color: #475569; font-size: 0.7rem; overflow: hidden;
-  }
-  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* IMAGE MANAGER */
+.img-mgr-note {
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(120, 53, 15, 0.3); border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a; font-size: 12px; line-height: 1.55; margin-bottom: 12px;
+}
+.img-slot-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
+}
+.img-slot {
+  border: 1px dashed rgba(148, 163, 184, 0.42);
+  border-radius: 12px; padding: 8px; background: rgba(15, 23, 42, 0.8);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.img-slot.dragover { border-color: var(--accent2); background: rgba(30, 58, 95, 0.65); }
+.img-slot-thumb {
+  width: 100%; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden;
+  background: #020617; margin-bottom: 6px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  color: #64748b; font-size: 11px;
+}
+.img-slot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-slot-meta { font-size: 11px; line-height: 1.45; }
+.img-slot-actions { display: flex; gap: 5px; margin-top: 6px; }
+.img-slot-actions .btn { padding: 4px 8px; font-size: 11px; flex: 1; justify-content: center; }
 
-  /* 剖面圖 */
-  .floor-box { border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 10px; padding: 10px; background: rgba(6, 15, 30, 0.8); margin-bottom: 10px; }
-  .floor-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
-  .floor-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-  @media (max-width: 620px) { .floor-row-4 { grid-template-columns: repeat(2, 1fr); } }
-  .map-room {
-    padding: 8px; border-radius: 8px; text-align: left;
-    background: #10233d; border: 1px solid rgba(148, 163, 184, 0.28); font-size: 0.76rem;
-  }
-  .map-room.solved { border-color: var(--green); background: rgba(52, 211, 153, 0.12); }
-  .map-room.here { border-color: var(--amber); background: rgba(245, 185, 66, 0.2); box-shadow: 0 0 12px rgba(245, 185, 66, 0.4); }
-  .map-room:disabled { opacity: 0.45; cursor: not-allowed; }
+/* VICTORY PASS */
+.pass-card {
+  border: 2px solid #fbbf24;
+  border-radius: 16px; padding: 20px;
+  background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(30,58,138,0.68));
+  text-align: center;
+}
+.pass-card h3 { margin: 6px 0; font-size: 22px; color: #fde68a; }
+.pass-stamp {
+  display: inline-block; margin-top: 8px; padding: 4px 12px;
+  border-radius: 999px; border: 1px solid #34d399; color: #6ee7b7;
+  font-size: 12px; font-weight: 800;
+}
 
-  .toast-wrap { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 120; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-  .toast { background: rgba(5, 13, 25, 0.96); border: 1px solid var(--cyan); color: #f1f5f9; padding: 7px 15px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7); }
-  .toast.ok { border-color: var(--green); color: #a7f3d0; }
-  .toast.err { border-color: var(--red); color: #fecdd3; }
+/* TOAST */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+  z-index: 100; padding: 9px 16px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #f8fafc; font-size: 13px; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: all 0.25s ease;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.muted { color: var(--muted); font-size: 12px; }
+code.inline {
+  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148,163,184,0.28);
+  padding: 1px 6px; border-radius: 5px; font-size: 12px; color: #7dd3fc;
+}
+.slider-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.slider-row input[type=range] { flex: 1; accent-color: #38bdf8; }
+.table-mini { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+.table-mini th, .table-mini td {
+  border: 1px solid rgba(148, 163, 184, 0.22); padding: 6px 8px; text-align: left;
+}
+.table-mini th { background: rgba(30, 41, 59, 0.85); color: #bae6fd; }
 </style>
 </head>
 <body>
-<div class="app">
-  <!-- 頂部 HUD -->
-  <header class="topbar">
-    <div class="tb-group">
-      <div class="brand"><span class="brand-dot"></span>LV.12 星際網路總機艦</div>
-      <span class="pill pill-amber" id="floorPill">1F</span>
-      <span class="pill" id="roomPill">S1 伺服器與端點主廳</span>
-      <span class="pill" id="progPill">0/10 區</span>
+
+  <!-- INTRO OVERLAY -->
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-card">
+      <div class="intro-kicker">DIGITAL ARK · SECTOR 12（CH.12）</div>
+      <h1>數位方舟：LV.12 星際網路總機艦</h1>
+      <p>全新四層雙引擎版本：自動偵測讀取 ./images/lv12_s1～s10.{jpg,jpeg,png,webp}（無圖片時顯示內建 SVG），與新版 lv01.html、lv11.html 架構完全一致，並內建返回總控大廳連結。</p>
+      <div class="intro-meta">
+        <div class="intro-stat"><strong>10 大場景</strong>3 層樓雙向連通</div>
+        <div class="intro-stat"><strong>實景雙引擎</strong>支援 jpg/jpeg/png/webp</div>
+        <div class="intro-stat"><strong>10 道謎題</strong>4 枚核心記憶碎片</div>
+      </div>
+      <div class="intro-actions">
+        <button class="btn btn-primary" style="padding:10px 22px;font-size:15px;" onclick="startGame(false)">🚀 開始／繼續探索</button>
+        <a class="btn" style="padding:10px 18px;font-size:14px;" href="./index.html">← 返回總控大廳</a>
+      </div>
     </div>
-    <div class="tb-group">
-      <button class="btn" id="btnMap">🗺️ 平面圖</button>
-      <button class="btn" id="btnNotes">📓 線索筆記</button>
-      <button class="btn btn-amber" id="btnHint">💡 提示</button>
-      <button class="btn" id="btnPhotos">🖼️ 實景圖片</button>
-      <button class="btn active" id="btnHsMode">👁️ 熱點：常顯</button>
-      <button class="btn active" id="btnAudio">🔊 音效</button>
-      <button class="btn" id="btnSpeech">🗣️ 語音</button>
-      <button class="btn" id="btnTeacher">⚙️ 教師模式</button>
+  </div>
+
+  <!-- ELEVATOR TRANSITION -->
+  <div class="elevator-overlay" id="elevOverlay">
+    <div class="elev-num" id="elevNum">1F</div>
+    <div id="elevTxt" style="font-size:16px;color:#e2e8f0;font-weight:700;">移動中…</div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="./index.html">← 返回大廳</a>
+      <span class="brand-badge">LV.12 電腦網路的組成</span>
+      <span class="floor-pill" id="floorBadge">1F · S1</span>
+      <span class="muted">進度：<strong id="progText" style="color:#6ee7b7;">0 / 10</strong></span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn" id="btnBgToggle" onclick="toggleBgMode()">🖼️ 優先實景圖</button>
+      <button class="btn" onclick="openImageManagerModal()">📂 實景圖片</button>
+      <button class="btn" id="btnHsToggle" onclick="toggleHotspots()">👁️ 熱點顯眼</button>
+      <button class="btn" onclick="openMapModal()">🗺️ 平面圖</button>
+      <button class="btn" onclick="openHintModal()">💡 提示</button>
+      <button class="btn" onclick="openNotesModal()">📓 筆記</button>
+      <button class="btn" onclick="speakCurrent()">🎙️ 導覽</button>
+      <button class="btn" id="btnSound" onclick="toggleSound()">🔊 音效開</button>
+      <button class="btn" onclick="openTeacherModal()">🎓 教師</button>
     </div>
   </header>
 
-  <!-- 中央 16:9 雙層實景舞台 -->
-  <main class="stage-wrap">
-    <div class="scene-frame" id="sceneFrame">
-      <div class="scene-hud" id="sceneHud">1F｜S1 伺服器與端點主廳</div>
-      <!-- Layer 2: SVG 建築備援層 -->
-      <div class="svg-layer" id="svgLayer"></div>
-      <!-- Layer 1: 實景圖片層 -->
-      <div class="photo-layer hidden" id="photoLayer">
-        <img id="photoImg" alt="實景場景" />
-        <div class="photo-vignette"></div>
+  <main class="app-wrap">
+    <section class="stage-card" aria-label="密室場景視窗">
+      <div class="stage-inner" id="stageInner">
+        <img id="bgPhoto" class="stage-layer" alt="場景實景背景" />
+        <div id="bgSvgWrap" class="stage-layer"></div>
+        <div id="photoVignette" class="stage-layer"></div>
+        <canvas id="fxCanvas" class="stage-layer"></canvas>
+        <div id="mrGridOverlay" class="stage-layer"></div>
+        <div id="hotspotLayer" class="stage-layer"></div>
       </div>
-      <!-- Layer 3: Canvas 氛圍粒子層 -->
-      <canvas class="fx-canvas" id="fxCanvas" width="1280" height="720"></canvas>
-      <!-- Layer 4: 互動熱點覆蓋層 -->
-      <div class="hs-layer" id="hsLayer"></div>
-      <!-- 電梯滾動動畫遮罩 -->
-      <div class="elev-overlay hidden" id="elevOverlay">
-        <div style="color:#94a3b8;font-size:0.9rem;letter-spacing:0.16em;">ELEVATOR SHAFT S4 ⇄ S6 ⇄ S10</div>
-        <div class="elev-num" id="elevNum">1F</div>
+      <div class="scene-hud-top">
+        <div class="scene-title-box">
+          <div class="st-id" id="stId">1F · 場景 S1</div>
+          <div class="st-name" id="stName">—</div>
+          <div class="st-desc" id="stDesc">—</div>
+        </div>
+        <div class="src-badge" id="srcBadge">🔍 偵測實景圖中…</div>
       </div>
-      <!-- 終極氣密逃生門 -->
-      <div class="airlock-wrap hidden" id="airlockWrap">
-        <div class="airlock-door al-left"></div>
-        <div class="airlock-door al-right"></div>
+      <div class="airlock-curtain" id="airlockCurtain">
+        <div class="airlock-door left">SECTOR OPEN</div>
+        <div class="airlock-door right">CLEAR</div>
       </div>
-    </div>
+    </section>
+
+    <section class="dock-grid">
+      <div class="dock-panel">
+        <div class="dock-title"><span>🚪 合理空間出口與電梯</span><span class="muted">點擊移動</span></div>
+        <div class="exits-row" id="exitsRow"></div>
+      </div>
+      <div class="dock-panel">
+        <div class="dock-title"><span>🎒 隨身道具欄</span><span class="muted">點擊可裝備</span></div>
+        <div class="items-row" id="itemsRow"></div>
+      </div>
+      <div class="dock-panel">
+        <div class="dock-title"><span>💎 核心記憶碎片（最終逃生門用）</span></div>
+        <div class="shards-row" id="shardsRow"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- 底部常駐導航列與道具欄 -->
-  <footer class="bottom-dock">
-    <div class="dock-row exits-row" id="exitsRow"></div>
-    <div class="dock-row inv-row">
-      <div class="dock-label" style="color:var(--amber);padding-right:8px;border-right:1px solid rgba(148,163,184,0.22);">🎒 道具欄</div>
-      <div class="inv-slots" id="invSlots"></div>
-      <div class="frag-group">
-        <span style="font-size:0.72rem;color:var(--dim);">核心碎片</span>
-        <span class="frag-pill" id="fg_CAT8">CAT8</span>
-        <span class="frag-pill" id="fg_48">48</span>
-        <span class="frag-pill" id="fg_R8">R8</span>
-        <span class="frag-pill" id="fg_FTTH">FTTH</span>
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">檢視</h2>
+        <button class="close-x" onclick="closeModal()" aria-label="關閉">×</button>
       </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
     </div>
-  </footer>
-</div>
-
-<div id="toastWrap" class="toast-wrap"></div>
-
-<div id="modalBg" class="modal-bg hidden">
-  <div class="modal">
-    <div class="modal-head">
-      <h3 id="modalTitle">檢視</h3>
-      <button class="btn" id="modalClose">✕ 關閉</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
   </div>
-</div>
+  <div class="toast" id="toast"></div>
+  <script>
 
-<script>
-(() => {
-  "use strict";
+window.GAME_CONFIG = {
+  prefix: 'lv12',
+  levelCode: 'LV.12',
+  storageKey: 'digitalArk_lv12_v1',
+  seriesTitle: '數位方舟：15重核心解鎖',
+  passTitle: 'Sector 12 網路架構師電子通行證',
+  victoryMsg: '恭喜完成《電腦網路的組成》全部 10 大場景！從伺服器、雙絞線與光纖、MAC 位址、路由表到 FTTH 與 5G，您已成功解鎖星際網路總機艦。',
+  totalPuzzles: 10,
+  shardSlots: [
+    { key: 's_cat',  label: '碎片①' },
+    { key: 's_mac',  label: '碎片②' },
+    { key: 's_rt',   label: '碎片③' },
+    { key: 's_ftth', label: '碎片④' }
+  ],
+  shardAnswers: { s_cat: 'CAT8', s_mac: '48', s_rt: 'R8', s_ftth: 'FTTH' },
+  elevatorStops: [
+    { id: 's4',  floorNum: 1, floorLabel: '1F 設備與傳輸媒介層', sub: '光纖接頭與媒介檢驗廳（可前往 S2/S3）' },
+    { id: 's6',  floorNum: 2, floorLabel: '2F 網路連結裝置層', sub: '核心交換與路由機房（可前往 S5/S7）' },
+    { id: 's10', floorNum: 3, floorLabel: '3F 無線通訊與逃生層', sub: '頂樓無線通訊圓頂逃生艙（最終出口）' }
+  ]
+};
 
-  const STORE_KEY = "digitalArk_lv12_v1";
-  const IDB_NAME = "digitalArk_lv12_photos";
-  const IDB_STORE = "photos";
+const ITEMS = {
+  nic:   { icon: '🖧', name: '乙太網路卡（NIC）', desc: '內含獨一無二的 48 位元（6 組 16 進位）MAC 實體位址。' },
+  rj45:  { icon: '🔌', name: 'CAT8 RJ-45 跳線', desc: '支援 25 或 40 Gbps 理論速度的高速雙絞線。' },
+  modem: { icon: '📡', name: '光電數據機模組', desc: '負責數位訊號與類比／光源訊號之間的雙向轉換。' }
+};
 
-  const ITEMS = {
-    authCard: { name: "伺服器授權磁卡", icon: "💳", desc: "由 S1 授權桌抽屜取得，用於啟動 S4 中央電梯刷卡座。" },
-    stCable: { name: "ST光纖核心跳線", icon: "🟠", desc: "由 S3 光纖暗房取得，支援高速光脈衝跨國傳輸。" },
-    macFilter: { name: "MAC過濾濾芯", icon: "🧩", desc: "由 S5 訊號轉換與中繼站取得，用於啟動 S6 跨處室橋接閘。" },
-    protoKey: { name: "跨協定通行密鑰", icon: "🔑", desc: "由 S7 跨協定閘道機房取得，可在 S10 檢修站解鎖加成驗證。" }
-  };
+const SCENE_ORDER = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
 
-  const SCENES = {
-    1: { floor: "1F", name: "伺服器與端點主廳", bg: ["#071b29", "#0f384a"], accent: "#00e5ff", fx: "leds",
-      nar: "歡迎來到星際網路總機艦 1F！先分類伺服器與端點設備並配對 6 種伺服器功能，即可打開授權桌抽屜取得磁卡。" },
-    2: { floor: "1F", name: "有線纜線剖析工坊", bg: ["#241811", "#4a2c1c"], accent: "#f5b942", fx: "sparks",
-      nar: "暖銅色工坊裡陳列著雙絞線與同軸電纜。分別檢視 UTP/STP、Cat 等級表與同軸 4 層結構吧。" },
-    3: { floor: "1F", name: "光纖暗房與接頭檢修站", bg: ["#09131d", "#182b3a"], accent: "#fb923c", fx: "laser",
-      nar: "光纖暗房！切換單模 SMF 與多模 MMF 校準，再將線材與 RJ-45、BNC、ST 接頭配對，取得核心碎片 CAT8。" },
-    4: { floor: "1F", name: "硬體檢測與中央電梯廳", bg: ["#111927", "#233044"], accent: "#38bdf8", fx: "scan",
-      nar: "1F 電梯樞紐！先篩選出合法的 48 位元 MAC 位址取得碎片 48，再刷入 S1 的伺服器授權磁卡啟動電梯。" },
-    5: { floor: "2F", name: "訊號轉換與中繼站", bg: ["#121330", "#26285a"], accent: "#818cf8", fx: "wave",
-      nar: "2F 控制室。校準數據機與中繼器方波，並測試 Hub 與 Switch 碰撞模擬，取得 MAC 過濾濾芯！" },
-    6: { floor: "2F", name: "橋接、路由與中央電梯樞紐", bg: ["#0b2229", "#173e47"], accent: "#2dd4bf", fx: "packets",
-      nar: "2F 樞紐！裝入 MAC 過濾濾芯完成跨處室橋接過濾，再讀取全像路由表選出正確路徑取得碎片 R8。" },
-    7: { floor: "2F", name: "跨協定閘道與 NOS 機房", bg: ["#081c17", "#113a30"], accent: "#34d399", fx: "matrix",
-      nar: "黑曜石與翡翠光廊。設定閘道器轉換不同通訊協定，並分類 NOS 與網路應用軟體取得跨協定通行密鑰。" },
-    8: { floor: "3F", name: "電磁波頻譜觀測廊", bg: ["#1f1033", "#3a1e59"], accent: "#c084fc", fx: "spectrum",
-      nar: "3F 觀測廊。調整紅外線瞄準角度 ≤15°，並將電磁波由波長長到短排序完成頻譜鎖！" },
-    9: { floor: "3F", name: "有線寬頻與行動通訊塔", bg: ["#0b1a36", "#183366"], accent: "#38bdf8", fx: "radio",
-      nar: "暮藍通訊塔。揪出不合理的 ADSL 規格、配對 FTTH/FTTB/FTTC 與 T3 專線取得碎片 FTTH，並完成 2G→5G 配對。" },
-    10: { floor: "3F", name: "無線天線穹頂與終極逃生門", bg: ["#081024", "#122645"], accent: "#f5b942", fx: "stars",
-      nar: "星際穹頂！通過 Mesh Wi-Fi 檢修與 3 題情境素養終極考驗，輸入 4 枚碎片 CAT8 / 48 / R8 / FTTH 逃生！" }
-  };
+const SCENES = {
+  s1: {
+    id: 's1', floorNum: 1, floorLabel: '1F 設備與傳輸媒介層', name: '資料中心伺服器大廳',
+    desc: '對稱式伺服器機櫃走道與弧形監控台。請分辨六大伺服器功能，再往兩側媒介工坊移動。',
+    narrate: '歡迎來到第十二關，電腦網路的組成。先在資料中心確認網站、檔案、列印、郵件、資料庫與代理伺服器的分工。',
+    palette: ['#071929', '#0e2d4a', '#040d17'], accent: '#38bdf8', svgMotif: 'warroom', fx: 'packets',
+    exits: [
+      { dir: 'east', to: 's2', label: '→ 東門：S2 光纖與雙絞線工坊' },
+      { dir: 'west', to: 's3', label: '← 西門：S3 同軸電纜與無線室' }
+    ],
+    hotspots: [
+      { x: 48, y: 50, type: 'puzzle', puzzleId: 'c12_srv', icon: '🖥️', label: '六大伺服器配對終端' },
+      { x: 24, y: 66, type: 'item', itemId: 'nic', icon: '🖧', label: '乙太網路卡（NIC）' },
+      { x: 85, y: 56, type: 'door', dir: 'east', to: 's2', icon: '🚪', label: '往 S2 媒介工坊' },
+      { x: 14, y: 56, type: 'door', dir: 'west', to: 's3', icon: '🚪', label: '往 S3 無線室' }
+    ]
+  },
+  s2: {
+    id: 's2', floorNum: 1, floorLabel: '1F 設備與傳輸媒介層', name: '光纖與傳輸媒介工坊',
+    desc: '不鏽鋼工坊桌上整齊擺放發光光纖、UTP/STP 雙絞線與同軸電纜。',
+    narrate: '進入光纖與傳輸媒介工坊，分辨 UTP、STP 與 Cat 等級速度，取得第一枚碎片。',
+    palette: ['#18222d', '#243445', '#0d131a'], accent: '#fbbf24', svgMotif: 'lab', fx: 'dust',
+    exits: [
+      { dir: 'west', to: 's1', label: '← 西門：S1 伺服器大廳' },
+      { dir: 'north', to: 's4', label: '↑ 北門：S4 光纖接頭檢驗廳' }
+    ],
+    hotspots: [
+      { x: 48, y: 50, type: 'puzzle', puzzleId: 'c12_cat', icon: '🧵', label: '雙絞線 UTP/STP 與 Cat 鎖' },
+      { x: 74, y: 66, type: 'item', itemId: 'rj45', icon: '🔌', label: 'CAT8 RJ-45 跳線' },
+      { x: 15, y: 58, type: 'door', dir: 'west', to: 's1', icon: '🚪', label: '回 S1 大廳' },
+      { x: 84, y: 56, type: 'door', dir: 'north', to: 's4', icon: '🚪', label: '往 S4 檢驗廳' }
+    ]
+  },
+  s3: {
+    id: 's3', floorNum: 1, floorLabel: '1F 設備與傳輸媒介層', name: '電磁波與無線媒介實驗室',
+    desc: '展示無線電波、微波基地台、衛星中繼與紅外線 15° 夾角傳輸示意。',
+    narrate: '檢查電磁波頻譜波長與頻率關係，以及紅外線與微波的傳輸特性。',
+    palette: ['#1d1836', '#2e2554', '#100c1f'], accent: '#c084fc', svgMotif: 'generic', fx: 'waves',
+    exits: [
+      { dir: 'east', to: 's1', label: '→ 東門：S1 伺服器大廳' },
+      { dir: 'north', to: 's4', label: '↑ 北門：S4 光纖接頭檢驗廳' }
+    ],
+    hotspots: [
+      { x: 48, y: 50, type: 'puzzle', puzzleId: 'c12_wireless', icon: '📶', label: '電磁波與無線媒介校準台' },
+      { x: 84, y: 52, type: 'door', dir: 'east', to: 's1', icon: '🚪', label: '回 S1 大廳' },
+      { x: 16, y: 52, type: 'door', dir: 'north', to: 's4', icon: '🚪', label: '往 S4 檢驗廳' }
+    ]
+  },
+  s4: {
+    id: 's4', floorNum: 1, floorLabel: '1F 設備與傳輸媒介層', name: '光纖接頭與媒介檢驗廳（1F 電梯廳）',
+    desc: '顯微鏡旁陳列著 RJ-45、BNC 與 ST 三種經典接頭，中央電梯可通往高樓層。',
+    narrate: '完成有線傳輸媒介比較與接頭配對後，即可搭乘中央電梯前往 2 樓或 3 樓。',
+    palette: ['#0f2536', '#183c54', '#081520'], accent: '#38bdf8', svgMotif: 'generic', fx: 'laser',
+    exits: [
+      { dir: 'south', to: 's2', label: '↓ 南門：S2 媒介工坊' },
+      { dir: 'west', to: 's3', label: '← 西門：S3 無線實驗室' },
+      { dir: 'elevator', to: 's6', label: '🛗 中央電梯（1F ⇄ 2F / 3F）' }
+    ],
+    hotspots: [
+      { x: 36, y: 52, type: 'puzzle', puzzleId: 'c12_fiber', icon: '🔬', label: '光纖與接頭規格配對盤' },
+      { x: 72, y: 48, type: 'elevator', icon: '🛗', label: '中央垂直電梯' }
+    ]
+  },
+  s5: {
+    id: 's5', floorNum: 2, floorLabel: '2F 網路連結裝置層', name: 'MAC 位址與網卡鑑定室',
+    desc: '牆上投影 Windows 乙太網路詳細資料，高光顯示 6 組 16 進位實體位址。',
+    narrate: '進入 MAC 位址與網卡鑑定室，解析實體位址的長度與表示方式，解鎖第二枚碎片。',
+    palette: ['#0b2626', '#124040', '#051414'], accent: '#34d399', svgMotif: 'lab', fx: 'packets',
+    exits: [
+      { dir: 'east', to: 's6', label: '→ 東門：S6 核心交換與路由機房' }
+    ],
+    hotspots: [
+      { x: 48, y: 50, type: 'puzzle', puzzleId: 'c12_mac', icon: '🪪', label: 'MAC 實體位址解密終端' },
+      { x: 24, y: 66, type: 'item', itemId: 'modem', icon: '📡', label: '光電數據機模組' },
+      { x: 84, y: 56, type: 'door', dir: 'east', to: 's6', icon: '🚪', label: '回 S6 路由機房' }
+    ]
+  },
+  s6: {
+    id: 's6', floorNum: 2, floorLabel: '2F 網路連結裝置層', name: '核心交換與路由機房（2F 電梯廳）',
+    desc: '黃、藍、紅、綠滿牆跳線機櫃，中央玻璃 pedestal 閃爍著分支路由表光線。',
+    narrate: '這裡是 2 樓中央電梯廳與核心交換路由機房，請查詢路由表找出前往 Z 網路的最佳下一跳節點。',
+    palette: ['#0f1c30', '#1a2f4f', '#070e18'], accent: '#38bdf8', svgMotif: 'warroom', fx: 'packets',
+    exits: [
+      { dir: 'west', to: 's5', label: '← 西門：S5 MAC 鑑定室' },
+      { dir: 'east', to: 's7', label: '→ 東門：S7 閘道器與 NOS 控制室' },
+      { dir: 'elevator', to: 's10', label: '🛗 中央電梯（2F ⇄ 1F / 3F）' }
+    ],
+    hotspots: [
+      { x: 50, y: 50, type: 'puzzle', puzzleId: 'c12_router', icon: '🗺️', label: '路由表與交換器控制台' },
+      { x: 18, y: 56, type: 'door', dir: 'west', to: 's5', icon: '🚪', label: '往 S5 MAC 室' },
+      { x: 82, y: 56, type: 'door', dir: 'east', to: 's7', icon: '🚪', label: '往 S7 閘道室' },
+      { x: 50, y: 78, type: 'elevator', icon: '🛗', label: '中央電梯（往 1F / 3F）' }
+    ]
+  },
+  s7: {
+    id: 's7', floorNum: 2, floorLabel: '2F 網路連結裝置層', name: '閘道器與 NOS 軟體控制室',
+    desc: '負責連接不同通訊協定網路的閘道器，以及 Windows Server / Linux / UNIX 作業系統牆。',
+    narrate: '分辨數據機、中繼器、橋接器、IP 分享器與閘道器的功能，以及網路作業系統範例。',
+    palette: ['#2e2214', '#4d3820', '#1a120a'], accent: '#fbbf24', svgMotif: 'generic', fx: 'gold',
+    exits: [
+      { dir: 'west', to: 's6', label: '← 西門：S6 核心交換與路由機房' }
+    ],
+    hotspots: [
+      { x: 48, y: 50, type: 'puzzle', puzzleId: 'c12_dev', icon: '🔁', label: '連結裝置與 NOS 分類盤' },
+      { x: 15, y: 56, type: 'door', dir: 'west', to: 's6', icon: '🚪', label: '回 S6 路由機房' }
+    ]
+  },
+  s8: {
+    id: 's8', floorNum: 3, floorLabel: '3F 無線通訊與逃生層', name: '有線上網與光纖接入艙',
+    desc: '展示撥接、ADSL、纜線數據機、FTTH/FTTB/FTTC 光纖架構與 T1～T4 專線。',
+    narrate: '來到 3 樓有線上網接入艙，辨識 ADSL 與三種光纖上網類型，取得第四枚記憶碎片。',
+    palette: ['#0f2e3b', '#184b61', '#081921'], accent: '#22d3ee', svgMotif: 'generic', fx: 'packets',
+    exits: [
+      { dir: 'east', to: 's10', label: '→ 東門：S10 無線圓頂逃生艙' }
+    ],
+    hotspots: [
+      { x: 48, y: 50, type: 'puzzle', puzzleId: 'c12_wired', icon: '🌐', label: 'ADSL / FTTH / T3 檢核盤' },
+      { x: 84, y: 56, type: 'door', dir: 'east', to: 's10', icon: '🚪', label: '回 S10 逃生艙' }
+    ]
+  },
+  s9: {
+    id: 's9', floorNum: 3, floorLabel: '3F 無線通訊與逃生層', name: '行動通訊世代演進廊',
+    desc: '陳列著 2G、3G、4G LTE 到 5G 基地台與物聯網應用的通訊速度對照牆。',
+    narrate: '檢查行動通訊世代的演化特色，完成 Wi-Fi、3G、4G LTE 與 5G 比較。',
+    palette: ['#2c1638', '#4a235e', '#170b1f'], accent: '#e879f9', svgMotif: 'generic', fx: 'violet',
+    exits: [
+      { dir: 'west', to: 's10', label: '← 西門：S10 無線圓頂逃生艙' }
+    ],
+    hotspots: [
+      { x: 50, y: 50, type: 'puzzle', puzzleId: 'c12_5g', icon: '📱', label: '2G → 5G 行動通訊校準盤' },
+      { x: 16, y: 56, type: 'door', dir: 'west', to: 's10', icon: '🚪', label: '回 S10 逃生艙' }
+    ]
+  },
+  s10: {
+    id: 's10', floorNum: 3, floorLabel: '3F 無線通訊與逃生層', name: '頂樓無線通訊圓頂逃生艙',
+    desc: '黃昏玻璃圓頂外立著微波碟形天線與行動通訊塔，室內環繞白色 Mesh Wi-Fi 與圓形氣密大門！',
+    narrate: '抵達最終逃生艙！集齊 CAT8、48、R8 與 FTTH 四枚碎片並通過素養 3 連問，即可開啟逃生大門。',
+    palette: ['#131833', '#232b57', '#0a0d1f'], accent: '#38bdf8', svgMotif: 'space', fx: 'stars',
+    exits: [
+      { dir: 'west', to: 's8', label: '← 西門：S8 有線上網艙' },
+      { dir: 'east', to: 's9', label: '→ 東門：S9 行動通訊廊' },
+      { dir: 'elevator', to: 's6', label: '🛗 中央電梯（3F ⇄ 2F / 1F）' }
+    ],
+    hotspots: [
+      { x: 50, y: 50, type: 'final', puzzleId: 'c12_final', icon: '🔐', label: '總機艦最終氣密逃生門' },
+      { x: 14, y: 62, type: 'door', dir: 'west', to: 's8', icon: '🚪', label: '往 S8 有線艙' },
+      { x: 86, y: 62, type: 'door', dir: 'east', to: 's9', icon: '🚪', label: '往 S9 5G 廊' },
+      { x: 50, y: 78, type: 'elevator', icon: '🛗', label: '中央電梯（往 2F / 1F）' }
+    ]
+  }
+};
 
-  const HINTS = {
-    1: ["點擊「端點終端與伺服器機櫃」完成設備分類與表 12-1 配對。", "Web=網頁、File=檔案、Print=列印、Mail=郵件、Database=資料庫、Proxy=暫存網頁加速。", "完成後記得點擊「授權桌抽屜」拿取 💳 伺服器授權磁卡！"],
-    2: ["UTP 便宜普及、STP 多一層金屬遮蔽；Cat5e=1Gbps、Cat6/7=10Gbps、Cat8=25/40Gbps。", "同軸由內到外：軸心銅線 → 絕緣體 → 網狀金屬層 → 外層塑膠。", "RG-11 粗同軸、RG-58 細同軸、RG-59 有線電視。"],
-    3: ["SMF 單模(5~10μm)適合長距離；MMF 多模(50~100μm)適合短距離。", "雙絞線→RJ-45、同軸→BNC、光纖→ST。", "速度由快至慢：光纖 > 雙絞線 > 同軸電纜。"],
-    4: ["合法 MAC 為 6 組 16 進位（00~FF），以 - 或 : 分隔，不可含 G。", "MAC 位址長度為 48 位元（6 Bytes）。", "完成後刷入 S1 拿到的「伺服器授權磁卡」即可啟用電梯！"],
-    5: ["數據機負責數位↔類比訊號轉換（光纖用稱為光電轉換器）。", "中繼器用來強化衰減的訊號，延伸傳輸距離。", "Hub 同時間只允許 1 對交換；Switch 允許 2 對以上並減少碰撞。"],
-    6: ["橋接器過濾封包：教務處 D→E 不須跨區傳給學務處；A→D 才需放行。", "路由表顯示 Z網路 → R8。", "路由器是依據「IP 位址與路由表」選擇路徑，不是 MAC 位址！"],
-    7: ["閘道器 (Gateway) 連接使用「不同通訊協定」的網路並轉換格式。", "NOS 網路作業系統：Windows Server、UNIX、Linux。", "應用軟體：瀏覽器、電子郵件軟體、檔案傳輸軟體。"],
-    8: ["紅外線傳輸距離約 1 公尺，偏離角度不可超過 15°。", "波長長→短（頻率低→高）：無線電波 → 微波 → 紅外線 → 可見光 → 紫外線 → X射線。", "應用：對講機、衛星、遙控器、彩虹、驗鈔筆、X光機。"],
-    9: ["ADSL 下載一定大於上傳，因此 1.5 Mbps / 8 Mbps 是錯誤規格。", "T3 專線速率為 44.736 Mbps；FTTH 到府、FTTB 到大樓、FTTC 到路側交換箱。", "行動通訊：2G=9.6Kbps、3G=2Mbps、4G LTE=300Mbps、5G=10Gbps（物聯網）。"],
-    10: ["Q1：路由器+數據機；Q2：802.11 僅 1 公尺(錯誤)；Q3：光纖(非無線)。", "4 枚核心碎片依序為：CAT8 / 48 / R8 / FTTH。", "啟動後可下載/列印《Sector 12 網路架構師電子通行證》。"]
-  };
+const HINTS = {
+  c12_srv:      ['對照表 12-1：網頁＝Web、郵件＝Mail、印表機＝Print、加速網頁快取＝Proxy。', '資料庫存放可供存取的資料；檔案伺服器負責檔案存取。', '完成 6 個下拉選單即可通過。'],
+  c12_cat:      ['STP 比 UTP 多一層金屬遮蔽物，抗干擾較佳。', '表 12-2：Cat 5e＝1 Gbps、Cat 6＝10 Gbps、Cat 8＝25/40 Gbps。', '碎片①填入 <strong>CAT8</strong>。'],
+  c12_wireless: ['電磁波波長越長，頻率越低，越不易受障礙物干擾。', 'GPS 與 SNG 轉播使用微波直線傳輸；遙控器使用紅外線（約 1 公尺、15° 內）。', '依序選擇正確的傳輸媒介特性。'],
+  c12_fiber:    ['雙絞線用 RJ-45；同軸電纜用 BNC；光纖用 ST 接頭。', '光纖速度最快（100Mbps～1Tbps）、距離最長（100km內）、不易受干擾。', '完成 3 組接頭配對與速率排序。'],
+  c12_mac:      ['標準 MAC 位址有 6 組數字，每組 1 Byte（8 bits）以 16 進位（00～FF）表示。', '6 Bytes × 8 bits ＝ 48 bits！路由器看 IP、交換器看 MAC。', '碎片②填入 <strong>48</strong>。'],
+  c12_router:   ['課本圖 12-17 路由表：目的網路 Y → R7；目的網路 Z → R8。', '交換器同一時間允許 2 對以上連接埠交換訊息，可減少碰撞。', '碎片③填入 <strong>R8</strong>。'],
+  c12_dev:      ['數據機＝數位/類比轉換；中繼器＝增強衰減訊號；橋接器＝過濾封包；閘道器＝不同協定轉換。', 'IP 分享器讓多台電腦共用 1 個 IP 上網。', 'NOS 常見有 Windows Server、UNIX、Linux。'],
+  c12_wired:    ['ADSL 下載速度比上傳快（如 8M/640K），且上網同時可打電話。', 'T3 專線品質穩、速度快但費用高。', '光纖到府縮寫為 <strong>FTTH</strong>（碎片④）。'],
+  c12_5g:       ['5G 最高理論值可達 10 Gbps，被視為實現物聯網應用的關鍵。', '4G LTE 涵蓋範圍大於 Wi-Fi（IEEE 802.11）。', '注意：FTTH 是有線光纖，與無線技術無直接關係。'],
+  c12_final:    ['台北→屏東跨縣市至少需路由器＋數據機。', '微波是無線傳輸媒介（不是有線）。', '碎片依序為 <strong>CAT8</strong> / <strong>48</strong> / <strong>R8</strong> / <strong>FTTH</strong>。']
+};
 
-  const DEFAULT_STATE = () => ({
-    scene: 1,
-    visited: { 1: true },
-    solved: {},
-    items: [],
-    selectedItem: null,
-    fragments: [],
-    flags: {},
-    notes: [],
-    hintsUsed: 0,
-    hintTier: {},
-    elapsedSec: 0,
-    audioOn: true,
-    speechOn: false,
-    teacherMode: false,
-    hsMode: "always", // always | hover | subtle
-    escaped: false,
-    playerName: "網路架構師"
+/* ============================================================================
+ * 1. STATE & STORAGE
+ * ============================================================================ */
+const CFG = window.GAME_CONFIG;
+const IMG_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+const DB_NAME = `digitalArk_imgdb_${CFG.prefix}`;
+const DB_STORE = 'scenePhotos';
+
+const state = {
+  currentScene: 's1',
+  visited: ['s1'],
+  solved: {},
+  items: [],
+  selectedItem: null,
+  shards: {},
+  clues: [],
+  hintStage: {},
+  cleared: false,
+  completedAt: null,
+  modePreferPhoto: true,
+  subtleHotspots: false,
+  soundOn: true,
+  mrActive: false,
+  photoProbeCache: {},   // sceneId -> { url, ext, status: 'ok'|'none' }
+  probePromises: {},     // sceneId -> in-flight Promise
+  idbUrls: {},           // sceneId -> objectURL
+  activeBgSource: { type: 'svg', label: '內建 SVG' }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(CFG.storageKey);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.currentScene && SCENES[saved.currentScene]) state.currentScene = saved.currentScene;
+    if (Array.isArray(saved.visited)) state.visited = saved.visited.filter(id => SCENES[id]);
+    if (saved.solved && typeof saved.solved === 'object') state.solved = saved.solved;
+    if (Array.isArray(saved.items)) state.items = saved.items;
+    if (saved.shards && typeof saved.shards === 'object') state.shards = saved.shards;
+    if (Array.isArray(saved.clues)) state.clues = saved.clues;
+    if (saved.hintStage && typeof saved.hintStage === 'object') state.hintStage = saved.hintStage;
+    if (typeof saved.cleared === 'boolean') state.cleared = saved.cleared;
+    if (saved.completedAt) state.completedAt = saved.completedAt;
+    if (typeof saved.modePreferPhoto === 'boolean') state.modePreferPhoto = saved.modePreferPhoto;
+    if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
+  } catch (e) { console.warn('State load error:', e); }
+}
+
+function saveState() {
+  try {
+    const payload = {
+      level: CFG.levelCode,
+      completed: state.cleared,
+      cleared: state.cleared,
+      completedAt: state.completedAt,
+      currentScene: state.currentScene,
+      visited: state.visited,
+      solved: state.solved,
+      items: state.items,
+      shards: state.shards,
+      clues: state.clues,
+      hintStage: state.hintStage,
+      modePreferPhoto: state.modePreferPhoto,
+      soundOn: state.soundOn,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(CFG.storageKey, JSON.stringify(payload));
+  } catch (e) { console.warn('State save error:', e); }
+}
+
+/* ============================================================================
+ * 2. AUDIO & SPEECH SYNTHESIS
+ * ============================================================================ */
+let audioCtx = null;
+function playTone(freq = 520, dur = 0.09, type = 'sine', vol = 0.08) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sfx = {
+  click: () => playTone(560, 0.055, 'triangle', 0.06),
+  ok: () => { playTone(523, 0.1, 'sine', 0.08); setTimeout(() => playTone(659, 0.12, 'sine', 0.08), 80); setTimeout(() => playTone(784, 0.16, 'sine', 0.09), 170); },
+  bad: () => { playTone(210, 0.14, 'sawtooth', 0.07); setTimeout(() => playTone(165, 0.18, 'sawtooth', 0.07), 110); },
+  move: () => { playTone(320, 0.08, 'sine', 0.05); setTimeout(() => playTone(430, 0.09, 'sine', 0.05), 60); },
+  pickup: () => { playTone(660, 0.08, 'triangle', 0.08); setTimeout(() => playTone(990, 0.14, 'triangle', 0.08), 70); },
+  victory: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'triangle', 0.09), i * 110)); }
+};
+
+function speakCurrent() {
+  if (!('speechSynthesis' in window)) { toast('此瀏覽器不支援語音導覽'); return; }
+  window.speechSynthesis.cancel();
+  const s = SCENES[state.currentScene];
+  const u = new SpeechSynthesisUtterance(`${s.floorLabel}，${s.name}。${s.narrate}`);
+  u.lang = 'zh-TW'; u.rate = 1.02;
+  window.speechSynthesis.speak(u);
+  toast('🔊 正在播放場景語音導覽');
+}
+
+/* ============================================================================
+ * 3. INDEXEDDB LOCAL IMAGE STORAGE (for instant teacher preview)
+ * ============================================================================ */
+function openImgDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
   });
-
-  let state = loadState();
-  function loadState() {
-    try { const r = localStorage.getItem(STORE_KEY); return r ? Object.assign(DEFAULT_STATE(), JSON.parse(r)) : DEFAULT_STATE(); }
-    catch { return DEFAULT_STATE(); }
-  }
-  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
-  setInterval(() => { if (!state.escaped) { state.elapsedSec++; if (state.elapsedSec % 10 === 0) saveState(); } }, 1000);
-
-  /* Web Audio 合成音效 */
-  let actx = null;
-  function tone(f, d = 0.08, type = "sine", v = 0.08, delay = 0) {
-    if (!state.audioOn) return;
-    try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      const t = actx.currentTime + delay;
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(v, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
-    } catch {}
-  }
-  const sfx = {
-    click: () => tone(560, 0.05, "triangle", 0.05),
-    pickup: () => { tone(587, 0.09, "sine", 0.09, 0); tone(880, 0.14, "sine", 0.09, 0.07); },
-    ok: () => { tone(523, 0.1, "triangle", 0.08, 0); tone(659, 0.1, "triangle", 0.08, 0.08); tone(784, 0.18, "triangle", 0.09, 0.16); },
-    err: () => { tone(185, 0.14, "sawtooth", 0.07, 0); tone(140, 0.18, "sawtooth", 0.07, 0.11); },
-    elev: () => { tone(240, 0.28, "sine", 0.08, 0); tone(698, 0.22, "sine", 0.09, 0.28); },
-    win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, "triangle", 0.1, i * 0.12))
-  };
-
-  function speak(txt) {
-    if (!state.speechOn || !("speechSynthesis" in window)) return;
-    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "zh-TW"; u.rate = 1.05; window.speechSynthesis.speak(u); } catch {}
-  }
-
-  const $ = (id) => document.getElementById(id);
-  function toast(msg, kind = "") {
-    const d = document.createElement("div"); d.className = "toast " + kind; d.textContent = msg;
-    $("toastWrap").appendChild(d); setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 260); }, 2500);
-  }
-  function addItem(k) {
-    if (!state.items.includes(k)) { state.items.push(k); sfx.pickup(); toast(`獲得道具：${ITEMS[k].icon} ${ITEMS[k].name}`, "ok"); saveState(); renderBottomBar(); }
-  }
-  function addFrag(f) {
-    if (!state.fragments.includes(f)) { state.fragments.push(f); toast(`取得核心記憶碎片：[ ${f} ]`, "ok"); saveState(); renderBottomBar(); }
-  }
-  function addNote(txt) { if (!state.notes.includes(txt)) { state.notes.push(txt); saveState(); } }
-  function markSolved(id) { state.solved[id] = true; saveState(); updateHeader(); }
-  function openModal(title, html, onReady) {
-    $("modalTitle").textContent = title; $("modalBody").innerHTML = html;
-    $("modalBg").classList.remove("hidden"); if (onReady) onReady($("modalBody"));
-  }
-  function closeModal() { $("modalBg").classList.add("hidden"); $("modalBody").innerHTML = ""; }
-
-  /* =========================================================================
-   * IndexedDB 實景圖片管理員（支援瀏覽器本機拖放與 ./images/lv12_sX.jpg 自動載入）
-   * ========================================================================= */
-  const photoCache = {}; // sceneId -> { url, source: 'idb'|'disk' }
-  function openIDB() {
-    return new Promise((resolve, reject) => {
-      try {
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      } catch (e) { reject(e); }
-    });
-  }
-  async function idbGet(key) {
-    try {
-      const db = await openIDB();
-      return await new Promise(res => {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const r = tx.objectStore(IDB_STORE).get(key);
-        r.onsuccess = () => res(r.result || null);
-        r.onerror = () => res(null);
-      });
-    } catch { return null; }
-  }
-  async function idbSet(key, val) {
-    try {
-      const db = await openIDB();
-      return await new Promise(res => {
-        const tx = db.transaction(IDB_STORE, "readwrite");
-        tx.objectStore(IDB_STORE).put(val, key);
-        tx.oncomplete = () => res(true);
-        tx.onerror = () => res(false);
-      });
-    } catch { return false; }
-  }
-  async function idbClear() {
-    try {
-      const db = await openIDB();
-      return await new Promise(res => {
-        const tx = db.transaction(IDB_STORE, "readwrite");
-        tx.objectStore(IDB_STORE).clear();
-        tx.oncomplete = () => res(true);
-      });
-    } catch { return false; }
-  }
-
-  function tryLoadImage(url) {
-    return new Promise(res => {
-      const img = new Image();
-      img.onload = () => res(url);
-      img.onerror = () => res(null);
-      img.src = url;
-    });
-  }
-
-  async function resolveScenePhoto(s) {
-    if (photoCache[s]) return photoCache[s];
-    const saved = await idbGet("s" + s);
-    if (saved) { photoCache[s] = { url: saved, source: "idb" }; return photoCache[s]; }
-    for (const ext of ["jpg", "png", "webp"]) {
-      const ok = await tryLoadImage(`./images/lv12_s${s}.${ext}`);
-      if (ok) { photoCache[s] = { url: ok, source: "disk" }; return photoCache[s]; }
-    }
-    return null;
-  }
-
-  async function applyScenePhoto(s) {
-    const layer = $("photoLayer"), img = $("photoImg");
-    const found = await resolveScenePhoto(s);
-    if (found && state.scene === s) {
-      img.src = found.url;
-      layer.classList.remove("hidden");
-    } else if (state.scene === s) {
-      layer.classList.add("hidden");
-      img.removeAttribute("src");
-    }
-  }
-
-  function readFileAsDataURL(file) {
-    return new Promise((res, rej) => {
-      const fr = new FileReader();
-      fr.onload = () => res(fr.result);
-      fr.onerror = () => rej(fr.error);
-      fr.readAsDataURL(file);
-    });
-  }
-
-  async function saveUploadedPhoto(s, file) {
-    const dataUrl = await readFileAsDataURL(file);
-    await idbSet("s" + s, dataUrl);
-    photoCache[s] = { url: dataUrl, source: "idb" };
-    if (state.scene === s) applyScenePhoto(s);
-    toast(`已載入 S${s} 實景圖片！`, "ok");
-  }
-
-  async function openPhotoManager() {
-    sfx.click();
-    for (let s = 1; s <= 10; s++) await resolveScenePhoto(s);
-    openModal("🖼️ 實景圖片管理員（雙層背景引擎）", `
-      <div class="photo-drop-all" id="batchDrop">
-        <strong>📂 拖放單張或多張實景圖片至此自動配對</strong><br/>
-        <span style="font-size:0.78rem;color:#94a3b8;">檔名含 <code>lv12_s1</code>、<code>s3</code>、<code>s10</code> 等會自動對應房間；上傳後儲存在本機 <strong>IndexedDB</strong>。</span><br/>
-        <span style="font-size:0.75rem;color:#fde68a;">正式部署 Vercel 請將圖檔放至：<code>./images/lv12_s1.jpg</code> ～ <code>./images/lv12_s10.jpg</code></span>
-      </div>
-      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
-        <button class="btn btn-red" id="clearPhotosBtn">🗑️ 清除所有自訂實景圖片</button>
-      </div>
-      <div class="photo-grid" id="photoGrid">
-        ${Array.from({ length: 10 }, (_, i) => {
-          const s = i + 1, cached = photoCache[s];
-          return `<div class="photo-card ${cached?'loaded':''}">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>S${s}</strong>
-              <span style="font-size:0.68rem;color:${cached?'#6ee7b7':'#94a3b8'};">${cached?'實景已載入':'SVG備援'}</span>
-            </div>
-            <div class="photo-thumb">${cached?`<img src="${cached.url}" alt="S${s}"/>`:`lv12_s${s}.jpg`}</div>
-            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd5e1;">${SCENES[s].name}</div>
-            <label class="btn" style="font-size:0.72rem;min-height:28px;">選擇圖檔<input type="file" accept="image/*" data-up="${s}" class="hidden"/></label>
-          </div>`;
-        }).join("")}
-      </div>
-    `, (mb) => {
-      mb.querySelectorAll("[data-up]").forEach(inp => inp.onchange = async () => {
-        if (!inp.files[0]) return;
-        await saveUploadedPhoto(Number(inp.dataset.up), inp.files[0]);
-        openPhotoManager();
-      });
-      mb.querySelector("#clearPhotosBtn").onclick = async () => {
-        await idbClear();
-        Object.keys(photoCache).forEach(k => delete photoCache[k]);
-        applyScenePhoto(state.scene);
-        toast("已清除自訂圖片，恢復 SVG 備援背景。", "ok");
-        openPhotoManager();
+}
+async function idbPut(sceneId, blob) {
+  const db = await openImgDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put(blob, sceneId);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDelete(sceneId) {
+  const db = await openImgDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).delete(sceneId);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbLoadAll() {
+  try {
+    const db = await openImgDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const store = tx.objectStore(DB_STORE);
+      const req = store.openCursor();
+      req.onsuccess = (ev) => {
+        const cur = ev.target.result;
+        if (cur) {
+          const url = URL.createObjectURL(cur.value);
+          state.idbUrls[cur.key] = url;
+          cur.continue();
+        } else resolve();
       };
-      const bd = mb.querySelector("#batchDrop");
-      bd.ondragover = e => { e.preventDefault(); bd.style.borderColor = "#f5b942"; };
-      bd.ondragleave = () => { bd.style.borderColor = "rgba(0,229,255,0.5)"; };
-      bd.ondrop = async e => {
-        e.preventDefault();
-        bd.style.borderColor = "rgba(0,229,255,0.5)";
-        const files = Array.from(e.dataTransfer.files || []);
-        for (const f of files) {
-          const m = f.name.match(/s?(10|[1-9])(?!\d)/i);
-          if (m) await saveUploadedPhoto(Number(m[1]), f);
-        }
-        openPhotoManager();
-      };
+      req.onerror = () => resolve();
+    });
+  } catch (e) {}
+}
+
+/* ============================================================================
+ * 4. AUTO-LOAD ./images/{prefix}_s{n}.{jpg|jpeg|png|webp}
+ * ============================================================================ */
+function tryLoadUrl(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+function probeRepoImage(sceneId, force = false) {
+  if (!force && state.photoProbeCache[sceneId]) return Promise.resolve(state.photoProbeCache[sceneId]);
+  if (!force && state.probePromises[sceneId]) return state.probePromises[sceneId];
+  const p = (async () => {
+    const base = `./images/${CFG.prefix}_${sceneId}`;
+    for (const ext of IMG_EXTS) {
+      const url = `${base}.${ext}`;
+      const ok = await tryLoadUrl(url);
+      if (ok) {
+        const info = { status: 'ok', url, ext };
+        state.photoProbeCache[sceneId] = info;
+        delete state.probePromises[sceneId];
+        return info;
+      }
+    }
+    const miss = { status: 'none', url: null, ext: null };
+    state.photoProbeCache[sceneId] = miss;
+    delete state.probePromises[sceneId];
+    return miss;
+  })();
+  state.probePromises[sceneId] = p;
+  return p;
+}
+
+async function applySceneBackground(sceneId) {
+  const photoEl = document.getElementById('bgPhoto');
+  const svgWrap = document.getElementById('bgSvgWrap');
+  const badge = document.getElementById('srcBadge');
+  const scene = SCENES[sceneId];
+
+  // Always prepare SVG fallback underneath
+  svgWrap.innerHTML = buildSceneSvg(sceneId, scene);
+
+  if (!state.modePreferPhoto) {
+    photoEl.classList.remove('visible');
+    svgWrap.classList.remove('hidden-under-photo');
+    state.activeBgSource = { type: 'svg', label: '內建 SVG（手動切換）' };
+    badge.className = 'src-badge';
+    badge.textContent = '🎨 內建 SVG 畫面';
+    return;
+  }
+
+  // Priority 1: IndexedDB local upload
+  if (state.idbUrls[sceneId]) {
+    if (state.currentScene !== sceneId) return;
+    photoEl.src = state.idbUrls[sceneId];
+    photoEl.classList.add('visible');
+    svgWrap.classList.add('hidden-under-photo');
+    state.activeBgSource = { type: 'local', label: '本機預覽圖（IndexedDB）' };
+    badge.className = 'src-badge local';
+    badge.textContent = '🖼️ 本機預覽實景圖';
+    return;
+  }
+
+  // Show SVG while probing repo folder
+  photoEl.classList.remove('visible');
+  svgWrap.classList.remove('hidden-under-photo');
+  badge.className = 'src-badge';
+  badge.textContent = '🔍 偵測實景圖中…';
+
+  // Priority 2: ./images/{prefix}_{sceneId}.{jpg,jpeg,png,webp}
+  const info = await probeRepoImage(sceneId);
+  if (state.currentScene !== sceneId || !state.modePreferPhoto) return;
+
+  if (info.status === 'ok') {
+    photoEl.src = info.url;
+    photoEl.classList.add('visible');
+    svgWrap.classList.add('hidden-under-photo');
+    state.activeBgSource = { type: 'photo', label: info.url };
+    badge.className = 'src-badge photo';
+    badge.textContent = `📷 實景圖：${CFG.prefix}_${sceneId}.${info.ext}`;
+  } else {
+    photoEl.classList.remove('visible');
+    svgWrap.classList.remove('hidden-under-photo');
+    state.activeBgSource = { type: 'svg', label: '內建 SVG（尚未放置圖片）' };
+    badge.className = 'src-badge';
+    badge.textContent = `🎨 內建 SVG（待放 ${CFG.prefix}_${sceneId}.jpg）`;
+  }
+}
+
+async function probeAllScenesSilent() {
+  for (const id of SCENE_ORDER) {
+    await probeRepoImage(id);
+  }
+}
+
+/* ============================================================================
+ * 5. CANVAS ATMOSPHERIC FX ENGINE
+ * ============================================================================ */
+let fxAnimId = null;
+let fxParticles = [];
+let currentFxType = 'dust';
+
+function initFx(fxType) {
+  currentFxType = fxType || 'dust';
+  const canvas = document.getElementById('fxCanvas');
+  if (!canvas) return;
+  canvas.width = 1280; canvas.height = 720;
+  fxParticles = [];
+  const count = currentFxType === 'rain' ? 70 : currentFxType === 'stars' ? 95 : 40;
+  for (let i = 0; i < count; i++) {
+    fxParticles.push({
+      x: Math.random() * 1280,
+      y: Math.random() * 720,
+      r: currentFxType === 'stars' ? Math.random() * 1.8 + 0.4 : Math.random() * 2.6 + 0.8,
+      vx: currentFxType === 'rain' ? -2.2 : currentFxType === 'packets' ? (Math.random() * 2.2 + 0.8) : (Math.random() - 0.5) * 0.45,
+      vy: currentFxType === 'rain' ? (Math.random() * 7 + 9) : currentFxType === 'steam' ? -(Math.random() * 0.9 + 0.3) : (Math.random() - 0.5) * 0.35,
+      a: Math.random() * 0.65 + 0.2,
+      phase: Math.random() * Math.PI * 2
     });
   }
+}
 
-  /* =========================================================================
-   * 3 層樓嚴謹空間連通與電梯邏輯
-   * ========================================================================= */
-  function isElevActive() { return state.teacherMode || !!state.flags.elevActive; }
-
-  function getExitsForScene(s) {
-    if (s === 1) return [
-      { label: "→ 東門：S2 有線纜線剖析工坊", target: 2, dir: "e" },
-      { label: "↑ 北門：S4 硬體檢測與電梯廳", target: 4, dir: "n" }
-    ];
-    if (s === 2) return [
-      { label: "← 西門：S1 伺服器與端點主廳", target: 1, dir: "w" },
-      { label: "→ 東門：S3 光纖暗房檢修站", target: 3, dir: "e" }
-    ];
-    if (s === 3) return [{ label: "← 西門：S2 有線纜線剖析工坊", target: 2, dir: "w" }];
-    if (s === 4) return [
-      { label: "↓ 南門：S1 伺服器與端點主廳", target: 1, dir: "s" },
-      { label: isElevActive() ? "🛗 中央電梯：2F (S6) / 3F (S10)" : "🔒 中央電梯（需 S1 磁卡 + MAC 檢測）", locked: !isElevActive(), onCustom: () => openElevator() }
-    ];
-    if (s === 5) return [{ label: "→ 東門：S6 橋接路由樞紐", target: 6, dir: "e" }];
-    if (s === 6) return [
-      { label: "← 西門：S5 訊號轉換與中繼站", target: 5, dir: "w" },
-      { label: "→ 東門：S7 跨協定閘道機房", target: 7, dir: "e" },
-      { label: "🛗 中央電梯：1F (S4) / 3F (S10)", onCustom: () => openElevator() }
-    ];
-    if (s === 7) return [{ label: "← 西門：S6 橋接路由樞紐", target: 6, dir: "w" }];
-    if (s === 8) return [{ label: "→ 東門：S10 無線天線穹頂", target: 10, dir: "e" }];
-    if (s === 9) return [{ label: "← 西門：S10 無線天線穹頂", target: 10, dir: "w" }];
-    if (s === 10) return [
-      { label: "← 西門：S8 電磁波頻譜觀測廊", target: 8, dir: "w" },
-      { label: "→ 東門：S9 有線寬頻與行動通訊塔", target: 9, dir: "e" },
-      { label: "🛗 中央電梯：1F (S4) / 2F (S6)", onCustom: () => openElevator() }
-    ];
-    return [];
+function fxLoop() {
+  const canvas = document.getElementById('fxCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 1280, 720);
+    const t = performance.now() * 0.001;
+    if (currentFxType === 'rain') {
+      ctx.strokeStyle = 'rgba(125,211,252,0.34)';
+      ctx.lineWidth = 1.4;
+      for (const p of fxParticles) {
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 5, p.y + 18); ctx.stroke();
+        p.x += p.vx; p.y += p.vy;
+        if (p.y > 740) { p.y = -20; p.x = Math.random() * 1340; }
+      }
+    } else if (currentFxType === 'laser') {
+      const y = ((t * 120) % 720);
+      const grad = ctx.createLinearGradient(0, y - 35, 0, y + 35);
+      grad.addColorStop(0, 'rgba(56,189,248,0)');
+      grad.addColorStop(0.5, 'rgba(56,189,248,0.22)');
+      grad.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = grad; ctx.fillRect(0, y - 35, 1280, 70);
+      for (const p of fxParticles) {
+        ctx.fillStyle = `rgba(186,230,253,${p.a * 0.6})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill();
+        p.x += p.vx; if (p.x > 1280) p.x = 0; if (p.x < 0) p.x = 1280;
+      }
+    } else if (currentFxType === 'stars') {
+      for (const p of fxParticles) {
+        const tw = 0.45 + 0.55 * Math.sin(t * 2 + p.phase);
+        ctx.fillStyle = `rgba(224,242,254,${p.a * tw})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      // moving low-Earth-orbit satellite streak
+      const sx = ((t * 58) % 1460) - 90;
+      const sy = 110 + Math.sin(sx * 0.004) * 35;
+      const sg = ctx.createLinearGradient(sx - 90, sy, sx, sy);
+      sg.addColorStop(0, 'rgba(56,189,248,0)');
+      sg.addColorStop(1, 'rgba(253,230,138,0.9)');
+      ctx.strokeStyle = sg; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx - 90, sy); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
+    } else if (currentFxType === 'packets') {
+      for (const p of fxParticles) {
+        ctx.fillStyle = `rgba(56,189,248,${p.a})`;
+        ctx.fillRect(p.x, p.y, 10, 3);
+        p.x += p.vx; if (p.x > 1280) { p.x = -12; p.y = Math.random() * 680; }
+      }
+    } else if (currentFxType === 'waves') {
+      ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= 1280; x += 16) {
+        const y = 360 + Math.sin(x * 0.015 + t * 2.4) * 42;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(192,132,252,0.2)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= 1280; x += 16) {
+        const sq = Math.sin(x * 0.02 - t * 2.0) > 0 ? -36 : 36;
+        const y = 430 + sq;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    } else {
+      const col = currentFxType === 'gold' ? '251,191,36' : currentFxType === 'violet' ? '192,132,252' : '226,232,240';
+      for (const p of fxParticles) {
+        ctx.fillStyle = `rgba(${col},${p.a * 0.6})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = 1280; if (p.x > 1280) p.x = 0;
+        if (p.y < 0) p.y = 720; if (p.y > 720) p.y = 0;
+      }
+    }
   }
+  fxAnimId = requestAnimationFrame(fxLoop);
+}
 
-  function moveTo(target, dir = "n") {
-    if (!target || target === state.scene) return;
-    sfx.click();
-    const frame = $("sceneFrame");
-    const cls = dir === "w" ? "tr-out-w" : dir === "e" ? "tr-out-e" : dir === "s" ? "tr-out-s" : "tr-out-n";
-    frame.classList.add(cls);
-    setTimeout(() => {
-      state.scene = target; state.visited[target] = true; saveState();
-      updateHeader(); renderScene(); renderBottomBar();
-      frame.classList.remove(cls);
-      speak(SCENES[target].nar);
-    }, 220);
+/* ============================================================================
+ * 6. SVG FALLBACK SCENE GENERATOR
+ * ============================================================================ */
+function buildSceneSvg(id, s) {
+  const [c1, c2, c3] = s.palette;
+  const accent = s.accent || '#38bdf8';
+  let decor = '';
+  if (s.svgMotif === 'lobby') {
+    decor = `
+      <polygon points="0,720 340,410 940,410 1280,720" fill="${c3}" opacity="0.55"/>
+      <rect x="460" y="90" width="360" height="290" fill="#0f172a" opacity="0.3" rx="18"/>
+      <line x1="220" y1="0" x2="540" y2="720" stroke="#fef3c7" stroke-width="90" opacity="0.08"/>
+      <line x1="740" y1="0" x2="1080" y2="720" stroke="#fef3c7" stroke-width="70" opacity="0.06"/>
+      <rect x="290" y="420" width="76" height="150" rx="8" fill="#1e293b" stroke="${accent}" stroke-width="3"/>
+      <rect x="914" y="420" width="76" height="150" rx="8" fill="#1e293b" stroke="${accent}" stroke-width="3"/>
+      <rect x="520" y="210" width="240" height="165" rx="12" fill="none" stroke="${accent}" stroke-width="4" opacity="0.65"/>`;
+  } else if (s.svgMotif === 'lab') {
+    decor = `
+      <rect x="60" y="120" width="240" height="460" fill="#0b1322" stroke="#334155" stroke-width="4"/>
+      <rect x="980" y="120" width="240" height="460" fill="#0b1322" stroke="#334155" stroke-width="4"/>
+      <rect x="360" y="430" width="560" height="150" rx="8" fill="#1f2937" stroke="#64748b" stroke-width="3"/>
+      <rect x="405" y="340" width="160" height="90" rx="6" fill="#0f172a" stroke="${accent}" stroke-width="3"/>
+      <path d="M420 385 Q450 350 480 385 T545 385" fill="none" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="705" y="340" width="160" height="90" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="3"/>
+      <path d="M720 400 L745 400 L745 365 L775 365 L775 400 L805 400 L805 365 L845 365" fill="none" stroke="#c084fc" stroke-width="3"/>`;
+  } else if (s.svgMotif === 'museum') {
+    decor = `
+      <path d="M180 650 L180 280 Q640 20 1100 280 L1100 650" fill="none" stroke="${accent}" stroke-width="5" opacity="0.45"/>
+      <ellipse cx="640" cy="145" rx="220" ry="70" fill="#fef3c7" opacity="0.16"/>
+      ${[260, 480, 720, 940].map((x,i) => `
+        <rect x="${x}" y="390" width="90" height="190" fill="#451a03" opacity="0.7" stroke="#d97706" stroke-width="2"/>
+        <rect x="${x-6}" y="295" width="102" height="95" fill="rgba(255,255,255,0.08)" stroke="#fcd34d" stroke-width="2"/>
+        <circle cx="${x+45}" cy="342" r="${20-i*2}" fill="${i===3?'#fbbf24':accent}" opacity="0.65"/>`).join('')}`;
+  } else if (s.svgMotif === 'space') {
+    decor = `
+      <ellipse cx="640" cy="700" rx="760" ry="260" fill="#0c4a6e" opacity="0.42"/>
+      <ellipse cx="640" cy="710" rx="720" ry="240" fill="none" stroke="#7dd3fc" stroke-width="4" opacity="0.5"/>
+      <rect x="490" y="210" width="300" height="320" rx="24" fill="#0f172a" stroke="${accent}" stroke-width="5"/>
+      <line x1="640" y1="210" x2="640" y2="530" stroke="${accent}" stroke-width="4"/>
+      <circle cx="640" cy="370" r="68" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="18 10"/>
+      <polygon points="580,55 700,55 660,180 620,180" fill="#d97706" opacity="0.45"/>`;
+  } else if (s.svgMotif === 'warroom') {
+    decor = `
+      <ellipse cx="640" cy="540" rx="280" ry="56" fill="#0e7490" opacity="0.35" stroke="${accent}" stroke-width="3"/>
+      <circle cx="640" cy="325" r="145" fill="rgba(56,189,248,0.1)" stroke="${accent}" stroke-width="3"/>
+      <ellipse cx="640" cy="325" rx="145" ry="50" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.7"/>
+      <ellipse cx="640" cy="325" rx="60" ry="145" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.7"/>
+      <rect x="110" y="130" width="260" height="170" rx="10" fill="#082f49" opacity="0.65" stroke="${accent}" stroke-width="2"/>
+      <rect x="910" y="130" width="260" height="170" rx="10" fill="#082f49" opacity="0.65" stroke="${accent}" stroke-width="2"/>`;
+  } else {
+    decor = `
+      <rect x="140" y="150" width="220" height="390" rx="10" fill="rgba(0,0,0,0.28)" stroke="${accent}" stroke-width="2.5" opacity="0.75"/>
+      <rect x="920" y="150" width="220" height="390" rx="10" fill="rgba(0,0,0,0.28)" stroke="${accent}" stroke-width="2.5" opacity="0.75"/>
+      <rect x="440" y="210" width="400" height="250" rx="14" fill="rgba(15,23,42,0.48)" stroke="${accent}" stroke-width="3"/>
+      <line x1="480" y1="280" x2="800" y2="280" stroke="${accent}" stroke-width="2" opacity="0.45"/>
+      <line x1="480" y1="340" x2="800" y2="340" stroke="${accent}" stroke-width="2" opacity="0.35"/>`;
   }
+  return `
+  <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg_${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="62%" stop-color="${c2}"/>
+        <stop offset="100%" stop-color="${c3}"/>
+      </linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#bg_${id})"/>
+    <!-- Architectural perspective grid -->
+    <g stroke="${accent}" stroke-opacity="0.14" stroke-width="1.5">
+      <line x1="0" y1="0" x2="320" y2="240"/><line x1="1280" y1="0" x2="960" y2="240"/>
+      <line x1="0" y1="720" x2="320" y2="490"/><line x1="1280" y1="720" x2="960" y2="490"/>
+      <rect x="320" y="240" width="640" height="250" fill="none"/>
+      <line x1="0" y1="610" x2="1280" y2="610"/>
+    </g>
+    ${decor}
+    <text x="640" y="684" text-anchor="middle" fill="#e2e8f0" fill-opacity="0.24" font-size="18" font-weight="700" letter-spacing="4">${CFG.prefix.toUpperCase()} · ${id.toUpperCase()} · ${s.name}</text>
+  </svg>`;
+}
 
-  function openElevator() {
-    if (!isElevActive()) {
-      sfx.err();
-      toast("請先在 S4 完成 MAC 位址檢測，並刷入 S1 的「伺服器授權磁卡」啟動電梯！", "err");
+/* ============================================================================
+ * 7. CORE UI RENDERING & NAVIGATION
+ * ============================================================================ */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function addClue(key, text) {
+  if (!state.clues.some(c => c.key === key)) {
+    state.clues.push({ key, text, at: new Date().toLocaleTimeString('zh-TW', { hour12: false }) });
+    saveState();
+  }
+}
+
+function grantItem(itemId) {
+  if (!state.items.includes(itemId)) {
+    state.items.push(itemId);
+    sfx.pickup();
+    const def = ITEMS[itemId];
+    toast(`🎒 獲得道具：${def.icon} ${def.name}`);
+    addClue(`item_${itemId}`, `拾取道具：${def.name}（${def.desc}）`);
+    saveState();
+    renderDock();
+  }
+}
+
+function grantShard(shardKey, val, note) {
+  if (!state.shards[shardKey]) {
+    state.shards[shardKey] = val;
+    addClue(`shard_${shardKey}`, `取得記憶碎片 [${shardKey}] ＝ ${val}${note ? '（' + note + '）' : ''}`);
+    toast(`💎 取得記憶碎片：${val}`);
+    saveState();
+    renderDock();
+  }
+}
+
+function markSolved(puzzleId) {
+  if (!state.solved[puzzleId]) {
+    state.solved[puzzleId] = true;
+    saveState();
+    renderHotspots();
+    renderDock();
+  }
+}
+
+function renderTopbar() {
+  const s = SCENES[state.currentScene];
+  document.getElementById('floorBadge').textContent = `${s.floorLabel} · ${s.id.toUpperCase()}`;
+  const btnMode = document.getElementById('btnBgToggle');
+  btnMode.textContent = state.modePreferPhoto ? '🖼️ 優先實景圖' : '🎨 僅顯示 SVG';
+  btnMode.classList.toggle('btn-active', state.modePreferPhoto);
+
+  const btnHs = document.getElementById('btnHsToggle');
+  btnHs.textContent = state.subtleHotspots ? '👁️ 熱點淡化' : '👁️ 熱點顯眼';
+  const btnSnd = document.getElementById('btnSound');
+  btnSnd.textContent = state.soundOn ? '🔊 音效開' : '🔇 音效關';
+}
+
+function renderHotspots() {
+  const layer = document.getElementById('hotspotLayer');
+  const s = SCENES[state.currentScene];
+  layer.innerHTML = '';
+  for (const h of s.hotspots) {
+    // hide already-picked item? keep showing as checked
+    const isItemOwned = h.type === 'item' && state.items.includes(h.itemId);
+    const isSolved = h.puzzleId && state.solved[h.puzzleId];
+    const btn = document.createElement('button');
+    btn.className = 'hotspot'
+      + (h.type === 'item' ? ' item' : '')
+      + (h.type === 'door' ? ' door' : '')
+      + (h.type === 'final' ? ' final-door' : '')
+      + ((isSolved || isItemOwned) ? ' solved' : '')
+      + (state.subtleHotspots ? ' subtle' : '');
+    btn.style.left = h.x + '%';
+    btn.style.top = h.y + '%';
+    btn.innerHTML = `<span>${h.icon} ${h.label}</span>${(isSolved || isItemOwned) ? '<span class="hs-check">✓</span>' : ''}`;
+    btn.onclick = () => onHotspotClick(h);
+    layer.appendChild(btn);
+  }
+}
+
+function renderDock() {
+  const s = SCENES[state.currentScene];
+  // Exits
+  const exRow = document.getElementById('exitsRow');
+  exRow.innerHTML = '';
+  for (const ex of s.exits) {
+    const b = document.createElement('button');
+    b.className = 'btn exit-btn' + (ex.dir === 'elevator' ? ' elev-btn' : '');
+    b.textContent = ex.label;
+    b.onclick = () => {
+      if (ex.dir === 'elevator') openElevatorModal();
+      else moveToScene(ex.to, ex.dir);
+    };
+    exRow.appendChild(b);
+  }
+  // Inventory
+  const invRow = document.getElementById('itemsRow');
+  invRow.innerHTML = '';
+  Object.keys(ITEMS).forEach(itemId => {
+    const it = ITEMS[itemId];
+    const owned = state.items.includes(itemId);
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'inv-chip' + (owned ? ' owned' : '') + (state.selectedItem === itemId ? ' selected' : '');
+    c.textContent = owned ? `${it.icon} ${it.name}` : `🔒 未取得道具`;
+    c.title = owned ? it.desc : '尚未在場景中撿取';
+    if (owned) {
+      c.onclick = () => {
+        sfx.click();
+        state.selectedItem = state.selectedItem === itemId ? null : itemId;
+        toast(state.selectedItem ? `已裝備：${it.name}` : '已取消裝備道具');
+        renderDock();
+      };
+    }
+    invRow.appendChild(c);
+  });
+  // Shards
+  const shRow = document.getElementById('shardsRow');
+  shRow.innerHTML = '';
+  CFG.shardSlots.forEach(slot => {
+    const val = state.shards[slot.key];
+    const d = document.createElement('div');
+    d.className = 'shard-slot' + (val ? ' got' : '');
+    d.textContent = val ? `💎 ${val}` : `❓ ${slot.label}`;
+    shRow.appendChild(d);
+  });
+  // Progress
+  const solvedCount = Object.keys(state.solved).length;
+  document.getElementById('progText').textContent = `${solvedCount} / ${CFG.totalPuzzles}`;
+}
+
+function renderScene(sceneId, animDir = 'fade') {
+  state.currentScene = sceneId;
+  if (!state.visited.includes(sceneId)) state.visited.push(sceneId);
+  saveState();
+
+  const s = SCENES[sceneId];
+  document.getElementById('stId').textContent = `${s.floorLabel} · 場景 ${s.id.toUpperCase()}`;
+  document.getElementById('stName').textContent = s.name;
+  document.getElementById('stDesc').textContent = s.desc;
+
+  const inner = document.getElementById('stageInner');
+  inner.classList.remove('enter-anim');
+  void inner.offsetWidth;
+  inner.classList.add('enter-anim');
+
+  renderTopbar();
+  renderHotspots();
+  renderDock();
+  initFx(s.fx);
+  applySceneBackground(sceneId);
+}
+
+function moveToScene(targetId, dir = 'north') {
+  if (!SCENES[targetId]) return;
+  sfx.move();
+  const inner = document.getElementById('stageInner');
+  const cls = dir === 'west' ? 'exit-west' : dir === 'east' ? 'exit-east' : dir === 'south' ? 'exit-south' : 'exit-north';
+  inner.classList.add(cls);
+  setTimeout(() => {
+    inner.classList.remove(cls);
+    renderScene(targetId, dir);
+  }, 220);
+}
+
+function travelByElevator(targetId, targetFloorNum) {
+  closeModal();
+  const curFloorNum = SCENES[state.currentScene].floorNum;
+  const ov = document.getElementById('elevOverlay');
+  const numEl = document.getElementById('elevNum');
+  const txtEl = document.getElementById('elevTxt');
+  ov.classList.add('active');
+  txtEl.textContent = targetFloorNum > curFloorNum ? '中央電梯上升中…' : '中央電梯下降中…';
+  let step = curFloorNum;
+  numEl.textContent = step + 'F';
+  sfx.move();
+  const stepDir = targetFloorNum > curFloorNum ? 1 : -1;
+  const timer = setInterval(() => {
+    if (step === targetFloorNum) {
+      clearInterval(timer);
+      playTone(720, 0.14, 'sine', 0.08);
+      setTimeout(() => {
+        ov.classList.remove('active');
+        renderScene(targetId, 'fade');
+      }, 280);
       return;
     }
-    openModal("🛗 中央電梯樓層面板（S4 ⇄ S6 ⇄ S10）", `
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="btn ${state.scene===4?'btn-green':''}" id="ev1">1F ｜ S4 硬體檢測與中央電梯廳</button>
-        <button class="btn btn-primary" id="ev2">2F ｜ S6 橋接、路由與中央電梯樞紐</button>
-        <button class="btn btn-amber" id="ev3">3F ｜ S10 無線天線穹頂與終極逃生門</button>
+    step += stepDir;
+    numEl.textContent = step + 'F';
+    playTone(360 + step * 70, 0.08, 'triangle', 0.06);
+  }, 280);
+}
+
+/* ============================================================================
+ * 8. MODAL HELPERS & BUILT-IN UTILITY MODALS
+ * ============================================================================ */
+function openModal(title, html, footHtml = '') {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalFoot').innerHTML = footHtml || `<button class="btn" onclick="closeModal()">關閉</button>`;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function onHotspotClick(h) {
+  sfx.click();
+  if (h.type === 'door') {
+    moveToScene(h.to, h.dir);
+    return;
+  }
+  if (h.type === 'elevator') {
+    openElevatorModal();
+    return;
+  }
+  if (h.type === 'item') {
+    grantItem(h.itemId);
+    const it = ITEMS[h.itemId];
+    openModal(`${it.icon} 取得道具：${it.name}`, `<p>${it.desc}</p><p class="muted">道具已收進下方道具欄，需要時可點選裝備查看用途。</p>`);
+    return;
+  }
+  if (h.type === 'info') {
+    if (h.clueKey && h.clueText) addClue(h.clueKey, h.clueText);
+    openModal(`${h.icon} ${h.label}`, h.infoHtml || `<p>${h.clueText}</p>`);
+    return;
+  }
+  if (h.type === 'puzzle' || h.type === 'final') {
+    openPuzzleModal(h.puzzleId);
+  }
+}
+
+function openElevatorModal() {
+  const cur = state.currentScene;
+  const rows = CFG.elevatorStops.map(st => {
+    const isHere = cur === st.id;
+    return `<div class="puz-row">
+      <div><strong>${st.floorLabel}</strong> — ${SCENES[st.id].name}<br><span class="muted">${st.sub}</span></div>
+      ${isHere
+        ? `<span class="floor-pill">目前樓層</span>`
+        : `<button class="btn btn-gold" onclick="travelByElevator('${st.id}', ${st.floorNum})">搭乘前往 ${st.floorNum}F</button>`}
+    </div>`;
+  }).join('');
+  openModal('🛗 中央垂直電梯井', `<p class="muted">電梯連通本關卡 3 個樓層的電梯廳（1F / 2F / 3F），請選擇目標樓層：</p><div class="puz-box">${rows}</div>`);
+}
+
+function openMapModal() {
+  sfx.click();
+  const floors = [3, 2, 1];
+  const html = floors.map(f => {
+    const fScenes = SCENE_ORDER.map(id => SCENES[id]).filter(s => s.floorNum === f);
+    const cards = fScenes.map(s => {
+      const isCur = s.id === state.currentScene;
+      const isVis = state.visited.includes(s.id);
+      const hasPuz = s.hotspots.some(h => h.puzzleId);
+      const puzDone = s.hotspots.filter(h => h.puzzleId).every(h => state.solved[h.puzzleId]);
+      const pInfo = state.photoProbeCache[s.id];
+      const picBadge = state.idbUrls[s.id] ? '🖼️本機' : (pInfo && pInfo.status === 'ok' ? '📷實景' : '🎨SVG');
+      return `<button class="map-node ${isCur ? 'current' : ''} ${isVis ? 'visited' : ''} ${hasPuz && puzDone ? 'cleared' : ''}" onclick="closeModal();renderScene('${s.id}','fade')">
+        <div><strong>${s.id.toUpperCase()}</strong> · <span class="muted">${picBadge}</span></div>
+        <div style="margin-top:3px;font-weight:700;">${s.name}</div>
+        <div class="muted">${isCur ? '📍 目前位置' : (hasPuz && puzDone ? '✅ 謎題已解' : isVis ? '👁️ 已造訪' : '未探索')}</div>
+      </button>`;
+    }).join('');
+    return `<div class="floor-band"><div class="floor-band-title">${fScenes[0].floorLabel}</div><div class="map-nodes">${cards}</div></div>`;
+  }).join('');
+  openModal('🗺️ 3 層樓空間剖面平面圖', `<p class="muted">各樓層走廊雙向連通，跨樓層可透過中央電梯井移動（教師或複習時亦可點擊房間快速傳送）。</p>${html}`);
+}
+
+function openHintModal() {
+  sfx.click();
+  const s = SCENES[state.currentScene];
+  const activeH = s.hotspots.find(h => h.puzzleId && !state.solved[h.puzzleId]) || s.hotspots.find(h => h.puzzleId);
+  if (!activeH) {
+    openModal('💡 場景提示', `<p>這個場景目前沒有未解謎題，可以觀察周邊或從下方出口前往相鄰房間。</p>`);
+    return;
+  }
+  const hints = HINTS[activeH.puzzleId] || ['觀察場景文字與互動按鈕。', '留意教科書上的關鍵定義與數字。', '參考線索筆記本紀錄。'];
+  const stage = Math.min((state.hintStage[activeH.puzzleId] || 0) + 1, hints.length);
+  state.hintStage[activeH.puzzleId] = stage;
+  saveState();
+  const list = hints.slice(0, stage).map((t, i) => `<div class="puz-box"><strong>提示 ${i + 1} / ${hints.length}</strong><br>${t}</div>`).join('');
+  openModal(`💡 ${s.name} — 三段式提示`, list,
+    stage < hints.length
+      ? `<button class="btn btn-gold" onclick="openHintModal()">顯示下一段提示</button><button class="btn" onclick="closeModal()">關閉</button>`
+      : `<button class="btn" onclick="closeModal()">了解</button>`
+  );
+}
+
+function openNotesModal() {
+  sfx.click();
+  const cluesHtml = state.clues.length
+    ? state.clues.map(c => `<div class="puz-row"><div>${c.text}</div><span class="muted">${c.at}</span></div>`).join('')
+    : `<p class="muted">尚未蒐集到線索，探索場景並解謎後會自動記錄在這裡。</p>`;
+  openModal('📓 偵探線索筆記本', `<div class="puz-box">${cluesHtml}</div>`);
+}
+
+function openTeacherModal() {
+  sfx.click();
+  const jumpBtns = SCENE_ORDER.map(id => `<button class="btn" onclick="closeModal();renderScene('${id}','fade')">${id.toUpperCase()} ${SCENES[id].name}</button>`).join('');
+  openModal('🎓 教師測試與課堂管理', `
+    <div class="puz-box">
+      <strong>快速跳轉場景</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${jumpBtns}</div>
+    </div>
+    <div class="puz-box">
+      <strong>測試輔助動作</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button class="btn btn-gold" onclick="grantAllShardsForTest()">💎 一鍵領取全部記憶碎片</button>
+        <button class="btn btn-ok" onclick="triggerMrScan()">📡 啟動 MR 網格掃描 (5秒)</button>
+        <button class="btn btn-danger" onclick="resetProgress()">🗑️ 清除本關存檔重新開始</button>
       </div>
-    `, (mb) => {
-      const ride = (dest, lbl) => {
-        closeModal(); sfx.elev();
-        const ov = $("elevOverlay"), num = $("elevNum"); ov.classList.remove("hidden");
-        const seq = [SCENES[state.scene].floor, "⋯", lbl]; let i = 0; num.textContent = seq[0];
-        const t = setInterval(() => {
-          i++;
-          if (i >= seq.length) {
-            clearInterval(t); state.scene = dest; state.visited[dest] = true; saveState();
-            updateHeader(); renderScene(); renderBottomBar(); ov.classList.add("hidden"); speak(SCENES[dest].nar);
-          } else num.textContent = seq[i];
-        }, 320);
-      };
-      mb.querySelector("#ev1").onclick = () => state.scene === 4 ? closeModal() : ride(4, "1F");
-      mb.querySelector("#ev2").onclick = () => state.scene === 6 ? closeModal() : ride(6, "2F");
-      mb.querySelector("#ev3").onclick = () => state.scene === 10 ? closeModal() : ride(10, "3F");
-    });
-  }
+    </div>
+    <p class="muted">存檔鍵值：<code class="inline">${CFG.storageKey}</code>｜返回總大廳連結：<code class="inline">./index.html</code></p>
+  `);
+}
 
-  function updateHeader() {
-    const sc = SCENES[state.scene];
-    $("floorPill").textContent = sc.floor;
-    $("roomPill").textContent = `S${state.scene} ${sc.name}`;
-    $("progPill").textContent = `${Object.keys(state.solved).length}/10 區`;
-    $("sceneHud").textContent = `${sc.floor}｜S${state.scene} ${sc.name}`;
-    $("btnHsMode").textContent = state.hsMode === "always" ? "👁️ 熱點：常顯" : (state.hsMode === "hover" ? "👁️ 熱點：懸停" : "👁️ 熱點：微透");
-    $("btnAudio").classList.toggle("active", state.audioOn);
-    $("btnSpeech").classList.toggle("active", state.speechOn);
-    $("btnTeacher").classList.toggle("active", state.teacherMode);
-    $("hsLayer").className = "hs-layer" + (state.hsMode === "hover" ? " hs-mode-hover" : state.hsMode === "subtle" ? " hs-mode-subtle" : "");
-  }
+function grantAllShardsForTest() {
+  Object.entries(CFG.shardAnswers).forEach(([k, v]) => grantShard(k, v, '教師測試'));
+  Object.keys(ITEMS).forEach(grantItem);
+  closeModal();
+  toast('已領取所有碎片與道具（測試模式）');
+}
 
-  function renderBottomBar() {
-    const er = $("exitsRow"), exits = getExitsForScene(state.scene);
-    er.innerHTML = `<span class="dock-label" style="color:#7dd3fc;">🚪 出口：</span>` + exits.map((ex, i) =>
-      `<button class="btn ${ex.locked?'btn-red':''}" data-ex="${i}">${ex.label}</button>`).join("");
-    er.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
-      const ex = exits[Number(b.dataset.ex)];
-      if (ex.onCustom) ex.onCustom();
-      else if (ex.locked) toast("出口尚未解鎖！", "err");
-      else moveTo(ex.target, ex.dir);
-    });
+function triggerMrScan() {
+  const ov = document.getElementById('mrGridOverlay');
+  ov.classList.add('active');
+  sfx.move();
+  toast('📡 MR 混合實境網格掃描中（5 秒）…');
+  setTimeout(() => ov.classList.remove('active'), 5000);
+}
 
-    const inv = $("invSlots");
-    inv.innerHTML = state.items.length
-      ? state.items.map(k => `<button class="inv-chip ${state.selectedItem===k?'selected':''}" data-it="${k}">${ITEMS[k].icon} ${ITEMS[k].name}</button>`).join("")
-      : `<span style="font-size:0.78rem;color:var(--dim);">尚未拾取道具</span>`;
-    inv.querySelectorAll("[data-it]").forEach(b => b.onclick = () => {
-      const k = b.dataset.it; sfx.click();
-      state.selectedItem = state.selectedItem === k ? null : k;
-      openModal(`${ITEMS[k].icon} ${ITEMS[k].name}`, `<p>${ITEMS[k].desc}</p>`);
-      renderBottomBar();
-    });
-    ["CAT8", "48", "R8", "FTTH"].forEach(f => $("fg_" + f).classList.toggle("got", state.fragments.includes(f)));
-  }
+function resetProgress() {
+  if (!confirm('確定要清除本關所有進度與已解謎題嗎？')) return;
+  localStorage.removeItem(CFG.storageKey);
+  location.reload();
+}
 
-  /* =========================================================================
-   * 場景繪製（Layer 2 SVG 建築備援 + Layer 4 互動熱點）
-   * ========================================================================= */
-  function renderScene() {
-    const sc = SCENES[state.scene];
-    $("svgLayer").innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${sc.bg[0]}"/><stop offset="100%" stop-color="${sc.bg[1]}"/>
-        </linearGradient>
-      </defs>
-      <polygon points="0,0 1280,0 1090,115 190,115" fill="${sc.bg[0]}"/>
-      <rect x="190" y="115" width="900" height="425" fill="url(#wallG)"/>
-      <polygon points="0,0 190,115 190,540 0,720" fill="${sc.bg[0]}" fill-opacity="0.9"/>
-      <polygon points="1280,0 1090,115 1090,540 1280,720" fill="${sc.bg[0]}" fill-opacity="0.9"/>
-      <polygon points="0,720 190,540 1090,540 1280,720" fill="#050b16"/>
-      <line x1="190" y1="540" x2="1090" y2="540" stroke="${sc.accent}" stroke-opacity="0.55" stroke-width="3"/>
-      <rect x="260" y="155" width="760" height="330" rx="18" fill="${sc.bg[0]}" fill-opacity="0.32" stroke="${sc.accent}" stroke-opacity="0.32" stroke-width="2"/>
-      <text x="640" y="330" text-anchor="middle" fill="${sc.accent}" fill-opacity="0.16" font-size="76" font-weight="900" font-family="monospace">${sc.floor} · S${state.scene}</text>
-      <text x="640" y="378" text-anchor="middle" fill="#ffffff" fill-opacity="0.16" font-size="26" font-weight="bold">${sc.name}</text>
-    </svg>`;
-    applyScenePhoto(state.scene);
-    renderHotspots(state.scene);
-    $("airlockWrap").classList.toggle("hidden", state.scene !== 10);
-    $("airlockWrap").classList.toggle("airlock-open", state.scene === 10 && state.escaped);
-  }
+async function openImageManagerModal() {
+  sfx.click();
+  // Ensure fresh probe if user just placed files
+  openModal('🖼️ 實景圖片管理與自動讀取狀態', `<p class="muted">正在掃描 <code class="inline">./images/${CFG.prefix}_s1.* ～ ${CFG.prefix}_s10.*</code> …</p>`);
+  await probeAllScenesSilent();
 
-  function renderHotspots(s) {
-    const hsData = getHotspots(s);
-    const layer = $("hsLayer");
-    layer.innerHTML = hsData.map((h, i) => `
-      <button class="hs-node ${h.solved?'solved':''} ${h.locked?'locked':''}" style="left:${h.x}%;top:${h.y}%;" data-h="${i}">
-        <span>${h.icon} ${h.title}</span>
-        ${h.sub?`<span class="hs-sub">${h.sub}</span>`:""}
-      </button>
-    `).join("");
-    layer.querySelectorAll("[data-h]").forEach(btn => btn.onclick = () => hsData[Number(btn.dataset.h)].action());
-  }
-
-  function getHotspots(s) {
-    const sl = state.solved;
-    if (s === 1) return [
-      { x: 34, y: 50, icon: "🖥️", title: "端點終端與伺服器機櫃", sub: sl[1] ? "✓ 已分類與配對" : "表 12-1 六大伺服器", solved: sl[1], action: puzzleS1 },
-      { x: 70, y: 60, icon: "🗄️", title: "授權桌抽屜", sub: state.items.includes("authCard") ? "已取磁卡" : "需完成機櫃分類", solved: state.items.includes("authCard"), locked: !sl[1] && !state.teacherMode, action: () => {
-        if (!sl[1] && !state.teacherMode) { sfx.err(); toast("請先完成左側「端點終端與伺服器機櫃」分類！", "err"); return; }
-        addItem("authCard"); renderHotspots(1);
-      }}
-    ];
-    if (s === 2) return [
-      { x: 34, y: 50, icon: "🧶", title: "雙絞線陳列板", sub: state.flags.s2a ? "✓ UTP/STP & Cat" : "表 12-2 等級配對", solved: state.flags.s2a, action: puzzleS2a },
-      { x: 68, y: 56, icon: "🔌", title: "同軸電纜剖析台", sub: state.flags.s2b ? "✓ 4 層結構 & RG" : "RG-11 / 58 / 59", solved: state.flags.s2b, action: puzzleS2b }
-    ];
-    if (s === 3) return [
-      { x: 35, y: 50, icon: "🔬", title: "顯微鏡與光纖台", sub: state.flags.s3a ? "✓ SMF / MMF" : "軸芯直徑校準", solved: state.flags.s3a, action: puzzleS3a },
-      { x: 68, y: 54, icon: "⚡", title: "接頭壓接與測速盤", sub: sl[3] ? "✓ 已得 CAT8 與 ST跳線" : "RJ-45 / BNC / ST", solved: sl[3], action: puzzleS3b }
-    ];
-    if (s === 4) return [
-      { x: 34, y: 52, icon: "🪪", title: "NIC / MAC 檢驗閘門", sub: state.flags.s4a ? "✓ 已取得碎片 48" : "48 位元 16 進位", solved: state.flags.s4a, action: puzzleS4a },
-      { x: 68, y: 50, icon: "🛗", title: "中央電梯刷卡座", sub: isElevActive() ? "已通電 S4⇄S6⇄S10" : "需授權磁卡 + MAC", solved: isElevActive(), locked: !isElevActive(), action: () => {
-        if (isElevActive()) { openElevator(); return; }
-        if ((state.items.includes("authCard") && state.flags.s4a) || state.teacherMode) {
-          state.flags.elevActive = true; markSolved(4); sfx.elev(); toast("電梯通電完成！可前往 2F 與 3F！", "ok"); renderHotspots(4); renderBottomBar();
-        } else { sfx.err(); toast("需同時具備 S1「伺服器授權磁卡」與本室「MAC 檢測通過」！", "err"); }
-      }}
-    ];
-    if (s === 5) return [
-      { x: 34, y: 50, icon: "📡", title: "數據機與中繼台", sub: state.flags.s5a ? "✓ 訊號強化完成" : "Modem / Repeater", solved: state.flags.s5a, action: puzzleS5a },
-      { x: 68, y: 54, icon: "🔀", title: "Hub vs Switch 碰撞模擬", sub: sl[5] ? "✓ 已得 MAC過濾濾芯" : "雙對同步傳輸測試", solved: sl[5], action: puzzleS5b }
-    ];
-    if (s === 6) return [
-      { x: 32, y: 52, icon: "🌉", title: "跨處室橋接閘", sub: state.flags.s6a ? "✓ 封包過濾完成" : "需 MAC過濾濾芯", solved: state.flags.s6a, action: puzzleS6a },
-      { x: 68, y: 50, icon: "🗺️", title: "全像路由表終端", sub: sl[6] ? "✓ 已取得碎片 R8" : "依 IP 與路由表轉送", solved: sl[6], action: puzzleS6b }
-    ];
-    if (s === 7) return [
-      { x: 34, y: 52, icon: "🔄", title: "跨協定轉換台", sub: state.flags.s7a ? "✓ Gateway 已校準" : "不同通訊協定轉換", solved: state.flags.s7a, action: puzzleS7a },
-      { x: 68, y: 52, icon: "💿", title: "網路軟體分類盤", sub: sl[7] ? "✓ 已得跨協定密鑰" : "NOS vs 應用軟體", solved: sl[7], action: puzzleS7b }
-    ];
-    if (s === 8) return [
-      { x: 34, y: 52, icon: "🎯", title: "無線媒介與紅外線瞄準盤", sub: state.flags.s8a ? "✓ ≤15° 對準成功" : "300MHz / 微波 / 紅外線", solved: state.flags.s8a, action: puzzleS8a },
-      { x: 68, y: 50, icon: "🌈", title: "表 12-4 電磁波頻譜排序鎖", sub: sl[8] ? "✓ 頻譜校正完成" : "波長長→短排序", solved: sl[8], action: puzzleS8b }
-    ];
-    if (s === 9) return [
-      { x: 34, y: 52, icon: "🧵", title: "有線寬頻配線櫃", sub: state.flags.s9a ? "✓ 已取得碎片 FTTH" : "ADSL / FTTH / T3", solved: state.flags.s9a, action: puzzleS9a },
-      { x: 68, y: 52, icon: "📶", title: "行動通訊 2G→5G 升級塔", sub: sl[9] ? "✓ 速率配對完成" : "2G~5G 與 Wi-Fi", solved: sl[9], action: puzzleS9b }
-    ];
-    if (s === 10) return [
-      { x: 32, y: 52, icon: "🛰️", title: "Mesh Wi-Fi / 素養檢修站", sub: state.flags.s10a ? "✓ 終極 3 題通過" : "熱點 + 情境素養考驗", solved: state.flags.s10a, action: puzzleS10a },
-      { x: 68, y: 50, icon: "🔐", title: "雙扇氣密逃生門四重鎖", sub: state.escaped ? "✓ 已逃生成功" : "CAT8 / 48 / R8 / FTTH", solved: state.escaped, action: puzzleS10b }
-    ];
-    return [];
-  }
-
-  /* =========================================================================
-   * Ch.12 互動解謎彈窗
-   * ========================================================================= */
-  function puzzleS1() {
-    openModal("🖥️ S1 伺服器 vs 端點設備 & 表 12-1 六大伺服器", `
-      <p><strong>第一部分：設備分類</strong></p>
-      <div class="grid-2">
-        ${[["PC / 手機 / 平板 / 智慧手錶","end"],["網站主機 / 郵件主機","srv"]].map(([t,a],i)=>`<div class="card-row"><span>${t}</span><select class="input-ctrl" data-d="${i}"><option value="end">端點設備</option><option value="srv">伺服器</option></select></div>`).join("")}
-      </div>
-      <p style="margin-top:10px;"><strong>第二部分：表 12-1 伺服器功能配對</strong></p>
-      ${[
-        ["網站 (Web) 伺服器","web","存放可供瀏覽器讀取的網頁"],
-        ["檔案 (File) 伺服器","file","檔案存取"],
-        ["列印 (Print) 伺服器","print","文件列印共享"],
-        ["郵件 (Mail) 伺服器","mail","郵件收發"],
-        ["資料庫 (Database) 伺服器","db","存放可供存取的資料"],
-        ["代理 (Proxy) 伺服器","proxy","暫存瀏覽過的網頁加速瀏覽"]
-      ].map(([n,a],i)=>`<div class="card-row"><span>${n}</span><select class="input-ctrl" data-sv="${i}">
-        <option value="">請選擇功能</option>
-        <option value="web">存放可供瀏覽器讀取的網頁</option>
-        <option value="file">檔案存取</option>
-        <option value="print">文件列印共享</option>
-        <option value="mail">郵件收發</option>
-        <option value="db">存放可供存取的資料</option>
-        <option value="proxy">暫存瀏覽過的網頁加速瀏覽</option>
-      </select></div>`).join("")}
-      <button class="btn btn-primary" id="ok1" style="margin-top:8px;">驗證並解鎖抽屜</button>
-    `, (mb) => mb.querySelector("#ok1").onclick = () => {
-      const ans = ["web","file","print","mail","db","proxy"];
-      const ok = mb.querySelector('[data-d="0"]').value==="end" && mb.querySelector('[data-d="1"]').value==="srv"
-        && ans.every((a,i)=>mb.querySelector(`[data-sv="${i}"]`).value===a);
-      if (ok) { markSolved(1); sfx.ok(); addNote("【表12-1】Web網頁/File檔案/Print列印/Mail郵件/Database資料庫/Proxy代理(暫存加速)。"); closeModal(); renderHotspots(1); toast("驗證成功！請點擊右側「授權桌抽屜」拿磁卡！", "ok"); }
-      else { sfx.err(); toast("有項目配對錯誤，請再檢查！", "err"); }
-    });
-  }
-
-  function puzzleS2a() {
-    openModal("🧶 S2 雙絞線 UTP/STP & 表 12-2 Cat 等級", `
-      <div class="card-row"><span>多一層金屬遮蔽物、阻隔干擾較佳但價格高？</span><select class="input-ctrl" id="p2t"><option value="STP">STP 遮蔽式</option><option value="UTP">UTP 無遮蔽式</option></select></div>
-      <div class="card-row"><span>Cat 5e 理論速度：</span><select class="input-ctrl" id="c5e"><option value="1G">1 Gbps</option><option value="100M">100 Mbps</option></select></div>
-      <div class="card-row"><span>Cat 6 / Cat 7（尚未通過 EIA/TIA 審核）：</span><select class="input-ctrl" id="c6"><option value="10G">10 Gbps</option><option value="1G">1 Gbps</option></select></div>
-      <div class="card-row"><span>Cat 8 理論速度：</span><select class="input-ctrl" id="c8"><option value="40G">25 或 40 Gbps</option><option value="10G">10 Gbps</option></select></div>
-      <button class="btn btn-primary" id="ok2a">驗證雙絞線</button>
-    `, (mb) => mb.querySelector("#ok2a").onclick = () => {
-      if (mb.querySelector("#p2t").value==="STP" && mb.querySelector("#c5e").value==="1G" && mb.querySelector("#c6").value==="10G" && mb.querySelector("#c8").value==="40G") {
-        state.flags.s2a = true; if (state.flags.s2b) markSolved(2); saveState(); sfx.ok();
-        addNote("【雙絞線】4對8芯兩兩相絞；Cat5e=1G、Cat6/7=10G、Cat8=25/40G。"); closeModal(); renderHotspots(2);
-      } else { sfx.err(); toast("有選項不正確！", "err"); }
-    });
-  }
-
-  function puzzleS2b() {
-    openModal("🔌 S2 同軸電纜 4 層結構 & 規格配對", `
-      <p><strong>由內到外順序：</strong>軸心銅線 → 絕緣體 → 網狀金屬層 → 外層塑膠。</p>
-      <div class="card-row"><span>RG-11：</span><select class="input-ctrl" id="rg11"><option value="thick">粗同軸電纜</option><option value="thin">細同軸電纜</option><option value="tv">有線電視纜線</option></select></div>
-      <div class="card-row"><span>RG-58：</span><select class="input-ctrl" id="rg58"><option value="thin">細同軸電纜</option><option value="thick">粗同軸電纜</option><option value="tv">有線電視纜線</option></select></div>
-      <div class="card-row"><span>RG-59：</span><select class="input-ctrl" id="rg59"><option value="tv">有線電視纜線</option><option value="thick">粗同軸電纜</option><option value="thin">細同軸電纜</option></select></div>
-      <button class="btn btn-primary" id="ok2b">驗證同軸電纜</button>
-    `, (mb) => mb.querySelector("#ok2b").onclick = () => {
-      if (mb.querySelector("#rg11").value==="thick" && mb.querySelector("#rg58").value==="thin" && mb.querySelector("#rg59").value==="tv") {
-        state.flags.s2b = true; if (state.flags.s2a) markSolved(2); saveState(); sfx.ok();
-        addNote("【同軸電纜】RG-11粗、RG-58細、RG-59有線電視。"); closeModal(); renderHotspots(2);
-      } else { sfx.err(); toast("規格配對有誤！", "err"); }
-    });
-  }
-
-  function puzzleS3a() {
-    openModal("🔬 S3 單模光纖 SMF vs 多模光纖 MMF", `
-      <div class="card-row"><span>軸芯 5~10 微米、適合長距離：</span><select class="input-ctrl" id="f1"><option value="SMF">SMF 單模光纖</option><option value="MMF">MMF 多模光纖</option></select></div>
-      <div class="card-row"><span>軸芯 50~100 微米、適合短距離：</span><select class="input-ctrl" id="f2"><option value="MMF">MMF 多模光纖</option><option value="SMF">SMF 單模光纖</option></select></div>
-      <button class="btn btn-primary" id="ok3a">完成校準</button>
-    `, (mb) => mb.querySelector("#ok3a").onclick = () => {
-      if (mb.querySelector("#f1").value==="SMF" && mb.querySelector("#f2").value==="MMF") {
-        state.flags.s3a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(3);
-      } else { sfx.err(); toast("SMF=細/長距離，MMF=寬/短距離！", "err"); }
-    });
-  }
-
-  function puzzleS3b() {
-    openModal("⚡ S3 接頭壓接與傳輸速度排序（取得 CAT8）", `
-      <div class="card-row"><span>雙絞線接頭：</span><select class="input-ctrl" id="j1"><option value="RJ45">RJ-45</option><option value="BNC">BNC</option><option value="ST">ST</option></select></div>
-      <div class="card-row"><span>同軸電纜接頭：</span><select class="input-ctrl" id="j2"><option value="BNC">BNC</option><option value="RJ45">RJ-45</option><option value="ST">ST</option></select></div>
-      <div class="card-row"><span>光纖纜線接頭：</span><select class="input-ctrl" id="j3"><option value="ST">ST</option><option value="BNC">BNC</option><option value="RJ45">RJ-45</option></select></div>
-      <div class="card-row"><span>速度由快到慢排序：</span><select class="input-ctrl" id="spd"><option value="fpc">光纖 &gt; 雙絞線 &gt; 同軸電纜</option><option value="cfp">同軸 &gt; 光纖 &gt; 雙絞線</option></select></div>
-      <button class="btn btn-primary" id="ok3b">驗證並取得碎片 CAT8</button>
-    `, (mb) => mb.querySelector("#ok3b").onclick = () => {
-      if (mb.querySelector("#j1").value==="RJ45" && mb.querySelector("#j2").value==="BNC" && mb.querySelector("#j3").value==="ST" && mb.querySelector("#spd").value==="fpc") {
-        markSolved(3); addItem("stCable"); addFrag("CAT8"); sfx.ok();
-        addNote("【接頭】雙絞線=RJ-45、同軸=BNC、光纖=ST；速度：光纖(100Mbps~1Tbps) > 雙絞線(100Mbps~40Gbps) > 同軸(10Mbps)。碎片：CAT8");
-        closeModal(); renderHotspots(3);
-      } else { sfx.err(); toast("接頭或速度排序有誤！", "err"); }
-    });
-  }
-
-  function puzzleS4a() {
-    openModal("🪪 S4 NIC / MAC 位址合法性檢驗（取得碎片 48）", `
-      <p>請只勾選<strong>合法的 48 位元 MAC 位址</strong>（6 組 16 進位 <code>00~FF</code>）：</p>
-      <label class="card-row"><span><input type="checkbox" id="m1"/> <code>00-16-E6-40-DE-4D</code></span></label>
-      <label class="card-row"><span><input type="checkbox" id="m2"/> <code>40-8D-5C-19-D6-47</code></span></label>
-      <label class="card-row"><span><input type="checkbox" id="m3"/> <code>40-8D-5C-19-G6-47</code>（含 G）</span></label>
-      <label class="card-row"><span><input type="checkbox" id="m4"/> <code>00-16-E6-40-DE</code>（僅 5 組）</span></label>
-      <div class="card-row"><span>MAC 位址總長度為幾位元？</span><input class="input-ctrl" id="mlen" placeholder="數值" style="width:90px;"/></div>
-      <button class="btn btn-primary" id="ok4a">檢驗並取得碎片 48</button>
-    `, (mb) => mb.querySelector("#ok4a").onclick = () => {
-      if (mb.querySelector("#m1").checked && mb.querySelector("#m2").checked && !mb.querySelector("#m3").checked && !mb.querySelector("#m4").checked && mb.querySelector("#mlen").value.trim()==="48") {
-        state.flags.s4a = true; addFrag("48"); sfx.ok();
-        addNote("【MAC 位址】6 組 16 進位數字（00~FF），長度 48 位元。碎片：48");
-        closeModal(); renderHotspots(4);
-      } else { sfx.err(); toast("請只勾選前兩個合法 MAC，並填入 48！", "err"); }
-    });
-  }
-
-  function puzzleS5a() {
-    openModal("📡 S5 數據機與中繼器校準", `
-      <div class="card-row"><span>數據機 (Modem) 主要功能：</span><select class="input-ctrl" id="mdm"><option value="da">數位訊號 ↔ 類比訊號轉換</option><option value="ip">分配 IP 位址</option></select></div>
-      <div class="card-row"><span>拖曳中繼器增益滑桿恢復波形強度 (≥ 80)：<input type="range" id="rep" min="0" max="100" value="40"/></span></div>
-      <button class="btn btn-primary" id="ok5a">完成校準</button>
-    `, (mb) => mb.querySelector("#ok5a").onclick = () => {
-      if (mb.querySelector("#mdm").value==="da" && +mb.querySelector("#rep").value>=80) {
-        state.flags.s5a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(5);
-      } else { sfx.err(); toast("請選數位↔類比轉換，並將滑桿拉至 80 以上！", "err"); }
-    });
-  }
-
-  function puzzleS5b() {
-    openModal("🔀 S5 Hub vs Switch 碰撞模擬", `
-      <p><strong>集線器 (Hub)</strong> 同時間只允許 <strong>1 對</strong>連接埠交換；<strong>交換器 (Switch)</strong> 允許 <strong>2 對以上</strong>同時交換且減少碰撞。</p>
-      <div class="card-row"><span>同時讓 D→A 與 F→C 傳輸不碰撞應選：</span><select class="input-ctrl" id="sw"><option value="sw">交換器 (Switch)</option><option value="hub">集線器 (Hub)</option></select></div>
-      <button class="btn btn-primary" id="ok5b">啟動模擬並取得 MAC過濾濾芯</button>
-    `, (mb) => mb.querySelector("#ok5b").onclick = () => {
-      if (mb.querySelector("#sw").value==="sw") {
-        markSolved(5); addItem("macFilter"); sfx.ok();
-        addNote("【Switch vs Hub】Switch 可同時 2 對以上通訊並依 MAC 位址轉送。"); closeModal(); renderHotspots(5);
-      } else { sfx.err(); toast("Hub 會發生資料碰撞，請選 Switch！", "err"); }
-    });
-  }
-
-  function puzzleS6a() {
-    if (!state.items.includes("macFilter") && !state.teacherMode) { sfx.err(); toast("請先從 S5 取得「MAC過濾濾芯」！", "err"); return; }
-    openModal("🌉 S6 跨處室橋接閘（學務處 A/B/C｜教務處 D/E/F）", `
-      <div class="card-row"><span>D→E（同在教務處）：</span><select class="input-ctrl" id="b1"><option value="blk">過濾阻擋跨區</option><option value="pass">跨區放行</option></select></div>
-      <div class="card-row"><span>A→D（學務處→教務處）：</span><select class="input-ctrl" id="b2"><option value="pass">跨區放行</option><option value="blk">過濾阻擋跨區</option></select></div>
-      <button class="btn btn-primary" id="ok6a">驗證橋接規則</button>
-    `, (mb) => mb.querySelector("#ok6a").onclick = () => {
-      if (mb.querySelector("#b1").value==="blk" && mb.querySelector("#b2").value==="pass") {
-        state.flags.s6a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(6);
-      } else { sfx.err(); toast("同網段過濾阻擋，跨網段才放行！", "err"); }
-    });
-  }
-
-  function puzzleS6b() {
-    openModal("🗺️ S6 全像路由表終端（取得碎片 R8）", `
-      <p><strong>路由表：</strong><code>Y網路 → R7</code> ｜ <code>Z網路 → R8</code></p>
-      <div class="card-row"><span>目的為 <strong>Z網路</strong> 應轉送至：</span><select class="input-ctrl" id="rt1"><option value="R8">R8</option><option value="R7">R7</option></select></div>
-      <div class="card-row"><span>「路由器是根據 MAC 位址選擇路徑」這句對嗎？</span><select class="input-ctrl" id="rt2"><option value="no">錯誤（應依 IP 位址與路由表）</option><option value="yes">正確</option></select></div>
-      <button class="btn btn-primary" id="ok6b">驗證並取得碎片 R8</button>
-    `, (mb) => mb.querySelector("#ok6b").onclick = () => {
-      if (mb.querySelector("#rt1").value==="R8" && mb.querySelector("#rt2").value==="no") {
-        markSolved(6); addFrag("R8"); sfx.ok();
-        addNote("【路由器】依據 IP 位址與路由表選擇最佳路徑（Z網路→R8）。碎片：R8"); closeModal(); renderHotspots(6);
-      } else { sfx.err(); toast("請檢查路由表與觀念題！", "err"); }
-    });
-  }
-
-  function puzzleS7a() {
-    openModal("🔄 S7 跨協定閘道器 (Gateway)", `
-      <div class="card-row"><span>閘道器用來連接何種網路？</span><select class="input-ctrl" id="gw"><option value="diff">使用不同通訊協定的網路</option><option value="same">單純延伸距離</option></select></div>
-      <button class="btn btn-primary" id="ok7a">完成校準</button>
-    `, (mb) => mb.querySelector("#ok7a").onclick = () => {
-      if (mb.querySelector("#gw").value==="diff") { state.flags.s7a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(7); }
-      else { sfx.err(); toast("閘道器負責轉換不同通訊協定的格式！", "err"); }
-    });
-  }
-
-  function puzzleS7b() {
-    openModal("💿 S7 網路軟體分類（取得跨協定通行密鑰）", `
-      <div class="card-row"><span>Windows Server / UNIX / Linux：</span><select class="input-ctrl" id="sw1"><option value="nos">NOS 網路作業系統</option><option value="app">網路應用軟體</option></select></div>
-      <div class="card-row"><span>瀏覽器 / 電子郵件 / 檔案傳輸軟體：</span><select class="input-ctrl" id="sw2"><option value="app">網路應用軟體</option><option value="nos">NOS 網路作業系統</option></select></div>
-      <button class="btn btn-primary" id="ok7b">驗證並取得密鑰</button>
-    `, (mb) => mb.querySelector("#ok7b").onclick = () => {
-      if (mb.querySelector("#sw1").value==="nos" && mb.querySelector("#sw2").value==="app") {
-        markSolved(7); addItem("protoKey"); sfx.ok();
-        addNote("【網路軟體】NOS：Windows Server/UNIX/Linux；應用軟體：瀏覽器/郵件/FTP。"); closeModal(); renderHotspots(7);
-      } else { sfx.err(); toast("分類有誤！", "err"); }
-    });
-  }
-
-  function puzzleS8a() {
-    openModal("🎯 S8 無線媒介與紅外線瞄準盤", `
-      <div class="card-row"><span>GPS / SNG / 衛星直線傳輸：</span><select class="input-ctrl" id="w1"><option value="mw">微波</option><option value="ir">紅外線</option></select></div>
-      <div class="card-row"><span>調整紅外線偏離角度（需 ≤ 15°）：<input type="range" id="ang" min="0" max="45" value="28"/><span id="angV">28°</span></span></div>
-      <button class="btn btn-primary" id="ok8a">鎖定訊號</button>
-    `, (mb) => {
-      const a = mb.querySelector("#ang"), av = mb.querySelector("#angV");
-      a.oninput = () => av.textContent = a.value + "°";
-      mb.querySelector("#ok8a").onclick = () => {
-        if (mb.querySelector("#w1").value==="mw" && +a.value<=15) { state.flags.s8a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(8); }
-        else { sfx.err(); toast("微波用於衛星/GPS，紅外線角度須 ≤ 15°！", "err"); }
-      };
-    });
-  }
-
-  function puzzleS8b() {
-    openModal("🌈 S8 表 12-4 電磁波頻譜排序鎖", `
-      <p>請選出<strong>波長由長到短（頻率由低到高）</strong>的正確順序：</p>
-      <div class="card-row"><select class="input-ctrl" id="spec" style="width:100%;">
-        <option value="ok">無線電波 → 微波 → 紅外線 → 可見光 → 紫外線 → X射線</option>
-        <option value="bad">X射線 → 紅外線 → 無線電波 → 可見光 → 微波 → 紫外線</option>
-      </select></div>
-      <button class="btn btn-primary" id="ok8b">解開頻譜鎖</button>
-    `, (mb) => mb.querySelector("#ok8b").onclick = () => {
-      if (mb.querySelector("#spec").value==="ok") { markSolved(8); sfx.ok(); addNote("【電磁波頻譜】無線電波→微波→紅外線→可見光→紫外線→X射線。"); closeModal(); renderHotspots(8); }
-      else { sfx.err(); toast("順序不正確！", "err"); }
-    });
-  }
-
-  function puzzleS9a() {
-    openModal("🧵 S9 有線寬頻配線櫃（取得碎片 FTTH）", `
-      <div class="card-row"><span>不合理的 ADSL 規格（上傳 &gt; 下載）：</span><select class="input-ctrl" id="adsl"><option value="bad">1.5 Mbps / 8 Mbps</option><option value="ok">8 Mbps / 896 Kbps</option></select></div>
-      <div class="card-row"><span>光纖到府 / 到大樓 / 到路側：</span><select class="input-ctrl" id="ftt"><option value="ok">FTTH / FTTB / FTTC</option><option value="bad">FTTC / FTTH / FTTB</option></select></div>
-      <div class="card-row"><span>T3 專線傳輸速率：</span><select class="input-ctrl" id="t3"><option value="44">44.736 Mbps</option><option value="1">1.544 Mbps</option></select></div>
-      <button class="btn btn-primary" id="ok9a">驗證並取得碎片 FTTH</button>
-    `, (mb) => mb.querySelector("#ok9a").onclick = () => {
-      if (mb.querySelector("#adsl").value==="bad" && mb.querySelector("#ftt").value==="ok" && mb.querySelector("#t3").value==="44") {
-        state.flags.s9a = true; addFrag("FTTH"); sfx.ok();
-        addNote("【寬頻與專線】ADSL 下載>上傳；T1=1.544M、T3=44.736M、T4=274.176M。碎片：FTTH"); closeModal(); renderHotspots(9);
-      } else { sfx.err(); toast("有選項不正確！", "err"); }
-    });
-  }
-
-  function puzzleS9b() {
-    openModal("📶 S9 行動通訊 2G→5G 與 Wi-Fi", `
-      <div class="card-row"><span>4G LTE 理論最高速率：</span><select class="input-ctrl" id="g4"><option value="300">300 Mbps</option><option value="14">14.4 Mbps</option></select></div>
-      <div class="card-row"><span>5G 理論最高速率與特色：</span><select class="input-ctrl" id="g5"><option value="10">10 Gbps（實現物聯網）</option><option value="300">300 Mbps</option></select></div>
-      <button class="btn btn-primary" id="ok9b">完成通訊塔升級</button>
-    `, (mb) => mb.querySelector("#ok9b").onclick = () => {
-      if (mb.querySelector("#g4").value==="300" && mb.querySelector("#g5").value==="10") {
-        markSolved(9); sfx.ok(); addNote("【行動通訊】2G=9.6Kbps、3G=2Mbps、4G=300Mbps、5G=10Gbps(物聯網)。"); closeModal(); renderHotspots(9);
-      } else { sfx.err(); toast("速率配對錯誤！", "err"); }
-    });
-  }
-
-  function puzzleS10a() {
-    openModal("🛰️ S10 Mesh Wi-Fi 與 Ch.12 情境素養終極考驗", `
-      <div class="card-row"><span>Q1. 台北大雄傳資料給屏東靜香，至少需哪 2 項裝置？</span><select class="input-ctrl" id="s10q1"><option value="a">路由器 (router) 和數據機 (modem)</option><option value="b">交換器和集線器</option></select></div>
-      <div class="card-row"><span>Q2. 下列無線網路敘述何者錯誤？</span><select class="input-ctrl" id="s10q2"><option value="a">802.11 基地台傳輸距離僅 1 公尺</option><option value="b">4G LTE 涵蓋範圍大於 Wi-Fi</option></select></div>
-      <div class="card-row"><span>Q3. 何者不屬於「無線傳輸媒介」？</span><select class="input-ctrl" id="s10q3"><option value="a">光纖</option><option value="b">微波</option></select></div>
-      <button class="btn btn-primary" id="ok10a">提交素養驗證</button>
-    `, (mb) => mb.querySelector("#ok10a").onclick = () => {
-      if (mb.querySelector("#s10q1").value==="a" && mb.querySelector("#s10q2").value==="a" && mb.querySelector("#s10q3").value==="a") {
-        state.flags.s10a = true; saveState(); sfx.ok(); toast("終極素養 3 題全數通過！請輸入四重逃生鎖！", "ok"); closeModal(); renderHotspots(10);
-      } else { sfx.err(); toast("有題目答錯，請再確認！", "err"); }
-    });
-  }
-
-  function puzzleS10b() {
-    if (state.escaped) return;
-    openModal("🔐 雙扇巨型氣密逃生門四重碎片鎖", `
-      <p>請輸入在 3 層樓探索取得的 4 枚核心記憶碎片：</p>
-      <div class="grid-2">
-        <input id="pf1" class="input-ctrl" placeholder="S3 碎片 (CAT8)" style="text-transform:uppercase;"/>
-        <input id="pf2" class="input-ctrl" placeholder="S4 碎片 (48)"/>
-        <input id="pf3" class="input-ctrl" placeholder="S6 碎片 (R8)" style="text-transform:uppercase;"/>
-        <input id="pf4" class="input-ctrl" placeholder="S9 碎片 (FTTH)" style="text-transform:uppercase;"/>
-      </div>
-      <button class="btn btn-primary" id="escGo" style="margin-top:12px;">開啟星際氣密逃生門！</button>
-    `, (mb) => mb.querySelector("#escGo").onclick = () => {
-      const ok = mb.querySelector("#pf1").value.trim().toUpperCase()==="CAT8"
-        && mb.querySelector("#pf2").value.trim()==="48"
-        && mb.querySelector("#pf3").value.trim().toUpperCase()==="R8"
-        && mb.querySelector("#pf4").value.trim().toUpperCase()==="FTTH";
-      if (ok) {
-        state.escaped = true; markSolved(10); sfx.win(); closeModal(); renderScene();
-        speak("恭喜成功逃出星際網路總機艦！獲得網路架構師電子通行證！");
-        setTimeout(() => {
-          const ts = new Date().toLocaleString("zh-TW");
-          const passText = `Sector 12 網路架構師電子通行證\n挑戰者：${state.playerName}\n耗時：${Math.floor(state.elapsedSec/60)}分${state.elapsedSec%60}秒\n提示次數：${state.hintsUsed}\n完成日期：${ts}`;
-          openModal("🎉 Sector 12 網路架構師電子通行證", `
-            <div style="border:2px solid var(--amber);border-radius:12px;padding:16px;background:linear-gradient(135deg,#071324,#0f293a);">
-              <h2 style="margin:0 0 8px;color:var(--amber);">LV.12 STARSHIP CLEARED</h2>
-              <p>姓名／班級／座號：<input id="nmIn" class="input-ctrl" value="${state.playerName}"/></p>
-              <p style="font-family:var(--mono);font-size:0.88rem;color:#a5f3fc;">通關時間：${Math.floor(state.elapsedSec/60)}分${state.elapsedSec%60}秒 ｜ 提示：${state.hintsUsed} 次 ｜ ${ts}</p>
-              <button class="btn btn-primary" id="printPass">🖨️ 列印 / 儲存 PDF 通行證</button>
-              <button class="btn btn-green" id="copyPass">📋 複製成績</button>
-            </div>
-          `, (m) => {
-            m.querySelector("#nmIn").oninput = e => { state.playerName = e.target.value; saveState(); };
-            m.querySelector("#printPass").onclick = () => window.print();
-            m.querySelector("#copyPass").onclick = () => {
-              const ta = document.createElement("textarea"); ta.value = passText; document.body.appendChild(ta); ta.select();
-              try { document.execCommand("copy"); toast("通行證文字已複製！", "ok"); } catch {} ta.remove();
-            };
-          });
-        }, 1200);
-      } else { sfx.err(); toast("四重碎片密碼錯誤！（CAT8 / 48 / R8 / FTTH）", "err"); }
-    });
-  }
-
-  /* =========================================================================
-   * Canvas 動態光影氛圍粒子層
-   * ========================================================================= */
-  const fxCtx = $("fxCanvas").getContext("2d");
-  let ft = 0;
-  function fxLoop() {
-    fxCtx.clearRect(0, 0, 1280, 720);
-    ft += 0.04;
-    const sc = SCENES[state.scene];
-    fxCtx.fillStyle = sc.accent;
-    for (let i = 0; i < 18; i++) {
-      const x = (i * 77 + ft * 18) % 1280;
-      const y = (i * 43 + Math.sin(ft + i) * 28 + 720) % 720;
-      fxCtx.globalAlpha = 0.16 + 0.18 * Math.sin(ft * 2 + i);
-      fxCtx.beginPath(); fxCtx.arc(x, y, 2.2, 0, Math.PI * 2); fxCtx.fill();
+  const slotsHtml = SCENE_ORDER.map(id => {
+    const s = SCENES[id];
+    const idb = state.idbUrls[id];
+    const repo = state.photoProbeCache[id];
+    let statusText = `<span style="color:#94a3b8;">🎨 尚未放置（顯示內建 SVG）</span>`;
+    let thumb = `<div>等待 ${CFG.prefix}_${id}.jpg</div>`;
+    if (idb) {
+      statusText = `<span style="color:#fde68a;">🖼️ 已暫存本機預覽圖</span>`;
+      thumb = `<img src="${idb}" alt="${id}"/>`;
+    } else if (repo && repo.status === 'ok') {
+      statusText = `<span style="color:#6ee7b7;">📷 已自動讀取 ${CFG.prefix}_${id}.${repo.ext}</span>`;
+      thumb = `<img src="${repo.url}" alt="${id}"/>`;
     }
-    fxCtx.globalAlpha = 1;
-    requestAnimationFrame(fxLoop);
-  }
-
-  /* 頂部功能按鈕綁定 */
-  $("modalClose").onclick = closeModal;
-  $("modalBg").onclick = e => { if (e.target === $("modalBg")) closeModal(); };
-  $("btnPhotos").onclick = openPhotoManager;
-  $("btnHsMode").onclick = () => {
-    state.hsMode = state.hsMode === "always" ? "hover" : (state.hsMode === "hover" ? "subtle" : "always");
-    saveState(); updateHeader();
-  };
-  $("btnAudio").onclick = () => { state.audioOn = !state.audioOn; if (state.audioOn) sfx.click(); saveState(); updateHeader(); };
-  $("btnSpeech").onclick = () => { state.speechOn = !state.speechOn; if (state.speechOn) speak(SCENES[state.scene].nar); saveState(); updateHeader(); };
-
-  $("btnMap").onclick = () => {
-    sfx.click();
-    const rb = (id) => {
-      const can = state.teacherMode || state.visited[id];
-      const cls = id===state.scene ? "here" : (state.solved[id] ? "solved" : "");
-      return `<button class="map-room ${cls}" data-go="${id}" ${can?'':'disabled'}><strong>S${id} ${SCENES[id].name}</strong><br/><span style="color:#94a3b8;font-size:0.7em;">${state.solved[id]?'✅ 已完成':(id===state.scene?'📍 你在此':'未探索')}</span></button>`;
-    };
-    openModal("🗺️ 3 層樓建築垂直剖面圖", `
-      <div class="floor-box"><strong>3F｜無線頻譜與星際接入層</strong><div class="floor-row">${rb(8)}${rb(10)}${rb(9)}</div></div>
-      <div class="floor-box"><strong>2F｜網路連結與封包核心層</strong><div class="floor-row">${rb(5)}${rb(6)}${rb(7)}</div></div>
-      <div class="floor-box"><strong>1F｜實體基礎與線材層</strong><div class="floor-row-4">${rb(1)}${rb(2)}${rb(3)}${rb(4)}</div></div>
-    `, (mb) => mb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { closeModal(); moveTo(Number(b.dataset.go), "n"); }));
-  };
-
-  $("btnNotes").onclick = () => {
-    sfx.click();
-    openModal("📓 Ch.12 線索筆記", state.notes.length ? state.notes.map(n=>`<p>• ${n}</p>`).join("") : `<p style="color:var(--dim);">尚未取得線索，快點擊房間內的機關吧！</p>`);
-  };
-
-  $("btnHint").onclick = () => {
-    sfx.click();
-    const list = HINTS[state.scene] || [];
-    const tier = Math.min(3, (state.hintTier[state.scene] || 0) + 1);
-    state.hintTier[state.scene] = tier; state.hintsUsed++; saveState();
-    openModal(`💡 S${state.scene} ${SCENES[state.scene].name} — 提示 (${tier}/3)`, list.slice(0, tier).map((h,i)=>`<p><strong>提示 ${i+1}：</strong>${h}</p>`).join(""));
-  };
-
-  $("btnTeacher").onclick = () => {
-    sfx.click();
-    openModal("⚙️ 教師模式控制台", `
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <button class="btn ${state.teacherMode?'btn-green':''}" id="tTog">${state.teacherMode?'✅ 教師解鎖：開啟':'切換：解鎖所有房間與電梯'}</button>
-        <button class="btn btn-amber" id="tAll">🎒 一鍵取得全部道具與碎片</button>
-        <button class="btn btn-red" id="tRes">↺ 重置本關存檔</button>
+    return `<div class="img-slot" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleSlotDrop(event,'${id}',this)">
+      <div class="img-slot-thumb">${thumb}</div>
+      <div class="img-slot-meta">
+        <strong>${id.toUpperCase()} · ${s.name}</strong><br>
+        建議檔名：<code class="inline">${CFG.prefix}_${id}.jpg</code><br>
+        ${statusText}
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">${Object.keys(SCENES).map(id=>`<button class="btn" data-tj="${id}">S${id}</button>`).join("")}</div>
-    `, (mb) => {
-      mb.querySelector("#tTog").onclick = () => { state.teacherMode = !state.teacherMode; saveState(); updateHeader(); renderBottomBar(); renderHotspots(state.scene); closeModal(); };
-      mb.querySelector("#tAll").onclick = () => { Object.keys(ITEMS).forEach(addItem); ["CAT8","48","R8","FTTH"].forEach(addFrag); state.flags.elevActive = true; renderHotspots(state.scene); closeModal(); };
-      mb.querySelector("#tRes").onclick = () => { localStorage.removeItem(STORE_KEY); state = DEFAULT_STATE(); updateHeader(); renderBottomBar(); renderScene(); closeModal(); toast("已重置 LV.12 存檔", "ok"); };
-      mb.querySelectorAll("[data-tj]").forEach(b => b.onclick = () => { closeModal(); moveTo(Number(b.dataset.tj), "n"); });
-    });
-  };
+      <div class="img-slot-actions">
+        <label class="btn btn-primary" style="cursor:pointer;">上傳預覽<input type="file" accept="image/*" style="display:none" onchange="handleSlotFile(this.files[0],'${id}')"/></label>
+        ${idb ? `<button class="btn btn-danger" onclick="removeLocalPhoto('${id}')">移除</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
 
-  /* 啟動遊戲 */
-  updateHeader(); renderBottomBar(); renderScene(); fxLoop();
-})();
+  openModal('🖼️ 實景圖片管理與自動讀取狀態', `
+    <div class="img-mgr-note">
+      <strong>自動讀取規則（全班 Vercel 部署專用）：</strong><br>
+      系統進入每個場景時，會自動偵測 <code class="inline">./images/${CFG.prefix}_s編號.{jpg, jpeg, png, webp}</code>；若偵測到圖片就會立刻覆蓋成實景背景，若尚未放圖則無縫顯示內建 SVG 建築插畫。<br>
+      ※ 下方「上傳預覽」僅儲存在您目前瀏覽器的 <strong>IndexedDB</strong>（方便事先看效果）；若要讓全班學生在 Vercel 都看到實景圖，請把改好小寫檔名的圖片上傳至 GitHub 的 <code class="inline">images/</code> 資料夾！
+    </div>
+    <div class="img-slot-grid">${slotsHtml}</div>
+  `, `<button class="btn btn-primary" onclick="rescanRepoPhotos()">🔄 重新掃描 ./images/</button><button class="btn" onclick="closeModal()">關閉</button>`);
+}
+
+async function rescanRepoPhotos() {
+  state.photoProbeCache = {}; state.probePromises = {};
+  await openImageManagerModal();
+  applySceneBackground(state.currentScene);
+  toast('已重新掃描 ./images/ 資料夾');
+}
+
+async function handleSlotFile(file, sceneId) {
+  if (!file) return;
+  await idbPut(sceneId, file);
+  if (state.idbUrls[sceneId]) URL.revokeObjectURL(state.idbUrls[sceneId]);
+  state.idbUrls[sceneId] = URL.createObjectURL(file);
+  state.modePreferPhoto = true;
+  saveState();
+  await openImageManagerModal();
+  if (state.currentScene === sceneId) applySceneBackground(sceneId);
+  toast(`✅ 已載入 ${sceneId.toUpperCase()} 本機預覽圖`);
+}
+
+function handleSlotDrop(ev, sceneId, el) {
+  ev.preventDefault();
+  el.classList.remove('dragover');
+  const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if (file) handleSlotFile(file, sceneId);
+}
+
+async function removeLocalPhoto(sceneId) {
+  await idbDelete(sceneId);
+  if (state.idbUrls[sceneId]) { URL.revokeObjectURL(state.idbUrls[sceneId]); delete state.idbUrls[sceneId]; }
+  await openImageManagerModal();
+  if (state.currentScene === sceneId) applySceneBackground(sceneId);
+  toast(`已移除 ${sceneId.toUpperCase()} 本機預覽圖`);
+}
+
+function toggleBgMode() {
+  state.modePreferPhoto = !state.modePreferPhoto;
+  saveState();
+  renderTopbar();
+  applySceneBackground(state.currentScene);
+  toast(state.modePreferPhoto ? '已切換：優先顯示實景圖片' : '已切換：僅顯示內建 SVG');
+}
+
+function toggleHotspots() {
+  state.subtleHotspots = !state.subtleHotspots;
+  renderTopbar();
+  renderHotspots();
+  toast(state.subtleHotspots ? '已淡化熱點標記（沉浸賞圖）' : '已恢復顯眼熱點標記');
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  saveState();
+  renderTopbar();
+}
+
+function showVictory() {
+  state.cleared = true;
+  state.completedAt = new Date().toISOString();
+  saveState();
+  sfx.victory();
+  const curtain = document.getElementById('airlockCurtain');
+  curtain.classList.add('open');
+  setTimeout(() => curtain.classList.add('slide'), 60);
+  setTimeout(() => {
+    curtain.classList.remove('open', 'slide');
+    const timeStr = new Date(state.completedAt).toLocaleString('zh-TW', { hour12: false });
+    openModal(`🎉 ${CFG.levelCode} 通關成功！`, `
+      <div class="pass-card">
+        <div class="muted">${CFG.seriesTitle}</div>
+        <h3>${CFG.passTitle}</h3>
+        <p>${CFG.victoryMsg}</p>
+        <div style="margin:10px 0;font-size:13px;">
+          已蒐集記憶碎片：<strong>${CFG.shardSlots.map(s => state.shards[s.key] || '-').join(' / ')}</strong><br>
+          解開謎題數：<strong>${Object.keys(state.solved).length} / ${CFG.totalPuzzles}</strong><br>
+          通關時間：<strong>${timeStr}</strong>
+        </div>
+        <div class="pass-stamp">VERIFIED · ${CFG.levelCode} CLEARED</div>
+      </div>
+    `, `<a class="btn btn-ok" href="./index.html?cleared=${CFG.prefix}">← 返回總控大廳（回傳通關狀態）</a><button class="btn" onclick="closeModal()">繼續留在場景自由探索</button>`);
+  }, 1150);
+}
+
+function startGame(resetToS1 = false) {
+  document.getElementById('introScreen').style.display = 'none';
+  sfx.move();
+  if (resetToS1) renderScene('s1', 'fade');
+  else renderScene(state.currentScene, 'fade');
+}
+
+function setFb(elId, ok, msg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.className = 'feedback ' + (ok ? 'ok' : 'bad');
+  el.innerHTML = msg;
+}
+
+/* ============================================================================
+ * 9. BOOTSTRAP
+ * ============================================================================ */
+window.addEventListener('DOMContentLoaded', async () => {
+  loadState();
+  await idbLoadAll();
+  renderTopbar();
+  renderScene(state.currentScene, 'fade');
+  fxLoop();
+  // Silently pre-probe all scenes in background so map status is ready
+  probeAllScenesSilent();
+});
+
+function openPuzzleModal(pid) {
+  if (pid === 'c12_srv') {
+    const srvs = [
+      ['存放可供瀏覽器讀取的網頁資料', 'web'],
+      ['提供電子郵件收發服務', 'mail'],
+      ['20 部以上電腦共用高速雷射印表機', 'print'],
+      ['暫存瀏覽過的網頁資料以加快速度', 'proxy'],
+      ['提供檔案存取空間', 'file'],
+      ['存放可供使用者查詢存取的資料', 'db']
+    ];
+    openModal('🖥️ 表 12-1 六大伺服器功能配對', `
+      <div class="puz-box">${srvs.map((s,i) => `
+        <div class="puz-row"><span>${i+1}. ${s[0]}</span>
+          <select id="sv_${i}" class="puz-select"><option value="">選擇伺服器</option>
+            <option value="web">網站（Web）伺服器</option><option value="mail">郵件（Mail）伺服器</option>
+            <option value="print">列印（Print）伺服器</option><option value="proxy">代理（Proxy）伺服器</option>
+            <option value="file">檔案（File）伺服器</option><option value="db">資料庫（Database）伺服器</option>
+          </select></div>`).join('')}
+      </div><div id="fb_12_1" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Srv()">驗證配置</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_cat') {
+    openModal('🧵 雙絞線 UTP/STP 與 Cat 等級鎖', `
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 比 UTP 多一層金屬遮蔽物、抗干擾較佳的是？</span>
+          <select id="ct1" class="puz-select"><option value="">選擇</option><option value="utp">UTP 無遮蔽式</option><option value="stp">STP 遮蔽式</option></select></div>
+        <div class="puz-row"><span>2. 一般網路用雙絞線內部有幾對（幾芯）銅線？</span>
+          <select id="ct2" class="puz-select"><option value="">選擇</option><option value="2">2 對（4 芯）</option><option value="4">4 對（8 芯）</option></select></div>
+        <div class="puz-row"><span>3. 表 12-2 支援 25 或 40 Gbps 理論速度的最高等級（填英文+數字）？</span>
+          <input id="ct3" class="puz-input" placeholder="例如：CAT6" maxlength="6"/></div>
+      </div><div id="fb_12_2" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Cat()">檢驗線材</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_wireless') {
+    openModal('📶 電磁波頻譜與無線媒介校準台', `
+      <div class="puz-box">
+        <div class="puz-row"><span>1. GPS 衛星定位與 SNG 新聞轉播使用哪種無線媒介？</span>
+          <select id="wl1" class="puz-select"><option value="">選擇</option><option value="ir">紅外線</option><option value="mw">微波</option><option value="rf">無線電波</option></select></div>
+        <div class="puz-row"><span>2. 紅外線傳輸距離約 1 公尺，且偏離角度不得超過？</span>
+          <select id="wl2" class="puz-select"><option value="">選擇</option><option value="15">15 度</option><option value="90">90 度</option><option value="180">180 度</option></select></div>
+        <div class="puz-row"><span>3. 電磁波「波長越長」代表頻率越＿＿、越＿＿受障礙物干擾？</span>
+          <select id="wl3" class="puz-select"><option value="">選擇</option><option value="ok">越低、越不易</option><option value="no">越高、越容易</option></select></div>
+      </div><div id="fb_12_3" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Wl()">校準頻譜</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_fiber') {
+    openModal('🔬 有線傳輸媒介與接頭配對盤', `
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 雙絞線使用的標準接頭？</span>
+          <select id="fb1" class="puz-select"><option value="">選擇</option><option value="rj45">RJ-45</option><option value="bnc">BNC</option><option value="st">ST</option></select></div>
+        <div class="puz-row"><span>2. 同軸電纜使用的接頭？</span>
+          <select id="fb2" class="puz-select"><option value="">選擇</option><option value="rj45">RJ-45</option><option value="bnc">BNC</option><option value="st">ST</option></select></div>
+        <div class="puz-row"><span>3. 光纖纜線（課本圖 12-6）示範的接頭？</span>
+          <select id="fb3" class="puz-select"><option value="">選擇</option><option value="rj45">RJ-45</option><option value="bnc">BNC</option><option value="st">ST</option></select></div>
+        <div class="puz-row"><span>4. 傳輸速度「由快到慢」排列正確的是？</span>
+          <select id="fb4" class="puz-select"><option value="">選擇</option><option value="ok">光纖 ＞ 雙絞線 ＞ 同軸電纜</option><option value="no">同軸電纜 ＞ 雙絞線 ＞ 光纖</option></select></div>
+      </div><div id="fb_12_4" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Fib()">通過檢驗</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_mac') {
+    openModal('🪪 MAC 實體位址解密終端', `
+      <p class="muted">範例：<code class="inline">40-8D-5C-19-D6-47</code>（每張網路卡皆獨一無二）</p>
+      <div class="puz-box">
+        <div class="puz-row"><span>1. MAC 位址由幾組數字組成？以幾進位表示？</span>
+          <select id="mc1" class="puz-select"><option value="">選擇</option><option value="ok">6 組、16 進位（00～FF）</option><option value="no">4 組、10 進位（0～255）</option></select></div>
+        <div class="puz-row"><span>2. 下列哪項敘述<strong>錯誤</strong>？</span>
+          <select id="mc2" class="puz-select"><option value="">選擇</option><option value="a">交換器依目的 MAC 傳送封包</option><option value="b">路由器是根據 MAC 位址選擇路徑</option></select></div>
+        <div class="puz-row"><span>3. MAC 位址總長度是多少個<strong>位元（bits）</strong>？（填數字）</span>
+          <input id="mc3" class="puz-input" placeholder="6 Bytes × 8 bits"/></div>
+      </div><div id="fb_12_5" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Mac()">驗證位址</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_router') {
+    openModal('🗺️ 核心交換器與路由表控制台', `
+      <table class="table-mini"><tr><th>目的網路</th><th>路徑選擇（下一跳）</th></tr>
+        <tr><td>Y 網路</td><td>R7</td></tr>
+        <tr><td>Z 網路</td><td><strong style="color:#fde68a;">??</strong></td></tr></table>
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 交換器（Switch）與早期集線器（Hub）的差別？</span>
+          <select id="rt1" class="puz-select"><option value="">選擇</option><option value="ok">同時允許 2 對以上連接埠交換訊息，較少碰撞</option><option value="no">同時只允許 1 對交換，碰撞機率更高</option></select></div>
+        <div class="puz-row"><span>2. 依課本圖 12-17，前往「Z 網路」應轉送至哪台路由器（填代號）？</span>
+          <input id="rt2" class="puz-input" placeholder="例如：R1" maxlength="4"/></div>
+      </div><div id="fb_12_6" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Rt()">套用路由表</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_dev') {
+    const ds = [
+      ['數位訊號與類比訊號轉換', 'modem'],
+      ['增強衰減訊號、延伸傳輸距離', 'rep'],
+      ['連接兩區網並過濾封包減少干擾', 'bridge'],
+      ['讓多台電腦共用同 1 個 IP 上網', 'ipshare'],
+      ['連接「不同通訊協定」的網路', 'gw']
+    ];
+    openModal('🔁 網路連結裝置與 NOS 分類盤', `
+      <div class="puz-box">${ds.map((d,i) => `
+        <div class="puz-row"><span>${i+1}. ${d[0]}</span>
+          <select id="dv_${i}" class="puz-select"><option value="">選擇裝置</option>
+            <option value="modem">數據機（Modem）</option><option value="rep">中繼器（Repeater）</option>
+            <option value="bridge">橋接器（Bridge）</option><option value="ipshare">IP 分享器</option>
+            <option value="gw">閘道器（Gateway）</option>
+          </select></div>`).join('')}
+        <div class="puz-row"><span>6. 常見的網路作業系統（NOS）不包含下列哪個？</span>
+          <select id="dv_nos" class="puz-select"><option value="">選擇</option><option value="win">Windows Server / Linux / UNIX</option><option value="br">瀏覽器（Browser）</option></select></div>
+      </div><div id="fb_12_7" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Dev()">完成分類</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_wired') {
+    openModal('🌐 有線上網：ADSL / 光纖 / 專線檢核盤', `
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 下列哪項 ADSL 「下載 / 上傳」頻寬標示<strong>不合理</strong>？</span>
+          <select id="wd1" class="puz-select"><option value="">選擇</option><option value="a">1.5 Mbps / 8 Mbps（上傳快於下載）</option><option value="b">8 Mbps / 896 Kbps</option><option value="c">24 Mbps / 3.5 Mbps</option></select></div>
+        <div class="puz-row"><span>2. 固定專線速度快、品質穩但昂貴，哪個屬專線？</span>
+          <select id="wd2" class="puz-select"><option value="">選擇</option><option value="adsl">ADSL</option><option value="t3">T3（44.736 Mbps）</option><option value="4g">4G LTE</option></select></div>
+        <div class="puz-row"><span>3. 「光纖到府（Fiber To The Home）」英文縮寫（4 碼）？</span>
+          <input id="wd3" class="puz-input" placeholder="F___" maxlength="6"/></div>
+      </div><div id="fb_12_8" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk12Wd()">驗證接入規格</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_5g') {
+    openModal('📱 2G → 5G 行動通訊與無線技術校準盤', `
+      <div class="puz-box">
+        <div class="puz-row"><span>1. 可實現「物聯網」目標、最高理論達 10 Gbps 的世代？</span>
+          <select id="g5_1" class="puz-select"><option value="">選擇</option><option value="3g">3G</option><option value="4g">4G LTE</option><option value="5g">5G</option></select></div>
+        <div class="puz-row"><span>2. 下列哪一項與「無線傳輸技術」<strong>沒有直接關係</strong>？</span>
+          <select id="g5_2" class="puz-select"><option value="">選擇</option><option value="wifi">IEEE 802.11（Wi-Fi）</option><option value="ftth">FTTH（光纖到府）</option><option value="lte">LTE</option></select></div>
+        <div class="puz-row"><span>3. 公共場所（機場、咖啡店）提供 Wi-Fi 上網的地點俗稱？</span>
+          <select id="g5_3" class="puz-select"><option value="">選擇</option><option value="hot">熱點（Hotspot）</option><option value="cold">冷點</option></select></div>
+      </div><div id="fb_12_9" class="feedback"></div>
+    `, `<button class="btn btn-primary" onclick="chk125g()">校準無線網路</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  } else if (pid === 'c12_final') {
+    openModal('🔐 總機艦最終氣密逃生門（雙階段解鎖）', `
+      <p><strong>第一階段：綜合素養 3 連問</strong></p>
+      <div class="puz-box">
+        <div class="puz-row"><span>Q1. 台北大雄傳資料給屏東靜香，至少需透過哪 2 項連結裝置？</span>
+          <select id="f12_1" class="puz-select"><option value="">選擇</option><option value="ok">路由器（Router）＋數據機（Modem）</option><option value="no">集線器（Hub）＋中繼器（Repeater）</option></select></div>
+        <div class="puz-row"><span>Q2. 小老師筆記哪項敘述<strong>錯誤</strong>？</span>
+          <select id="f12_2" class="puz-select"><option value="">選擇</option><option value="a">光纖傳輸速度比雙絞線快</option><option value="b">微波是一種有線的傳輸媒介</option><option value="c">同軸電纜可用於有線電視系統</option></select></div>
+        <div class="puz-row"><span>Q3. 下列哪個<strong>不屬於</strong>無線傳輸媒介？</span>
+          <select id="f12_3" class="puz-select"><option value="">選擇</option><option value="fib">光纖</option><option value="mw">微波</option><option value="ir">紅外線</option></select></div>
+      </div>
+      <p style="margin-top:12px;"><strong>第二階段：四重記憶碎片拼裝鎖</strong></p>
+      <div class="puz-box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;">
+        <div><span class="muted">碎片①（S2）</span><input id="f12s1" class="puz-input" value="${state.shards.s_cat||''}" placeholder="CAT_"/></div>
+        <div><span class="muted">碎片②（S5）</span><input id="f12s2" class="puz-input" value="${state.shards.s_mac||''}" placeholder="__"/></div>
+        <div><span class="muted">碎片③（S6）</span><input id="f12s3" class="puz-input" value="${state.shards.s_rt||''}" placeholder="R_"/></div>
+        <div><span class="muted">碎片④（S8）</span><input id="f12s4" class="puz-input" value="${state.shards.s_ftth||''}" placeholder="F___"/></div>
+      </div>
+      <div id="fb_12_f" class="feedback"></div>
+    `, `<button class="btn btn-gold" onclick="chk12Final()">🚀 開啟總機艦逃生門</button><button class="btn" onclick="closeModal()">關閉</button>`);
+  }
+}
+
+function chk12Srv() {
+  const exp = ['web','mail','print','proxy','file','db'];
+  if (exp.every((v,i)=>document.getElementById('sv_'+i).value===v)) { sfx.ok(); markSolved('c12_srv'); setFb('fb_12_1', true, '✅ 六大伺服器分工完全正確！'); }
+  else { sfx.bad(); setFb('fb_12_1', false, '❌ 有誤！提醒：Proxy 暫存網頁加速；Print 共用印表機。'); }
+}
+function chk12Cat() {
+  const ok = document.getElementById('ct1').value==='stp' && document.getElementById('ct2').value==='4' && document.getElementById('ct3').value.trim().toUpperCase()==='CAT8';
+  if (ok) { sfx.ok(); markSolved('c12_cat'); grantShard('s_cat', 'CAT8', '25/40 Gbps 最高等級'); setFb('fb_12_2', true, '✅ 正確！取得碎片①：<strong>CAT8</strong>'); }
+  else { sfx.bad(); setFb('fb_12_2', false, '❌ 提示：STP 有金屬遮蔽、4 對（8 芯）、最高等級 CAT8。'); }
+}
+function chk12Wl() {
+  const ok = document.getElementById('wl1').value==='mw' && document.getElementById('wl2').value==='15' && document.getElementById('wl3').value==='ok';
+  if (ok) { sfx.ok(); markSolved('c12_wireless'); setFb('fb_12_3', true, '✅ 無線媒介與電磁波規律校準完成！'); }
+  else { sfx.bad(); setFb('fb_12_3', false, '❌ 提示：GPS/SNG＝微波、紅外線≦15°、波長越長頻率越低越不易受干擾。'); }
+}
+function chk12Fib() {
+  const ok = document.getElementById('fb1').value==='rj45' && document.getElementById('fb2').value==='bnc' && document.getElementById('fb3').value==='st' && document.getElementById('fb4').value==='ok';
+  if (ok) { sfx.ok(); markSolved('c12_fiber'); setFb('fb_12_4', true, '✅ 接頭與速率排序全數正確！可搭電梯往 2F。'); }
+  else { sfx.bad(); setFb('fb_12_4', false, '❌ 提示：雙絞線 RJ-45、同軸 BNC、光纖 ST；光纖＞雙絞線＞同軸。'); }
+}
+function chk12Mac() {
+  const ok = document.getElementById('mc1').value==='ok' && document.getElementById('mc2').value==='b' && document.getElementById('mc3').value.trim()==='48';
+  if (ok) { sfx.ok(); markSolved('c12_mac'); grantShard('s_mac', '48', 'MAC 實體位址 48 bits'); setFb('fb_12_5', true, '✅ 解密成功！取得碎片②：<strong>48</strong>'); }
+  else { sfx.bad(); setFb('fb_12_5', false, '❌ 提示：6組16進位＝48 bits；路由器看的是 IP 位址不是 MAC。'); }
+}
+function chk12Rt() {
+  const ok = document.getElementById('rt1').value==='ok' && document.getElementById('rt2').value.trim().toUpperCase()==='R8';
+  if (ok) { sfx.ok(); markSolved('c12_router'); grantShard('s_rt', 'R8', '圖 12-17 Z 網路路由表'); setFb('fb_12_6', true, '✅ 路由表套用成功！取得碎片③：<strong>R8</strong>'); }
+  else { sfx.bad(); setFb('fb_12_6', false, '❌ 提示：交換器允許多對同時傳輸；Z 網路轉送至 R8。'); }
+}
+function chk12Dev() {
+  const exp = ['modem','rep','bridge','ipshare','gw'];
+  const ok = exp.every((v,i)=>document.getElementById('dv_'+i).value===v) && document.getElementById('dv_nos').value==='br';
+  if (ok) { sfx.ok(); markSolved('c12_dev'); setFb('fb_12_7', true, '✅ 網路連結裝置與 NOS 分類完全正確！'); }
+  else { sfx.bad(); setFb('fb_12_7', false, '❌ 再確認：橋接器過濾封包、閘道器轉協定、瀏覽器屬應用軟體非 NOS。'); }
+}
+function chk12Wd() {
+  const ok = document.getElementById('wd1').value==='a' && document.getElementById('wd2').value==='t3' && document.getElementById('wd3').value.trim().toUpperCase()==='FTTH';
+  if (ok) { sfx.ok(); markSolved('c12_wired'); grantShard('s_ftth', 'FTTH', '光纖到府'); setFb('fb_12_8', true, '✅ 正確！取得碎片④：<strong>FTTH</strong>'); }
+  else { sfx.bad(); setFb('fb_12_8', false, '❌ 提示：ADSL 下載＞上傳；專線為 T3；光纖到府＝FTTH。'); }
+}
+function chk125g() {
+  const ok = document.getElementById('g5_1').value==='5g' && document.getElementById('g5_2').value==='ftth' && document.getElementById('g5_3').value==='hot';
+  if (ok) { sfx.ok(); markSolved('c12_5g'); setFb('fb_12_9', true, '✅ 無線與行動通訊世代校準完成！'); }
+  else { sfx.bad(); setFb('fb_12_9', false, '❌ 提示：5G 實現物聯網；FTTH 為有線光纖；公共 Wi-Fi 地點稱熱點。'); }
+}
+function chk12Final() {
+  const qOk = document.getElementById('f12_1').value==='ok' && document.getElementById('f12_2').value==='b' && document.getElementById('f12_3').value==='fib';
+  const sOk = document.getElementById('f12s1').value.trim().toUpperCase()==='CAT8'
+           && document.getElementById('f12s2').value.trim()==='48'
+           && document.getElementById('f12s3').value.trim().toUpperCase()==='R8'
+           && document.getElementById('f12s4').value.trim().toUpperCase()==='FTTH';
+  if (qOk && sOk) { sfx.ok(); markSolved('c12_final'); closeModal(); showVictory(); }
+  else { sfx.bad(); setFb('fb_12_f', false, '❌ 檢核未通過！請確認素養 3 題與四枚碎片（CAT8 / 48 / R8 / FTTH）。'); }
+}
+
 </script>
 </body>
 </html>
