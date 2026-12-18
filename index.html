@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>數位方舟：15重核心解鎖 — LV.01 數位科技的概念（10大互動場景）</title>
+<title>LV.12 電腦網路的組成 — 星際網路總機艦</title>
 <style>
   :root {
-    --bg: #050c18;
-    --panel: rgba(11, 22, 38, 0.94);
-    --panel-solid: #0b1626;
-    --border: rgba(34, 211, 238, 0.3);
-    --cyan: #22d3ee;
-    --amber: #f59e0b;
-    --green: #10b981;
-    --red: #f43f5e;
+    --bg: #07111e;
+    --panel: rgba(9, 20, 36, 0.94);
+    --border: rgba(0, 229, 255, 0.34);
+    --cyan: #00e5ff;
+    --amber: #f5b942;
+    --green: #34d399;
+    --red: #fb7185;
+    --purple: #c084fc;
     --text: #e2e8f0;
-    --text-dim: #94a3b8;
+    --dim: #94a3b8;
     --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
     --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
   }
@@ -23,374 +23,304 @@
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
     background: var(--bg); color: var(--text);
-    font-family: var(--sans);
-    overflow: hidden;
-    user-select: none;
+    font-family: var(--sans); overflow: hidden; user-select: none;
   }
   button, input, select { font-family: inherit; color: inherit; }
   button { cursor: pointer; }
-
-  /* 整體版面：頂部列 + 中央滿版 16:9 場景 + 底部常駐道具欄 */
-  .app-shell {
-    display: flex; flex-direction: column;
-    width: 100vw; height: 100vh;
-    overflow: hidden;
-  }
-
-  /* 頂部工具列 */
-  .topbar {
-    flex: 0 0 auto;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 8px 12px;
-    background: rgba(6, 13, 25, 0.96);
-    border-bottom: 1px solid var(--border);
-    z-index: 40;
-  }
-  .tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .brand {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-weight: 800; font-size: 0.95rem; color: var(--cyan); letter-spacing: 0.03em;
-  }
-  .brand-dot {
-    width: 9px; height: 9px; border-radius: 50%; background: var(--cyan);
-    box-shadow: 0 0 10px var(--cyan);
-  }
-  .room-badge {
-    font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(34, 211, 238, 0.14); border: 1px solid var(--border); color: #a5f3fc;
-  }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    background: #10223a; border: 1px solid rgba(148,163,184,0.28);
-    color: var(--text); padding: 6px 10px; border-radius: 8px;
-    font-size: 0.82rem; font-weight: 600;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-  .btn:hover:not(:disabled) { border-color: var(--cyan); background: #163052; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn.active { border-color: var(--cyan); background: rgba(34,211,238,0.18); color: #a5f3fc; }
-  .btn-primary {
-    background: linear-gradient(135deg, #0891b2, #22d3ee); color: #03121e;
-    border-color: transparent; font-weight: 800;
-  }
-  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #06b6d4, #67e8f9); }
-  .btn-amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
-  .btn-green { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
-  .btn-red { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.5); color: #fda4af; }
-
-  /* 中央滿版 16:9 場景舞台 */
-  .stage-wrap {
-    flex: 1 1 auto;
-    position: relative;
-    display: flex; align-items: center; justify-content: center;
-    background: #030710;
-    overflow: hidden;
-  }
-  .scene-frame {
-    position: relative;
-    width: 100%; height: 100%;
-    max-width: 177.78vh;
-    max-height: 56.25vw;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
-    overflow: hidden;
-    transition: opacity 0.25s ease;
-  }
-  .scene-frame.fading { opacity: 0; }
-  .scene-frame svg {
-    width: 100%; height: 100%; display: block;
-  }
-
-  /* 場景左右走動箭頭 */
-  .nav-arrow {
-    position: absolute; top: 50%; transform: translateY(-50%);
-    z-index: 25;
-    width: 48px; height: 96px;
-    border-radius: 12px;
-    border: 1px solid rgba(34,211,238,0.4);
-    background: rgba(6, 13, 25, 0.58);
-    backdrop-filter: blur(6px);
-    color: #e0f2fe;
-    font-size: 1.7rem; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.18s ease;
-  }
-  .nav-arrow:hover:not(:disabled) {
-    background: rgba(34, 211, 238, 0.28);
-    border-color: var(--cyan);
-    box-shadow: 0 0 20px rgba(34,211,238,0.45);
-  }
-  .nav-arrow:disabled { opacity: 0.18; cursor: not-allowed; }
-  .nav-arrow.left { left: 10px; }
-  .nav-arrow.right { right: 10px; }
-
-  /* 場景標題浮動標籤 */
-  .scene-hud-label {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 20; pointer-events: none;
-    background: rgba(5, 12, 24, 0.72);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(34,211,238,0.32);
-    border-radius: 999px;
-    padding: 4px 16px;
-    font-size: 0.86rem; font-weight: 700; color: #f1f5f9;
-    white-space: nowrap;
-  }
-
-  /* 懸停熱區標籤 Tooltip */
-  .hotspot-tip {
-    position: fixed; z-index: 70; pointer-events: none;
-    background: rgba(5, 12, 24, 0.94);
-    border: 1px solid var(--cyan);
-    color: #a5f3fc;
-    padding: 5px 10px; border-radius: 8px;
-    font-size: 0.82rem; font-weight: 700;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-    transform: translate(-50%, -125%);
-    white-space: nowrap;
-  }
-
-  /* SVG 熱區互動樣式 */
-  .hs {
-    cursor: pointer;
-    transition: filter 0.16s ease, opacity 0.16s ease;
-  }
-  .hs:hover {
-    filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.95)) brightness(1.12);
-  }
-  .hs.done-glow { filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.7)); }
-
-  /* MR 混合實境 5 秒掃描覆蓋層 */
-  .mr-overlay {
-    position: absolute; inset: 0; z-index: 30; pointer-events: none;
-    background:
-      linear-gradient(rgba(34,211,238,0.16) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(34,211,238,0.16) 1px, transparent 1px),
-      radial-gradient(circle at center, rgba(34,211,238,0.08), rgba(0,40,70,0.42));
-    background-size: 36px 36px, 36px 36px, 100% 100%;
-    border: 3px solid rgba(34, 211, 238, 0.8);
-    box-shadow: inset 0 0 60px rgba(34, 211, 238, 0.35);
-    animation: mrPulse 0.6s infinite alternate;
-  }
-  .mr-banner {
-    position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
-    background: rgba(6, 78, 99, 0.9); border: 1px solid #67e8f9;
-    color: #e0f2fe; padding: 6px 16px; border-radius: 999px;
-    font-family: var(--mono); font-size: 0.86rem; font-weight: 800;
-  }
-  @keyframes mrPulse { from { opacity: 0.78; } to { opacity: 1; } }
-
-  /* 底部常駐道具欄 */
-  .inv-bar {
-    flex: 0 0 auto;
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 12px;
-    background: rgba(6, 13, 25, 0.97);
-    border-top: 1px solid var(--border);
-    overflow-x: auto;
-    z-index: 40;
-  }
-  .inv-title {
-    font-size: 0.78rem; font-weight: 800; color: var(--amber);
-    writing-mode: horizontal-tb; white-space: nowrap;
-    padding-right: 8px; border-right: 1px solid rgba(148,163,184,0.25);
-  }
-  .inv-slots {
-    display: flex; align-items: center; gap: 8px; flex: 1 1 auto;
-  }
-  .inv-slot {
-    min-width: 112px; height: 48px;
-    padding: 4px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(148,163,184,0.24);
-    background: rgba(15, 29, 50, 0.85);
-    display: flex; align-items: center; gap: 7px;
-    font-size: 0.8rem; font-weight: 700;
-    color: var(--text-dim);
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-  .inv-slot.has-item {
-    color: var(--text); border-color: rgba(34,211,238,0.45);
-    background: rgba(14, 42, 68, 0.9);
-  }
-  .inv-slot.selected {
-    border-color: var(--amber);
-    background: rgba(245,158,11,0.22);
-    color: #fef3c7;
-    box-shadow: 0 0 14px rgba(245,158,11,0.45);
-    transform: translateY(-2px);
-  }
-  .frag-bar {
-    display: flex; align-items: center; gap: 5px;
-    padding-left: 8px; border-left: 1px solid rgba(148,163,184,0.25);
-  }
-  .frag-pill {
-    font-family: var(--mono); font-size: 0.76rem; font-weight: 800;
-    padding: 4px 8px; border-radius: 6px;
-    background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.25);
-    color: #475569;
-  }
-  .frag-pill.got {
-    background: rgba(245,158,11,0.18); border-color: var(--amber); color: #fcd34d;
-  }
-
-  /* 彈窗 Modal */
-  .modal-bg {
-    position: fixed; inset: 0; z-index: 80;
-    background: rgba(2, 7, 16, 0.78);
-    backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center;
-    padding: 14px;
-  }
-  .modal {
-    width: 100%; max-width: 720px; max-height: 88vh;
-    background: var(--panel-solid);
-    border: 1px solid var(--cyan);
-    border-radius: 14px;
-    display: flex; flex-direction: column;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
-    overflow: hidden;
-    user-select: text;
-  }
-  .modal-head {
-    padding: 12px 16px;
-    border-bottom: 1px solid rgba(148,163,184,0.22);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .modal-head h3 { margin: 0; font-size: 1.05rem; color: var(--cyan); }
-  .modal-body { padding: 16px; overflow-y: auto; line-height: 1.6; }
-
   .hidden { display: none !important; }
 
-  /* 互動控制項 */
+  .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; overflow: hidden; }
+
+  /* HUD 頂部欄 */
+  .topbar {
+    flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px; padding: 6px 12px;
+    background: rgba(5, 13, 25, 0.96); border-bottom: 1px solid var(--border); z-index: 40;
+  }
+  .tb-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 7px; font-weight: 900; font-size: 0.92rem; color: var(--cyan); }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .pill {
+    font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(0, 229, 255, 0.12); border: 1px solid var(--border); color: #cffafe; white-space: nowrap;
+  }
+  .pill-amber { background: rgba(245, 185, 66, 0.14); border-color: rgba(245, 185, 66, 0.5); color: #fde68a; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 34px; padding: 4px 10px; border-radius: 8px;
+    background: #0f213a; border: 1px solid rgba(148, 163, 184, 0.32);
+    font-size: 0.78rem; font-weight: 700; white-space: nowrap; transition: all 0.14s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--cyan); background: #163254; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.2); color: #a5f3fc; }
+  .btn-primary { background: linear-gradient(135deg, #0891b2, #00e5ff); color: #03121e; border-color: transparent; font-weight: 800; }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #06b6d4, #67e8f9); }
+  .btn-amber { background: rgba(245, 185, 66, 0.16); border-color: rgba(245, 185, 66, 0.55); color: #fde68a; }
+  .btn-green { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+  .btn-red { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
+
+  /* 16:9 雙層實景舞台 */
+  .stage-wrap {
+    flex: 1 1 auto; position: relative; display: flex; align-items: center; justify-content: center;
+    background: #030812; overflow: hidden; padding: 6px;
+  }
+  .scene-frame {
+    position: relative; width: 100%; max-width: 1280px; aspect-ratio: 16 / 9;
+    max-height: 100%; overflow: hidden; border-radius: 12px;
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    box-shadow: 0 0 60px rgba(0,0,0,0.9); background: #07111e;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  }
+  .tr-out-w { transform: translateX(48px); opacity: 0; }
+  .tr-out-e { transform: translateX(-48px); opacity: 0; }
+  .tr-out-n { transform: scale(1.06); opacity: 0; }
+  .tr-out-s { transform: scale(0.94); opacity: 0; }
+
+  /* Layer 1: 實景圖片層 */
+  .photo-layer {
+    position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #040a14;
+  }
+  .photo-layer img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    animation: kenBurns 18s ease-in-out infinite alternate;
+  }
+  .photo-vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.06) 45%, rgba(3,8,18,0.68) 100%);
+  }
+  @keyframes kenBurns { from { transform: scale(1); } to { transform: scale(1.055) translate(-0.8%, -0.5%); } }
+
+  /* Layer 2: SVG 建築備援層 */
+  .svg-layer { position: absolute; inset: 0; z-index: 1; }
+  .svg-layer svg { width: 100%; height: 100%; display: block; }
+
+  /* Layer 3: Canvas 氛圍特效層 */
+  .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+  /* Layer 4: 互動熱點覆蓋層 */
+  .hs-layer { position: absolute; inset: 0; z-index: 18; pointer-events: none; }
+  .hs-node {
+    position: absolute; pointer-events: auto; cursor: pointer;
+    transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 8px 13px; border-radius: 12px;
+    background: rgba(7, 17, 30, 0.72); backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(0, 229, 255, 0.65);
+    color: #f1f5f9; font-size: clamp(0.72rem, 1.05vw, 0.88rem); font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55), 0 0 14px rgba(0, 229, 255, 0.25);
+    transition: all 0.16s ease; white-space: nowrap;
+  }
+  .hs-node:hover {
+    border-color: var(--amber); background: rgba(15, 32, 54, 0.92);
+    transform: translate(-50%, -54%) scale(1.05);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.68), 0 0 22px rgba(245, 185, 66, 0.45);
+  }
+  .hs-node.solved { border-color: rgba(52, 211, 153, 0.85); box-shadow: 0 0 14px rgba(52, 211, 153, 0.35); }
+  .hs-node.locked { border-color: rgba(251, 113, 133, 0.85); }
+  .hs-node .hs-sub { font-size: 0.7em; color: #94a3b8; font-weight: 600; }
+  .hs-mode-hover .hs-node { opacity: 0.16; }
+  .hs-mode-hover .hs-node:hover { opacity: 1; }
+  .hs-mode-subtle .hs-node { opacity: 0.56; background: rgba(7, 17, 30, 0.46); }
+  .hs-mode-subtle .hs-node:hover { opacity: 1; background: rgba(7, 17, 30, 0.9); }
+
+  .scene-hud {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 22; pointer-events: none;
+    background: rgba(5, 13, 25, 0.8); backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 999px;
+    padding: 4px 16px; font-size: 0.82rem; font-weight: 800; color: #f8fafc; white-space: nowrap;
+  }
+
+  /* 電梯滾動遮罩 */
+  .elev-overlay {
+    position: absolute; inset: 0; z-index: 35; background: rgba(4, 10, 20, 0.94);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .elev-num { font-family: var(--mono); font-size: 5rem; font-weight: 900; color: var(--amber); text-shadow: 0 0 28px rgba(245, 185, 66, 0.75); }
+
+  /* 逃生門動畫層 */
+  .airlock-wrap {
+    position: absolute; inset: 0; z-index: 28; pointer-events: none; display: flex;
+  }
+  .airlock-door {
+    flex: 1; background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 3px solid var(--amber);
+    transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .airlock-open .al-left { transform: translateX(-100%); }
+  .airlock-open .al-right { transform: translateX(100%); }
+
+  /* 底部常駐導航與道具欄 */
+  .bottom-dock {
+    flex: 0 0 auto; display: flex; flex-direction: column;
+    background: rgba(5, 13, 25, 0.98); border-top: 1px solid var(--border); z-index: 40;
+  }
+  .dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; }
+  .exits-row { border-bottom: 1px solid rgba(148, 163, 184, 0.16); background: rgba(10, 24, 42, 0.95); }
+  .inv-row { overflow-x: auto; flex-wrap: nowrap; }
+  .dock-label { font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+  .inv-slots { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; }
+  .inv-chip {
+    display: inline-flex; align-items: center; gap: 5px; min-height: 32px;
+    padding: 4px 10px; border-radius: 9px;
+    background: rgba(15, 33, 58, 0.92); border: 1px solid rgba(0, 229, 255, 0.42);
+    font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+  }
+  .inv-chip.selected { border-color: var(--amber); background: rgba(245, 185, 66, 0.22); color: #fef3c7; }
+  .frag-group { display: flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid rgba(148, 163, 184, 0.22); white-space: nowrap; }
+  .frag-pill {
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 800;
+    padding: 3px 7px; border-radius: 5px;
+    background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.25); color: #475569;
+  }
+  .frag-pill.got { background: rgba(245, 185, 66, 0.2); border-color: var(--amber); color: #fde68a; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(2, 6, 15, 0.8); backdrop-filter: blur(7px);
+    display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal {
+    width: 100%; max-width: 840px; max-height: 90vh;
+    background: #091526; border: 1px solid var(--cyan); border-radius: 14px;
+    display: flex; flex-direction: column; overflow: hidden; user-select: text;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.86);
+  }
+  .modal-head {
+    padding: 12px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .modal-head h3 { margin: 0; font-size: 1.04rem; color: var(--cyan); }
+  .modal-body { padding: 16px; overflow-y: auto; line-height: 1.62; font-size: 0.9rem; }
+
   .input-ctrl {
-    background: #050d1a; border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 12px;
-    font-family: var(--mono); font-size: 1rem; color: var(--cyan);
-    outline: none; width: 100%; max-width: 220px;
+    background: #040b16; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-family: var(--mono); font-size: 0.92rem; color: #67e8f9; outline: none;
   }
-  .chip {
-    border: 1px solid var(--border); background: #132844;
-    color: var(--text); padding: 7px 12px; border-radius: 999px;
-    font-size: 0.85rem; font-weight: 600;
+  .card-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; background: #0e1e36; border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 9px; margin-bottom: 7px;
   }
-  .chip.selected { background: var(--cyan); color: #03121e; border-color: #67e8f9; }
-  .dropzone {
-    border: 2px dashed rgba(34,211,238,0.4); border-radius: 10px;
-    padding: 10px; min-height: 92px; background: rgba(5,12,24,0.7);
-  }
-  .grid-2 { display: grid; gap: 12px; grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-  .map-grid {
-    display: grid; gap: 10px;
-    grid-template-columns: repeat(2, 1fr);
-  }
-  @media (min-width: 680px) { .map-grid { grid-template-columns: repeat(5, 1fr); } }
-  .map-node {
-    padding: 10px; border-radius: 10px;
-    border: 1px solid rgba(148,163,184,0.28);
-    background: #0f2036; text-align: left;
-    transition: all 0.15s ease;
-  }
-  .map-node.unlocked { border-color: var(--cyan); }
-  .map-node.done { border-color: var(--green); background: rgba(16,185,129,0.14); }
-  .map-node.current { border-color: var(--amber); background: rgba(245,158,11,0.16); box-shadow: 0 0 12px rgba(245,158,11,0.35); }
-  .map-node:disabled { opacity: 0.45; cursor: not-allowed; }
+  .grid-2 { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  .grid-3 { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } .grid-3 { grid-template-columns: 1fr 1fr 1fr; } }
+  .feedback { padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; margin-top: 8px; border: 1px solid transparent; }
+  .feedback.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: #a7f3d0; }
+  .feedback.err { background: rgba(251, 113, 133, 0.16); border-color: var(--red); color: #fecdd3; }
 
-  .feedback {
-    padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; margin-top: 10px;
-    border: 1px solid transparent;
+  /* 圖片管理員卡片 */
+  .photo-drop-all {
+    border: 2px dashed rgba(0, 229, 255, 0.5); border-radius: 10px; padding: 12px;
+    text-align: center; background: rgba(0, 229, 255, 0.06); margin-bottom: 12px;
   }
-  .feedback.ok { background: rgba(16,185,129,0.16); border-color: var(--green); color: #a7f3d0; }
-  .feedback.err { background: rgba(244,63,94,0.16); border-color: var(--red); color: #fecdd3; }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; }
+  .photo-card {
+    background: #0d1d33; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px;
+    padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem;
+  }
+  .photo-card.loaded { border-color: var(--green); }
+  .photo-thumb {
+    width: 100%; aspect-ratio: 16/9; border-radius: 6px; background: #040b16;
+    object-fit: cover; display: flex; align-items: center; justify-content: center;
+    color: #475569; font-size: 0.7rem; overflow: hidden;
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  /* 動畫 */
-  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
-  .blink { animation: blink 1.1s infinite; }
-  @keyframes rainFall { from { transform: translate(0,-40px); } to { transform: translate(-25px, 60px); } }
-  .rain { animation: rainFall 0.65s linear infinite; }
-  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  .spin-slow { transform-origin: center; animation: spinSlow 10s linear infinite; }
-  @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  .float-y { animation: floatY 3s ease-in-out infinite; }
+  /* 剖面圖 */
+  .floor-box { border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 10px; padding: 10px; background: rgba(6, 15, 30, 0.8); margin-bottom: 10px; }
+  .floor-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .floor-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  @media (max-width: 620px) { .floor-row-4 { grid-template-columns: repeat(2, 1fr); } }
+  .map-room {
+    padding: 8px; border-radius: 8px; text-align: left;
+    background: #10233d; border: 1px solid rgba(148, 163, 184, 0.28); font-size: 0.76rem;
+  }
+  .map-room.solved { border-color: var(--green); background: rgba(52, 211, 153, 0.12); }
+  .map-room.here { border-color: var(--amber); background: rgba(245, 185, 66, 0.2); box-shadow: 0 0 12px rgba(245, 185, 66, 0.4); }
+  .map-room:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* Toast */
-  .toast-wrap {
-    position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
-    z-index: 120; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
-  }
-  .toast {
-    background: rgba(9, 20, 36, 0.96); border: 1px solid var(--cyan);
-    color: var(--text); padding: 8px 16px; border-radius: 999px;
-    font-size: 0.86rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-  }
+  .toast-wrap { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 120; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .toast { background: rgba(5, 13, 25, 0.96); border: 1px solid var(--cyan); color: #f1f5f9; padding: 7px 15px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7); }
   .toast.ok { border-color: var(--green); color: #a7f3d0; }
   .toast.err { border-color: var(--red); color: #fecdd3; }
-
-  /* 氣密門開門 */
-  .gate-door { transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
-  .gate-open .gate-left { transform: translateX(-230px); }
-  .gate-open .gate-right { transform: translateX(230px); }
 </style>
 </head>
 <body>
-<div class="app-shell">
-  <!-- 頂部工具列 -->
+<div class="app">
+  <!-- 頂部 HUD -->
   <header class="topbar">
     <div class="tb-group">
-      <div class="brand"><span class="brand-dot"></span><span>數位方舟：LV.01</span></div>
-      <span class="room-badge" id="roomBadge">場景 01 / 10</span>
+      <div class="brand"><span class="brand-dot"></span>LV.12 星際網路總機艦</div>
+      <span class="pill pill-amber" id="floorPill">1F</span>
+      <span class="pill" id="roomPill">S1 伺服器與端點主廳</span>
+      <span class="pill" id="progPill">0/10 區</span>
     </div>
     <div class="tb-group">
-      <button class="btn" id="btnHub">🏠 15關大廳</button>
       <button class="btn" id="btnMap">🗺️ 平面圖</button>
-      <button class="btn" id="btnNotes">📖 筆記本</button>
+      <button class="btn" id="btnNotes">📓 線索筆記</button>
       <button class="btn btn-amber" id="btnHint">💡 提示</button>
+      <button class="btn" id="btnPhotos">🖼️ 實景圖片</button>
+      <button class="btn active" id="btnHsMode">👁️ 熱點：常顯</button>
       <button class="btn active" id="btnAudio">🔊 音效</button>
       <button class="btn" id="btnSpeech">🗣️ 語音</button>
-      <button class="btn" id="btnTeacher">🛠️ 測試</button>
-      <button class="btn btn-red" id="btnReset">↺ 重置</button>
+      <button class="btn" id="btnTeacher">⚙️ 教師模式</button>
     </div>
   </header>
 
-  <!-- 中央 16:9 透視場景舞台 -->
+  <!-- 中央 16:9 雙層實景舞台 -->
   <main class="stage-wrap">
-    <button class="nav-arrow left" id="btnPrev" title="往左走（上一個場景）">◀</button>
     <div class="scene-frame" id="sceneFrame">
-      <div class="scene-hud-label" id="sceneHudLabel">場景 01｜封鎖的入口大廳（資料殘骸室）</div>
-      <div id="sceneCanvasWrap" style="width:100%;height:100%;"></div>
-      <div id="mrOverlay" class="mr-overlay hidden">
-        <div class="mr-banner">MR 混合實境掃描中 — 窗外顯示：350 Mbps / &lt; 2000 km</div>
+      <div class="scene-hud" id="sceneHud">1F｜S1 伺服器與端點主廳</div>
+      <!-- Layer 2: SVG 建築備援層 -->
+      <div class="svg-layer" id="svgLayer"></div>
+      <!-- Layer 1: 實景圖片層 -->
+      <div class="photo-layer hidden" id="photoLayer">
+        <img id="photoImg" alt="實景場景" />
+        <div class="photo-vignette"></div>
+      </div>
+      <!-- Layer 3: Canvas 氛圍粒子層 -->
+      <canvas class="fx-canvas" id="fxCanvas" width="1280" height="720"></canvas>
+      <!-- Layer 4: 互動熱點覆蓋層 -->
+      <div class="hs-layer" id="hsLayer"></div>
+      <!-- 電梯滾動動畫遮罩 -->
+      <div class="elev-overlay hidden" id="elevOverlay">
+        <div style="color:#94a3b8;font-size:0.9rem;letter-spacing:0.16em;">ELEVATOR SHAFT S4 ⇄ S6 ⇄ S10</div>
+        <div class="elev-num" id="elevNum">1F</div>
+      </div>
+      <!-- 終極氣密逃生門 -->
+      <div class="airlock-wrap hidden" id="airlockWrap">
+        <div class="airlock-door al-left"></div>
+        <div class="airlock-door al-right"></div>
       </div>
     </div>
-    <button class="nav-arrow right" id="btnNext" title="往右走（下一個場景）">▶</button>
   </main>
 
-  <!-- 底部常駐道具欄 -->
-  <footer class="inv-bar">
-    <div class="inv-title">🎒 道具欄<br/><span style="font-weight:400;color:var(--text-dim);font-size:0.7rem;">點擊選取後使用</span></div>
-    <div class="inv-slots" id="invSlots"></div>
-    <div class="frag-bar">
-      <span style="font-size:0.74rem;color:var(--text-dim);margin-right:2px;">核心碎片</span>
-      <span class="frag-pill" id="frag_GIGO">GIGO</span>
-      <span class="frag-pill" id="frag_874">874</span>
-      <span class="frag-pill" id="frag_VLSI">VLSI</span>
-      <span class="frag-pill" id="frag_350">350</span>
+  <!-- 底部常駐導航列與道具欄 -->
+  <footer class="bottom-dock">
+    <div class="dock-row exits-row" id="exitsRow"></div>
+    <div class="dock-row inv-row">
+      <div class="dock-label" style="color:var(--amber);padding-right:8px;border-right:1px solid rgba(148,163,184,0.22);">🎒 道具欄</div>
+      <div class="inv-slots" id="invSlots"></div>
+      <div class="frag-group">
+        <span style="font-size:0.72rem;color:var(--dim);">核心碎片</span>
+        <span class="frag-pill" id="fg_CAT8">CAT8</span>
+        <span class="frag-pill" id="fg_48">48</span>
+        <span class="frag-pill" id="fg_R8">R8</span>
+        <span class="frag-pill" id="fg_FTTH">FTTH</span>
+      </div>
     </div>
   </footer>
 </div>
 
-<!-- 懸停物件小標籤 -->
-<div id="hotspotTip" class="hotspot-tip hidden"></div>
 <div id="toastWrap" class="toast-wrap"></div>
 
-<!-- 通用物件特寫 / 互動 Modal -->
 <div id="modalBg" class="modal-bg hidden">
-  <div class="modal" id="modalBox">
+  <div class="modal">
     <div class="modal-head">
-      <h3 id="modalTitle">檢視物件</h3>
+      <h3 id="modalTitle">檢視</h3>
       <button class="btn" id="modalClose">✕ 關閉</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
@@ -401,1081 +331,866 @@
 (() => {
   "use strict";
 
-  /* =========================================================================
-   * LEVEL_REGISTRY：15 關擴充接口
-   * 未來新增 LV.02～LV.15 時，將對應關卡 unlocked 設為 true，
-   * 並填入該關卡的 scenes 陣列與 SVG 渲染函式即可。
-   * ========================================================================= */
-  const LEVEL_REGISTRY = [
-    { id: 1, title: "數位科技的概念", unlocked: true, sceneCount: 10 },
-    { id: 2, title: "數位化概念（待擴充）", unlocked: false, sceneCount: 0 },
-    { id: 3, title: "待擴充模組 03", unlocked: false, sceneCount: 0 },
-    { id: 4, title: "待擴充模組 04", unlocked: false, sceneCount: 0 },
-    { id: 5, title: "待擴充模組 05", unlocked: false, sceneCount: 0 },
-    { id: 6, title: "待擴充模組 06", unlocked: false, sceneCount: 0 },
-    { id: 7, title: "待擴充模組 07", unlocked: false, sceneCount: 0 },
-    { id: 8, title: "待擴充模組 08", unlocked: false, sceneCount: 0 },
-    { id: 9, title: "待擴充模組 09", unlocked: false, sceneCount: 0 },
-    { id: 10, title: "待擴充模組 10", unlocked: false, sceneCount: 0 },
-    { id: 11, title: "待擴充模組 11", unlocked: false, sceneCount: 0 },
-    { id: 12, title: "待擴充模組 12", unlocked: false, sceneCount: 0 },
-    { id: 13, title: "待擴充模組 13", unlocked: false, sceneCount: 0 },
-    { id: 14, title: "待擴充模組 14", unlocked: false, sceneCount: 0 },
-    { id: 15, title: "待擴充模組 15", unlocked: false, sceneCount: 0 }
-  ];
+  const STORE_KEY = "digitalArk_lv12_v1";
+  const IDB_NAME = "digitalArk_lv12_photos";
+  const IDB_STORE = "photos";
 
-  const SCENES_META = [
-    { id: 1, name: "封鎖的入口大廳", sub: "資料殘骸室", nar: "冷藍色的鋼鐵大廳紅燈閃爍。工作台散落著成績單，你需要分類資料與資訊，取出大廳磁卡刷開氣密門。" },
-    { id: 2, name: "I-P-O 數據鍊金機房", sub: "輸入→處理→輸出", nar: "巨大的輸送帶機房卡住了！輸入漏斗混進了亂碼廢料，導致圖表爆紅失真。找出垃圾進、垃圾出的縮寫來淨化它。" },
-    { id: 3, name: "月末薪資會計辦公室", sub: "批次處理室", nar: "暖黃色的復古辦公室裡，牆上日曆標記著 1 號發薪。把整月資料彙整後蓋章，一次批次計算完成吧。" },
-    { id: 4, name: "24H 銀行金庫提款走廊", sub: "即時處理室", nar: "窗外下著夜雨。這裡需要極短時間內立刻回應的即時處理系統。拾取金融卡、調校伺服器，再用 ATM 完成提款。" },
-    { id: 5, name: "深夜圖書館查詢區", sub: "交談式處理室", nar: "安靜的橡木圖書館。使用綠色復古終端機與電腦一問一答查詢解憂雜貨店的索書號，從書架抽出對應的假書。" },
-    { id: 6, name: "全台連線總部戰情室", sub: "分散式處理室", nar: "中央台灣全像地圖連接著分支機構 A、B、C。先就地處理並回傳總公司，再完成表一之二綜合辨識矩陣。" },
-    { id: 7, name: "科技時光博物館", sub: "第 1、2 世代展廳", nar: "幽暗典雅的展廳展示了第一代真空管與第二代電晶體。拉開燈光、拾取冷卻保險絲，並設定演化趨勢轉盤。" },
-    { id: 8, name: "矽晶潔淨無塵室", sub: "第 3、4 世代與 AI", nar: "明亮青白的無塵室。透過電子顯微鏡偷看矽晶圓上的刻字，排序四代元件並啟動第五代人工智慧全息艙。" },
-    { id: 9, name: "前沿量子與元宇宙觀景艙", sub: "未來科技展示廊", nar: "窗外是地球弧線與低軌衛星！戴上 MR 頭顯掃描隱藏數字，校正量子電腦與矽光子光路，解鎖星軌核心密碼卡。" },
-    { id: 10, name: "華泰未來出口廣場", sub: "核心逃生艙門", nar: "最後一道巨型氣密逃生門就在眼前！解開商店結帳與訂票素養保險栓，並組裝四重記憶碎片逃出數位方舟！" }
-  ];
+  const ITEMS = {
+    authCard: { name: "伺服器授權磁卡", icon: "💳", desc: "由 S1 授權桌抽屜取得，用於啟動 S4 中央電梯刷卡座。" },
+    stCable: { name: "ST光纖核心跳線", icon: "🟠", desc: "由 S3 光纖暗房取得，支援高速光脈衝跨國傳輸。" },
+    macFilter: { name: "MAC過濾濾芯", icon: "🧩", desc: "由 S5 訊號轉換與中繼站取得，用於啟動 S6 跨處室橋接閘。" },
+    protoKey: { name: "跨協定通行密鑰", icon: "🔑", desc: "由 S7 跨協定閘道機房取得，可在 S10 檢修站解鎖加成驗證。" }
+  };
 
-  const ITEMS_META = {
-    card: { name: "大廳磁卡", icon: "💳" },
-    usb: { name: "USB 隨身碟", icon: "💾" },
-    stamp: { name: "批次核准印章", icon: "Stamp".replace("Stamp","🔖") },
-    atmCard: { name: "晶片金融卡", icon: "🏦" },
-    brassKey: { name: "銅製轉接鑰匙", icon: "🗝️" },
-    fuse: { name: "冷卻保險絲", icon: "⚡" },
-    waferKey: { name: "超導晶圓鑰匙", icon: "🔷" },
-    starCard: { name: "星軌核心密碼卡", icon: "🛰️" }
+  const SCENES = {
+    1: { floor: "1F", name: "伺服器與端點主廳", bg: ["#071b29", "#0f384a"], accent: "#00e5ff", fx: "leds",
+      nar: "歡迎來到星際網路總機艦 1F！先分類伺服器與端點設備並配對 6 種伺服器功能，即可打開授權桌抽屜取得磁卡。" },
+    2: { floor: "1F", name: "有線纜線剖析工坊", bg: ["#241811", "#4a2c1c"], accent: "#f5b942", fx: "sparks",
+      nar: "暖銅色工坊裡陳列著雙絞線與同軸電纜。分別檢視 UTP/STP、Cat 等級表與同軸 4 層結構吧。" },
+    3: { floor: "1F", name: "光纖暗房與接頭檢修站", bg: ["#09131d", "#182b3a"], accent: "#fb923c", fx: "laser",
+      nar: "光纖暗房！切換單模 SMF 與多模 MMF 校準，再將線材與 RJ-45、BNC、ST 接頭配對，取得核心碎片 CAT8。" },
+    4: { floor: "1F", name: "硬體檢測與中央電梯廳", bg: ["#111927", "#233044"], accent: "#38bdf8", fx: "scan",
+      nar: "1F 電梯樞紐！先篩選出合法的 48 位元 MAC 位址取得碎片 48，再刷入 S1 的伺服器授權磁卡啟動電梯。" },
+    5: { floor: "2F", name: "訊號轉換與中繼站", bg: ["#121330", "#26285a"], accent: "#818cf8", fx: "wave",
+      nar: "2F 控制室。校準數據機與中繼器方波，並測試 Hub 與 Switch 碰撞模擬，取得 MAC 過濾濾芯！" },
+    6: { floor: "2F", name: "橋接、路由與中央電梯樞紐", bg: ["#0b2229", "#173e47"], accent: "#2dd4bf", fx: "packets",
+      nar: "2F 樞紐！裝入 MAC 過濾濾芯完成跨處室橋接過濾，再讀取全像路由表選出正確路徑取得碎片 R8。" },
+    7: { floor: "2F", name: "跨協定閘道與 NOS 機房", bg: ["#081c17", "#113a30"], accent: "#34d399", fx: "matrix",
+      nar: "黑曜石與翡翠光廊。設定閘道器轉換不同通訊協定，並分類 NOS 與網路應用軟體取得跨協定通行密鑰。" },
+    8: { floor: "3F", name: "電磁波頻譜觀測廊", bg: ["#1f1033", "#3a1e59"], accent: "#c084fc", fx: "spectrum",
+      nar: "3F 觀測廊。調整紅外線瞄準角度 ≤15°，並將電磁波由波長長到短排序完成頻譜鎖！" },
+    9: { floor: "3F", name: "有線寬頻與行動通訊塔", bg: ["#0b1a36", "#183366"], accent: "#38bdf8", fx: "radio",
+      nar: "暮藍通訊塔。揪出不合理的 ADSL 規格、配對 FTTH/FTTB/FTTC 與 T3 專線取得碎片 FTTH，並完成 2G→5G 配對。" },
+    10: { floor: "3F", name: "無線天線穹頂與終極逃生門", bg: ["#081024", "#122645"], accent: "#f5b942", fx: "stars",
+      nar: "星際穹頂！通過 Mesh Wi-Fi 檢修與 3 題情境素養終極考驗，輸入 4 枚碎片 CAT8 / 48 / R8 / FTTH 逃生！" }
   };
 
   const HINTS = {
-    1: ["先點「工作台成績單」觀察哪裡是資料、哪裡是資訊。", "點開中央「雙門鐵櫃」把 6 張卡分類，完成後會掉出大廳磁卡。", "選取底部「大廳磁卡」後點擊右側氣密門刷卡機即可前往場景 02。"],
-    2: ["點左下角「金屬維修櫃」可撿取 USB 隨身碟。", "點「紅色警告終端機」輸入垃圾進、垃圾出的英文縮寫：GIGO。", "選取底部「USB 隨身碟」後點擊右側輸出插槽儲存圖表，解鎖場景 03。"],
-    3: ["點「辦公桌抽屜」撿取批次核准印章，點「日曆」看月末彙整提示。", "點「分類公告板」勾選 4 個批次項目：薪資計算、統測閱卷、水電費、電信月底帳單。", "選取「批次核准印章」點擊大型批處理機台蓋章啟動，解鎖場景 04。"],
-    4: ["點 ATM 旁拾取「晶片金融卡」，點右上「雷達螢幕」看到密碼 2407。", "點「Server 機櫃」把 4 個開關都切到 ON（速度快、穩定高、高品質網路、資源控管 OS）。", "選取「晶片金融卡」點 ATM 提款機，輸入密碼 2407 完成即時扣款，解鎖場景 05。"],
-    5: ["點「CRT 終端機」查詢《解憂雜貨店》，得到索書號 874.57 4037D。", "點「高聳木書架」抽出 874.57 4037D 的空心假書，獲得碎片 874 與銅製轉接鑰匙。", "選取「銅製轉接鑰匙」點深處拱門鎖孔開啟場景 06。"],
-    6: ["分別點擊台灣地圖旁的分支機構 A、B、C 三台工作站，讓光流連回總公司。", "點牆上「表 1-2 綜合辨識矩陣」，完成 5 項生活實例勾選。", "提示：ATM 與跨館借閱皆為「即時＋交談＋分散」；網路訂票為「即時＋交談」。"],
-    7: ["點左牆總電源開關開燈，地面通風口旁拾取「冷卻保險絲」。", "兩櫃銘牌記載：第 1 代真空管、第 2 代電晶體。", "點「黃銅演化轉盤」：體積大→小、速度慢→快、耗電高→低、價格昂貴→便宜，並裝入保險絲。"],
-    8: ["點中央「電子顯微鏡」看到雷射刻字 VLSI，獲得第三片碎片 VLSI。", "點牆上「四世代排序槽」排出：真空管 → 電晶體 → IC → VLSI。", "點右側「第五代 AI 全息艙」通過驗證取得超導晶圓鑰匙，解鎖場景 09。"],
-    9: ["點「MR 頭顯」啟動 5 秒掃描，窗戶會浮現隱藏數字 350 與 <2000km！", "點「矽光子實驗台」旋轉 2 面鏡片讓雷射導向右側接收器；點量子電腦與油畫完成校正。", "點「Starlink 控制台」輸入 350 取得碎片 350 與星軌核心密碼卡，解鎖場景 10。"],
-    10: ["點左側「商店結帳櫃台」與右側「訂票終端」，解開左右兩道保險栓。", "點中央巨型逃生門，輸入四重碎片：GIGO / 874 / VLSI / 350。", "答對後氣密門左右滑開，可填寫姓名/班級/座號截圖通關電子通行證！"]
+    1: ["點擊「端點終端與伺服器機櫃」完成設備分類與表 12-1 配對。", "Web=網頁、File=檔案、Print=列印、Mail=郵件、Database=資料庫、Proxy=暫存網頁加速。", "完成後記得點擊「授權桌抽屜」拿取 💳 伺服器授權磁卡！"],
+    2: ["UTP 便宜普及、STP 多一層金屬遮蔽；Cat5e=1Gbps、Cat6/7=10Gbps、Cat8=25/40Gbps。", "同軸由內到外：軸心銅線 → 絕緣體 → 網狀金屬層 → 外層塑膠。", "RG-11 粗同軸、RG-58 細同軸、RG-59 有線電視。"],
+    3: ["SMF 單模(5~10μm)適合長距離；MMF 多模(50~100μm)適合短距離。", "雙絞線→RJ-45、同軸→BNC、光纖→ST。", "速度由快至慢：光纖 > 雙絞線 > 同軸電纜。"],
+    4: ["合法 MAC 為 6 組 16 進位（00~FF），以 - 或 : 分隔，不可含 G。", "MAC 位址長度為 48 位元（6 Bytes）。", "完成後刷入 S1 拿到的「伺服器授權磁卡」即可啟用電梯！"],
+    5: ["數據機負責數位↔類比訊號轉換（光纖用稱為光電轉換器）。", "中繼器用來強化衰減的訊號，延伸傳輸距離。", "Hub 同時間只允許 1 對交換；Switch 允許 2 對以上並減少碰撞。"],
+    6: ["橋接器過濾封包：教務處 D→E 不須跨區傳給學務處；A→D 才需放行。", "路由表顯示 Z網路 → R8。", "路由器是依據「IP 位址與路由表」選擇路徑，不是 MAC 位址！"],
+    7: ["閘道器 (Gateway) 連接使用「不同通訊協定」的網路並轉換格式。", "NOS 網路作業系統：Windows Server、UNIX、Linux。", "應用軟體：瀏覽器、電子郵件軟體、檔案傳輸軟體。"],
+    8: ["紅外線傳輸距離約 1 公尺，偏離角度不可超過 15°。", "波長長→短（頻率低→高）：無線電波 → 微波 → 紅外線 → 可見光 → 紫外線 → X射線。", "應用：對講機、衛星、遙控器、彩虹、驗鈔筆、X光機。"],
+    9: ["ADSL 下載一定大於上傳，因此 1.5 Mbps / 8 Mbps 是錯誤規格。", "T3 專線速率為 44.736 Mbps；FTTH 到府、FTTB 到大樓、FTTC 到路側交換箱。", "行動通訊：2G=9.6Kbps、3G=2Mbps、4G LTE=300Mbps、5G=10Gbps（物聯網）。"],
+    10: ["Q1：路由器+數據機；Q2：802.11 僅 1 公尺(錯誤)；Q3：光纖(非無線)。", "4 枚核心碎片依序為：CAT8 / 48 / R8 / FTTH。", "啟動後可下載/列印《Sector 12 網路架構師電子通行證》。"]
   };
 
-  const STORE_KEY = "digital_ark_lv01_10scenes_v1";
   const DEFAULT_STATE = () => ({
     scene: 1,
-    maxUnlocked: 1,
-    teacherMode: false,
-    items: [], // 已拾取道具 ID
+    visited: { 1: true },
+    solved: {},
+    items: [],
     selectedItem: null,
-    fragments: [], // 'GIGO','874','VLSI','350'
-    doneScenes: {}, // {1:true,...}
-    flags: {}, // 細部機關狀態
-    errors: 0,
+    fragments: [],
+    flags: {},
+    notes: [],
     hintsUsed: 0,
     hintTier: {},
     elapsedSec: 0,
     audioOn: true,
     speechOn: false,
+    teacherMode: false,
+    hsMode: "always", // always | hover | subtle
     escaped: false,
-    playerInfo: "核心修復官"
+    playerName: "網路架構師"
   });
 
   let state = loadState();
   function loadState() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return DEFAULT_STATE();
-      return Object.assign(DEFAULT_STATE(), JSON.parse(raw));
-    } catch { return DEFAULT_STATE(); }
+    try { const r = localStorage.getItem(STORE_KEY); return r ? Object.assign(DEFAULT_STATE(), JSON.parse(r)) : DEFAULT_STATE(); }
+    catch { return DEFAULT_STATE(); }
   }
-  function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
-  }
-
-  /* 計時器 */
-  setInterval(() => {
-    if (!state.escaped) {
-      state.elapsedSec += 1;
-      if (state.elapsedSec % 10 === 0) saveState();
-    }
-  }, 1000);
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+  setInterval(() => { if (!state.escaped) { state.elapsedSec++; if (state.elapsedSec % 10 === 0) saveState(); } }, 1000);
 
   /* Web Audio 合成音效 */
   let actx = null;
-  function tone(freq, dur = 0.08, type = "sine", vol = 0.08, delay = 0) {
+  function tone(f, d = 0.08, type = "sine", v = 0.08, delay = 0) {
     if (!state.audioOn) return;
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") actx.resume();
-      const now = actx.currentTime + delay;
+      const t = actx.currentTime + delay;
       const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type; o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(vol, now + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      o.connect(g); g.connect(actx.destination);
-      o.start(now); o.stop(now + dur + 0.02);
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
     } catch {}
   }
   const sfx = {
-    click: () => tone(520, 0.05, "triangle", 0.06),
-    pickup: () => { tone(587, 0.09, "sine", 0.08, 0); tone(880, 0.14, "sine", 0.09, 0.07); },
-    ok: () => { tone(523, 0.11, "triangle", 0.08, 0); tone(659, 0.11, "triangle", 0.08, 0.08); tone(784, 0.18, "triangle", 0.09, 0.16); },
-    err: () => { tone(190, 0.15, "sawtooth", 0.07, 0); tone(145, 0.18, "sawtooth", 0.07, 0.11); },
-    door: () => { tone(130, 0.4, "sawtooth", 0.07, 0); tone(220, 0.35, "triangle", 0.06, 0.12); tone(440, 0.35, "sine", 0.06, 0.25); },
-    win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, "triangle", 0.1, i * 0.12))
+    click: () => tone(560, 0.05, "triangle", 0.05),
+    pickup: () => { tone(587, 0.09, "sine", 0.09, 0); tone(880, 0.14, "sine", 0.09, 0.07); },
+    ok: () => { tone(523, 0.1, "triangle", 0.08, 0); tone(659, 0.1, "triangle", 0.08, 0.08); tone(784, 0.18, "triangle", 0.09, 0.16); },
+    err: () => { tone(185, 0.14, "sawtooth", 0.07, 0); tone(140, 0.18, "sawtooth", 0.07, 0.11); },
+    elev: () => { tone(240, 0.28, "sine", 0.08, 0); tone(698, 0.22, "sine", 0.09, 0.28); },
+    win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, "triangle", 0.1, i * 0.12))
   };
 
-  function speak(text) {
-    if (!("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-TW"; u.rate = 1.04;
-      window.speechSynthesis.speak(u);
-    } catch {}
+  function speak(txt) {
+    if (!state.speechOn || !("speechSynthesis" in window)) return;
+    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "zh-TW"; u.rate = 1.05; window.speechSynthesis.speak(u); } catch {}
   }
 
-  /* 工具函式 */
   const $ = (id) => document.getElementById(id);
   function toast(msg, kind = "") {
-    const w = $("toastWrap");
-    if (!w) return;
-    const d = document.createElement("div");
-    d.className = "toast " + kind;
-    d.textContent = msg;
-    w.appendChild(d);
-    setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 260); }, 2400);
+    const d = document.createElement("div"); d.className = "toast " + kind; d.textContent = msg;
+    $("toastWrap").appendChild(d); setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 260); }, 2500);
   }
-  function addItem(id) {
-    if (!state.items.includes(id)) {
-      state.items.push(id);
-      sfx.pickup();
-      toast(`獲得道具：${ITEMS_META[id].icon} ${ITEMS_META[id].name}`, "ok");
-      saveState(); renderInventory();
-    }
+  function addItem(k) {
+    if (!state.items.includes(k)) { state.items.push(k); sfx.pickup(); toast(`獲得道具：${ITEMS[k].icon} ${ITEMS[k].name}`, "ok"); saveState(); renderBottomBar(); }
   }
-  function addFrag(code) {
-    if (!state.fragments.includes(code)) {
-      state.fragments.push(code);
-      toast(`獲得核心密碼碎片：[ ${code} ]`, "ok");
-      saveState(); renderInventory();
-    }
+  function addFrag(f) {
+    if (!state.fragments.includes(f)) { state.fragments.push(f); toast(`取得核心記憶碎片：[ ${f} ]`, "ok"); saveState(); renderBottomBar(); }
   }
-  function unlockScene(num) {
-    if (num > state.maxUnlocked && num <= 10) state.maxUnlocked = num;
-    state.doneScenes[num - 1] = true;
-    saveState(); updateNav();
-  }
-  function requireItem(itemId, promptMsg) {
-    if (state.selectedItem === itemId) return true;
-    if (state.items.includes(itemId)) {
-      state.selectedItem = itemId;
-      renderInventory();
-      toast(`已自動選取：${ITEMS_META[itemId].name}`, "ok");
-      return true;
-    }
-    sfx.err();
-    toast(promptMsg || `需要先找到「${ITEMS_META[itemId].name}」`, "err");
-    return false;
-  }
-
+  function addNote(txt) { if (!state.notes.includes(txt)) { state.notes.push(txt); saveState(); } }
+  function markSolved(id) { state.solved[id] = true; saveState(); updateHeader(); }
   function openModal(title, html, onReady) {
-    $("modalTitle").textContent = title;
-    $("modalBody").innerHTML = html;
-    $("modalBg").classList.remove("hidden");
-    if (typeof onReady === "function") onReady($("modalBody"));
+    $("modalTitle").textContent = title; $("modalBody").innerHTML = html;
+    $("modalBg").classList.remove("hidden"); if (onReady) onReady($("modalBody"));
   }
-  function closeModal() {
-    $("modalBg").classList.add("hidden");
-    $("modalBody").innerHTML = "";
-  }
+  function closeModal() { $("modalBg").classList.add("hidden"); $("modalBody").innerHTML = ""; }
 
-  /* 底部道具欄渲染 */
-  function renderInventory() {
-    const wrap = $("invSlots");
-    const keys = Object.keys(ITEMS_META);
-    wrap.innerHTML = keys.map(k => {
-      const has = state.items.includes(k);
-      const sel = state.selectedItem === k;
-      return `<button class="inv-slot ${has ? "has-item" : ""} ${sel ? "selected" : ""}" data-item="${k}" ${has ? "" : "disabled"}>
-        <span style="font-size:1.15rem;">${has ? ITEMS_META[k].icon : "□"}</span>
-        <span>${has ? ITEMS_META[k].name : "未取得"}</span>
-      </button>`;
-    }).join("");
-    wrap.querySelectorAll(".inv-slot.has-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        sfx.click();
-        const k = btn.dataset.item;
-        state.selectedItem = state.selectedItem === k ? null : k;
-        renderInventory();
+  /* =========================================================================
+   * IndexedDB 實景圖片管理員（支援瀏覽器本機拖放與 ./images/lv12_sX.jpg 自動載入）
+   * ========================================================================= */
+  const photoCache = {}; // sceneId -> { url, source: 'idb'|'disk' }
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (e) { reject(e); }
+    });
+  }
+  async function idbGet(key) {
+    try {
+      const db = await openIDB();
+      return await new Promise(res => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const r = tx.objectStore(IDB_STORE).get(key);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
       });
-    });
-    ["GIGO", "874", "VLSI", "350"].forEach(f => {
-      const el = $("frag_" + f);
-      if (el) el.classList.toggle("got", state.fragments.includes(f));
+    } catch { return null; }
+  }
+  async function idbSet(key, val) {
+    try {
+      const db = await openIDB();
+      return await new Promise(res => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => res(false);
+      });
+    } catch { return false; }
+  }
+  async function idbClear() {
+    try {
+      const db = await openIDB();
+      return await new Promise(res => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => res(true);
+      });
+    } catch { return false; }
+  }
+
+  function tryLoadImage(url) {
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = () => res(url);
+      img.onerror = () => res(null);
+      img.src = url;
     });
   }
 
-  function updateNav() {
-    const meta = SCENES_META[state.scene - 1];
-    $("roomBadge").textContent = `場景 ${String(state.scene).padStart(2, "0")} / 10`;
-    $("sceneHudLabel").textContent = `場景 ${String(state.scene).padStart(2, "0")}｜${meta.name}（${meta.sub}）`;
-    $("btnPrev").disabled = state.scene <= 1;
-    $("btnNext").disabled = state.scene >= 10 || (!state.teacherMode && state.scene >= state.maxUnlocked);
-    $("btnAudio").classList.toggle("active", state.audioOn);
-    $("btnSpeech").classList.toggle("active", state.speechOn);
-    $("btnTeacher").classList.toggle("active", state.teacherMode);
-  }
-
-  function goScene(num) {
-    if (num < 1 || num > 10) return;
-    if (!state.teacherMode && num > state.maxUnlocked) {
-      sfx.err(); toast("這道門還鎖著，請先解開當前房間的機關！", "err"); return;
+  async function resolveScenePhoto(s) {
+    if (photoCache[s]) return photoCache[s];
+    const saved = await idbGet("s" + s);
+    if (saved) { photoCache[s] = { url: saved, source: "idb" }; return photoCache[s]; }
+    for (const ext of ["jpg", "png", "webp"]) {
+      const ok = await tryLoadImage(`./images/lv12_s${s}.${ext}`);
+      if (ok) { photoCache[s] = { url: ok, source: "disk" }; return photoCache[s]; }
     }
-    const frame = $("sceneFrame");
-    frame.classList.add("fading");
-    setTimeout(() => {
-      state.scene = num;
-      saveState();
-      updateNav();
-      renderCurrentScene();
-      frame.classList.remove("fading");
-      if (state.speechOn) speak(SCENES_META[num - 1].nar);
-    }, 180);
+    return null;
   }
 
-  /* 懸停熱區 Tooltip 綁定 */
-  function bindHotspots(svgEl, handlers) {
-    const tip = $("hotspotTip");
-    svgEl.querySelectorAll(".hs").forEach(el => {
-      const id = el.dataset.hs;
-      const label = el.dataset.label || "";
-      el.addEventListener("mousemove", (e) => {
-        if (!label) return;
-        tip.textContent = label;
-        tip.style.left = e.clientX + "px";
-        tip.style.top = e.clientY + "px";
-        tip.classList.remove("hidden");
-      });
-      el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
-      el.addEventListener("click", () => {
-        tip.classList.add("hidden");
-        if (handlers[id]) handlers[id]();
-      });
+  async function applyScenePhoto(s) {
+    const layer = $("photoLayer"), img = $("photoImg");
+    const found = await resolveScenePhoto(s);
+    if (found && state.scene === s) {
+      img.src = found.url;
+      layer.classList.remove("hidden");
+    } else if (state.scene === s) {
+      layer.classList.add("hidden");
+      img.removeAttribute("src");
+    }
+  }
+
+  function readFileAsDataURL(file) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = () => rej(fr.error);
+      fr.readAsDataURL(file);
     });
   }
 
-  /* 共用房間骨架 helper */
-  function roomBase(ceiling, wall, sideWall, floor, accent) {
-    return `
-      <!-- 天花板 -->
-      <polygon points="0,0 1280,0 1090,120 190,120" fill="${ceiling}"/>
-      <!-- 後牆 -->
-      <rect x="190" y="120" width="900" height="420" fill="${wall}"/>
-      <!-- 左牆 -->
-      <polygon points="0,0 190,120 190,540 0,720" fill="${sideWall}"/>
-      <!-- 右牆 -->
-      <polygon points="1280,0 1090,120 1090,540 1280,720" fill="${sideWall}"/>
-      <!-- 地板 -->
-      <polygon points="0,720 190,540 1090,540 1280,720" fill="${floor}"/>
-      <!-- 踢腳板 -->
-      <rect x="190" y="528" width="900" height="12" fill="rgba(0,0,0,0.45)"/>
-      <line x1="190" y1="540" x2="1090" y2="540" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
-      <!-- 地板透視線 -->
-      <line x1="370" y1="540" x2="220" y2="720" stroke="${accent}" stroke-opacity="0.14"/>
-      <line x1="640" y1="540" x2="640" y2="720" stroke="${accent}" stroke-opacity="0.14"/>
-      <line x1="910" y1="540" x2="1060" y2="720" stroke="${accent}" stroke-opacity="0.14"/>
-    `;
+  async function saveUploadedPhoto(s, file) {
+    const dataUrl = await readFileAsDataURL(file);
+    await idbSet("s" + s, dataUrl);
+    photoCache[s] = { url: dataUrl, source: "idb" };
+    if (state.scene === s) applyScenePhoto(s);
+    toast(`已載入 S${s} 實景圖片！`, "ok");
+  }
+
+  async function openPhotoManager() {
+    sfx.click();
+    for (let s = 1; s <= 10; s++) await resolveScenePhoto(s);
+    openModal("🖼️ 實景圖片管理員（雙層背景引擎）", `
+      <div class="photo-drop-all" id="batchDrop">
+        <strong>📂 拖放單張或多張實景圖片至此自動配對</strong><br/>
+        <span style="font-size:0.78rem;color:#94a3b8;">檔名含 <code>lv12_s1</code>、<code>s3</code>、<code>s10</code> 等會自動對應房間；上傳後儲存在本機 <strong>IndexedDB</strong>。</span><br/>
+        <span style="font-size:0.75rem;color:#fde68a;">正式部署 Vercel 請將圖檔放至：<code>./images/lv12_s1.jpg</code> ～ <code>./images/lv12_s10.jpg</code></span>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+        <button class="btn btn-red" id="clearPhotosBtn">🗑️ 清除所有自訂實景圖片</button>
+      </div>
+      <div class="photo-grid" id="photoGrid">
+        ${Array.from({ length: 10 }, (_, i) => {
+          const s = i + 1, cached = photoCache[s];
+          return `<div class="photo-card ${cached?'loaded':''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>S${s}</strong>
+              <span style="font-size:0.68rem;color:${cached?'#6ee7b7':'#94a3b8'};">${cached?'實景已載入':'SVG備援'}</span>
+            </div>
+            <div class="photo-thumb">${cached?`<img src="${cached.url}" alt="S${s}"/>`:`lv12_s${s}.jpg`}</div>
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd5e1;">${SCENES[s].name}</div>
+            <label class="btn" style="font-size:0.72rem;min-height:28px;">選擇圖檔<input type="file" accept="image/*" data-up="${s}" class="hidden"/></label>
+          </div>`;
+        }).join("")}
+      </div>
+    `, (mb) => {
+      mb.querySelectorAll("[data-up]").forEach(inp => inp.onchange = async () => {
+        if (!inp.files[0]) return;
+        await saveUploadedPhoto(Number(inp.dataset.up), inp.files[0]);
+        openPhotoManager();
+      });
+      mb.querySelector("#clearPhotosBtn").onclick = async () => {
+        await idbClear();
+        Object.keys(photoCache).forEach(k => delete photoCache[k]);
+        applyScenePhoto(state.scene);
+        toast("已清除自訂圖片，恢復 SVG 備援背景。", "ok");
+        openPhotoManager();
+      };
+      const bd = mb.querySelector("#batchDrop");
+      bd.ondragover = e => { e.preventDefault(); bd.style.borderColor = "#f5b942"; };
+      bd.ondragleave = () => { bd.style.borderColor = "rgba(0,229,255,0.5)"; };
+      bd.ondrop = async e => {
+        e.preventDefault();
+        bd.style.borderColor = "rgba(0,229,255,0.5)";
+        const files = Array.from(e.dataTransfer.files || []);
+        for (const f of files) {
+          const m = f.name.match(/s?(10|[1-9])(?!\d)/i);
+          if (m) await saveUploadedPhoto(Number(m[1]), f);
+        }
+        openPhotoManager();
+      };
+    });
   }
 
   /* =========================================================================
-   * 10 大手繪透視 SVG 場景渲染器
+   * 3 層樓嚴謹空間連通與電梯邏輯
    * ========================================================================= */
-  function renderCurrentScene() {
-    const wrap = $("sceneCanvasWrap");
-    const fn = SCENE_FUNCS[state.scene];
-    if (fn) fn(wrap);
+  function isElevActive() { return state.teacherMode || !!state.flags.elevActive; }
+
+  function getExitsForScene(s) {
+    if (s === 1) return [
+      { label: "→ 東門：S2 有線纜線剖析工坊", target: 2, dir: "e" },
+      { label: "↑ 北門：S4 硬體檢測與電梯廳", target: 4, dir: "n" }
+    ];
+    if (s === 2) return [
+      { label: "← 西門：S1 伺服器與端點主廳", target: 1, dir: "w" },
+      { label: "→ 東門：S3 光纖暗房檢修站", target: 3, dir: "e" }
+    ];
+    if (s === 3) return [{ label: "← 西門：S2 有線纜線剖析工坊", target: 2, dir: "w" }];
+    if (s === 4) return [
+      { label: "↓ 南門：S1 伺服器與端點主廳", target: 1, dir: "s" },
+      { label: isElevActive() ? "🛗 中央電梯：2F (S6) / 3F (S10)" : "🔒 中央電梯（需 S1 磁卡 + MAC 檢測）", locked: !isElevActive(), onCustom: () => openElevator() }
+    ];
+    if (s === 5) return [{ label: "→ 東門：S6 橋接路由樞紐", target: 6, dir: "e" }];
+    if (s === 6) return [
+      { label: "← 西門：S5 訊號轉換與中繼站", target: 5, dir: "w" },
+      { label: "→ 東門：S7 跨協定閘道機房", target: 7, dir: "e" },
+      { label: "🛗 中央電梯：1F (S4) / 3F (S10)", onCustom: () => openElevator() }
+    ];
+    if (s === 7) return [{ label: "← 西門：S6 橋接路由樞紐", target: 6, dir: "w" }];
+    if (s === 8) return [{ label: "→ 東門：S10 無線天線穹頂", target: 10, dir: "e" }];
+    if (s === 9) return [{ label: "← 西門：S10 無線天線穹頂", target: 10, dir: "w" }];
+    if (s === 10) return [
+      { label: "← 西門：S8 電磁波頻譜觀測廊", target: 8, dir: "w" },
+      { label: "→ 東門：S9 有線寬頻與行動通訊塔", target: 9, dir: "e" },
+      { label: "🛗 中央電梯：1F (S4) / 2F (S6)", onCustom: () => openElevator() }
+    ];
+    return [];
   }
 
-  const SCENE_FUNCS = {
-    /* -------------------- 場景 01：封鎖的入口大廳 -------------------- */
-    1: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="s1Warn" cx="50%" cy="0%" r="70%"><stop offset="0%" stop-color="${f.s1Door ? '#10b981' : '#f43f5e'}" stop-opacity="0.35"/><stop offset="100%" stop-color="#07111f" stop-opacity="0"/></radialGradient>
-        </defs>
-        ${roomBase("#0b182b","#10233d","#0c1b30","#0a1626","#22d3ee")}
-        <rect x="0" y="0" width="1280" height="720" fill="url(#s1Warn)" pointer-events="none"/>
-        <!-- 天花板警示燈 -->
-        <rect x="550" y="25" width="180" height="18" rx="9" fill="#0f253f" stroke="#334155"/>
-        <circle cx="640" cy="34" r="10" fill="${f.s1Door ? '#10b981' : '#f43f5e'}" class="blink"/>
-        <!-- 牆上簡報板 -->
-        <g class="hs" data-hs="board" data-label="📋 牆上簡報板（表 1-1 整理提示）">
-          <rect x="260" y="165" width="210" height="140" rx="8" fill="#0b1f36" stroke="#22d3ee" stroke-width="3"/>
-          <text x="365" y="198" text-anchor="middle" fill="#67e8f9" font-size="16" font-weight="bold">DATA → INFO</text>
-          <line x1="285" y1="215" x2="445" y2="215" stroke="#22d3ee" stroke-opacity="0.4"/>
-          <text x="285" y="242" fill="#cbd5e1" font-size="13">• 原始事實 = 資料</text>
-          <text x="285" y="268" fill="#cbd5e1" font-size="13">• 處理後決策 = 資訊</text>
-          <text x="285" y="292" fill="#fcd34d" font-size="12">表 1-1 參考對照</text>
-        </g>
-        <!-- 左側工作台與成績單 -->
-        <polygon points="150,520 430,520 465,610 110,610" fill="#1e3552" stroke="#475569"/>
-        <rect x="130" y="610" width="315" height="65" fill="#101f33"/>
-        <g class="hs" data-hs="paper" data-label="📄 檢視：散落的原始成績單">
-          <rect x="200" y="535" width="95" height="58" rx="4" fill="#f8fafc" stroke="#94a3b8" transform="rotate(-7 247 564)"/>
-          <line x1="214" y1="548" x2="275" y2="540" stroke="#ef4444" stroke-width="3"/>
-          <text x="214" y="568" fill="#1e293b" font-size="11" font-weight="bold" transform="rotate(-7 247 564)">成績單 10/50/60</text>
-        </g>
-        <!-- 中央雙門分類鐵櫃 -->
-        <g class="hs ${f.s1Cabinet ? 'done-glow' : ''}" data-hs="cabinet" data-label="🗄️ 雙門資料分類鐵櫃（點開機關）">
-          <rect x="520" y="245" width="230" height="295" rx="8" fill="#1c3048" stroke="${f.s1Cabinet ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <line x1="635" y1="245" x2="635" y2="540" stroke="#091526" stroke-width="4"/>
-          <rect x="540" y="275" width="75" height="32" rx="4" fill="#0b182b"/><text x="577" y="296" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="bold">DATA</text>
-          <rect x="655" y="275" width="75" height="32" rx="4" fill="#0b182b"/><text x="692" y="296" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="bold">INFO</text>
-          <circle cx="620" cy="400" r="6" fill="#cbd5e1"/><circle cx="650" cy="400" r="6" fill="#cbd5e1"/>
-          <text x="635" y="518" text-anchor="middle" fill="${f.s1Cabinet ? '#6ee7b7' : '#fcd34d'}" font-size="13" font-weight="bold">${f.s1Cabinet ? '✓ 已開啟（磁卡已掉出）' : '點擊分類解鎖'}</text>
-        </g>
-        <!-- 右側氣密鋼門 -->
-        <g class="hs ${f.s1Door ? 'done-glow' : ''}" data-hs="door" data-label="${f.s1Door ? '🚪 點擊進入場景 02' : '🚪 氣密鋼門（需要大廳磁卡）'}">
-          <rect x="850" y="195" width="180" height="345" rx="10" fill="#162942" stroke="${f.s1Door ? '#10b981' : '#475569'}" stroke-width="5"/>
-          <rect x="875" y="235" width="130" height="80" rx="6" fill="#081629" stroke="${f.s1Door ? '#10b981' : '#22d3ee'}" stroke-opacity="0.5"/>
-          <text x="940" y="282" text-anchor="middle" fill="${f.s1Door ? '#6ee7b7' : '#fda4af'}" font-size="18" font-family="monospace" font-weight="bold">${f.s1Door ? 'OPEN' : 'LOCKED'}</text>
-        </g>
-        <!-- 刷卡機 -->
-        <g class="hs" data-hs="reader" data-label="💳 門禁刷卡機（使用大廳磁卡）">
-          <rect x="802" y="340" width="38" height="62" rx="6" fill="#0f172a" stroke="${f.s1Door ? '#10b981' : '#f43f5e'}" stroke-width="3"/>
-          <circle cx="821" cy="358" r="6" fill="${f.s1Door ? '#10b981' : '#f43f5e'}" class="blink"/>
-          <rect x="812" y="374" width="18" height="18" rx="3" fill="#1e293b"/>
-        </g>
-      </svg>`;
+  function moveTo(target, dir = "n") {
+    if (!target || target === state.scene) return;
+    sfx.click();
+    const frame = $("sceneFrame");
+    const cls = dir === "w" ? "tr-out-w" : dir === "e" ? "tr-out-e" : dir === "s" ? "tr-out-s" : "tr-out-n";
+    frame.classList.add(cls);
+    setTimeout(() => {
+      state.scene = target; state.visited[target] = true; saveState();
+      updateHeader(); renderScene(); renderBottomBar();
+      frame.classList.remove(cls);
+      speak(SCENES[target].nar);
+    }, 220);
+  }
 
-      bindHotspots(wrap.querySelector("svg"), {
-        paper: () => openModal("📄 工作台上的原始成績單", `<p>你拿起散落的紙本成績單，上面用紅筆圈了起來：</p><div style="background:#f8fafc;color:#0f172a;padding:14px;border-radius:10px;font-family:var(--mono);"><strong>原始紀錄（客觀事實・沒有特定意義）：</strong><br/>• 怡惠：10 分<br/>• 芳雯：50 分<br/>• 建國：60 分<hr/><strong>彙整計算後（有用資訊・可協助決策）：</strong><br/>• 全班平均 40 分 → 平均不及格 → <strong>有必要進行補救教學！</strong></div>`),
-        board: () => openModal("📋 牆上簡報板（表 1-1 重點）", `<p><strong>資料 (Data)：</strong>記錄事實的文字、數字或符號，無法直接協助決策。</p><p><strong>資訊 (Information)：</strong>資料經過有系統的「輸入 → 處理 → 輸出」後產生的結果，能幫助決策。</p>`),
-        cabinet: () => {
-          if (state.flags.s1Cabinet) { toast("鐵櫃已打開，大廳磁卡已收入道具欄。", "ok"); return; }
-          const cards = [
-            { id:"c1", t:"怡惠 10 分", a:"d" },{ id:"c2", t:"芳雯 50 分", a:"d" },{ id:"c3", t:"建國 60 分", a:"d" },
-            { id:"c4", t:"全班平均 40 分", a:"i" },{ id:"c5", t:"該班平均不及格", a:"i" },{ id:"c6", t:"有必要進行補救教學", a:"i" }
-          ];
-          const assign = {}; let pick = null;
-          openModal("🗄️ 雙門資料分類鐵櫃", `<p style="margin-top:0;font-size:0.9rem;">點擊下方卡片選取，再點擊「原始資料」或「有用資訊」抽屜投入：</p><div id="mPool" style="display:flex;flex-wrap:wrap;gap:7px;min-height:46px;padding:8px;background:#071222;border-radius:8px;"></div><div class="grid-2" style="margin-top:10px;"><div class="dropzone" id="mD"><strong>📥 原始資料 (DATA)</strong><div id="mDBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div></div><div class="dropzone" id="mI"><strong>📊 有用資訊 (INFO)</strong><div id="mIBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div></div></div><button class="btn btn-primary" style="margin-top:12px;" id="mCheck">驗證分類並開啟鐵櫃</button><div id="mMsg"></div>`, (mb) => {
-            const draw = () => {
-              mb.querySelector("#mPool").innerHTML = "";
-              mb.querySelector("#mDBox").innerHTML = "";
-              mb.querySelector("#mIBox").innerHTML = "";
-              cards.forEach(c => {
-                const b = document.createElement("button");
-                b.className = "chip" + (pick === c.id ? " selected" : "");
-                b.textContent = c.t;
-                b.onclick = (e) => {
-                  e.stopPropagation(); sfx.click();
-                  if (assign[c.id]) { delete assign[c.id]; pick = null; } else pick = pick === c.id ? null : c.id;
-                  draw();
-                };
-                const target = assign[c.id] === "d" ? "#mDBox" : assign[c.id] === "i" ? "#mIBox" : "#mPool";
-                mb.querySelector(target).appendChild(b);
-              });
-            };
-            mb.querySelector("#mD").onclick = () => { if (pick) { assign[pick] = "d"; pick = null; sfx.click(); draw(); } };
-            mb.querySelector("#mI").onclick = () => { if (pick) { assign[pick] = "i"; pick = null; sfx.click(); draw(); } };
-            mb.querySelector("#mCheck").onclick = () => {
-              if (Object.keys(assign).length < 6) { mb.querySelector("#mMsg").innerHTML = `<div class="feedback err">請先放入全部 6 張卡片。</div>`; return; }
-              if (cards.every(c => assign[c.id] === c.a)) {
-                state.flags.s1Cabinet = true; sfx.ok();
-                addItem("card"); closeModal(); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#mMsg").innerHTML = `<div class="feedback err">有卡片放錯抽屜囉！提示：單純個人分數是資料，平均與決策建議才是資訊。</div>`;
-              }
-            };
-            draw();
-          });
-        },
-        reader: () => {
-          if (state.flags.s1Door) { goScene(2); return; }
-          if (requireItem("card", "刷卡機紅燈閃爍，請先打開中央鐵櫃取得「大廳磁卡」！")) {
-            state.flags.s1Door = true; sfx.door(); unlockScene(2);
-            toast("嗶！大廳氣密門已解鎖，可前往場景 02！", "ok");
-            renderCurrentScene();
-          }
-        },
-        door: () => { if (state.flags.s1Door) goScene(2); else toast("門已鎖死，請使用右側刷卡機。", "err"); }
-      });
-    },
-
-    /* -------------------- 場景 02：I-P-O 數據鍊金機房 -------------------- */
-    2: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#0e1a26","#15283a","#10202e","#0d1722","#f59e0b")}
-        <!-- 巨型 I-P-O 管線背景 -->
-        <rect x="250" y="340" width="780" height="32" rx="16" fill="#1e293b" stroke="#475569" stroke-width="3"/>
-        <rect x="250" y="348" width="780" height="16" fill="${f.s2Gigo ? '#10b981' : '#f43f5e'}" fill-opacity="0.45"/>
-        <!-- 輸入漏斗 -->
-        <g class="hs" data-hs="funnel" data-label="📥 輸入漏斗（卡著亂碼紙團）">
-          <polygon points="240,190 420,190 365,340 295,340" fill="#1e3a52" stroke="#22d3ee" stroke-width="3"/>
-          <text x="330" y="255" text-anchor="middle" fill="#a5f3fc" font-size="18" font-weight="bold">INPUT</text>
-          ${f.s2Gigo ? '' : '<circle cx="330" cy="308" r="16" fill="#f43f5e" class="blink"/>'}
-        </g>
-        <!-- 中央處理機 + 長條圖螢幕 -->
-        <rect x="520" y="150" width="240" height="165" rx="10" fill="#061220" stroke="${f.s2Gigo ? '#10b981' : '#f43f5e'}" stroke-width="4"/>
-        <text x="640" y="180" text-anchor="middle" fill="${f.s2Gigo ? '#6ee7b7' : '#fda4af'}" font-size="14" font-family="monospace">${f.s2Gigo ? '圖表正常 (國英數史地)' : 'ERR: GIGO 污染失真'}</text>
-        <rect x="550" y="215" width="26" height="${f.s2Gigo ? 75 : 30}" fill="#f59e0b"/>
-        <rect x="588" y="225" width="26" height="${f.s2Gigo ? 65 : 22}" fill="#ec4899"/>
-        <rect x="626" y="235" width="26" height="${f.s2Gigo ? 55 : 18}" fill="#22d3ee"/>
-        <rect x="664" y="198" width="26" height="${f.s2Gigo ? 92 : 95}" fill="#10b981"/>
-        <rect x="702" y="210" width="26" height="${f.s2Gigo ? 80 : 35}" fill="#a855f7"/>
-        <rect x="530" y="315" width="220" height="110" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
-        <text x="640" y="378" text-anchor="middle" fill="#fcd34d" font-size="18" font-weight="bold">PROCESS</text>
-        <!-- 輸出機與 USB 插槽 -->
-        <g class="hs ${f.s2Usb ? 'done-glow' : ''}" data-hs="outSlot" data-label="💾 輸出插槽（插入 USB 隨身碟）">
-          <rect x="850" y="240" width="165" height="240" rx="10" fill="#1b3044" stroke="${f.s2Usb ? '#10b981' : '#22d3ee'}" stroke-width="3"/>
-          <text x="932" y="280" text-anchor="middle" fill="#a5f3fc" font-size="16" font-weight="bold">OUTPUT</text>
-          <rect x="892" y="355" width="80" height="26" rx="5" fill="#061220" stroke="#f59e0b"/>
-          <text x="932" y="373" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="monospace">USB SLOT</text>
-        </g>
-        <!-- 左下維修櫃 -->
-        <g class="hs" data-hs="toolbox" data-label="🧰 金屬維修櫃（開啟搜尋道具）">
-          <rect x="235" y="455" width="150" height="90" rx="6" fill="#2c3e50" stroke="#94a3b8" stroke-width="3"/>
-          <rect x="285" y="490" width="50" height="12" rx="4" fill="#cbd5e1"/>
-        </g>
-        <!-- 牆邊紅色警告終端機 -->
-        <g class="hs ${f.s2Gigo ? 'done-glow' : ''}" data-hs="term" data-label="🖥️ 紅色警告終端機（輸入淨化縮寫）">
-          <rect x="435" y="435" width="120" height="105" rx="8" fill="#1c0f16" stroke="${f.s2Gigo ? '#10b981' : '#f43f5e'}" stroke-width="3"/>
-          <text x="495" y="478" text-anchor="middle" fill="${f.s2Gigo ? '#6ee7b7' : '#fda4af'}" font-size="15" font-family="monospace" font-weight="bold">${f.s2Gigo ? 'CLEAR' : 'GIGO?'}</text>
-          <text x="495" y="505" text-anchor="middle" fill="#cbd5e1" font-size="11">點擊解謎</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        funnel: () => openModal("📥 輸入漏斗特寫", `<p>你探頭一看，漏斗裡卡著錯誤的廢料紙團，導致「處理」後的「輸出」圖表全部失真！這就是電腦小辭典提到的 <strong>Garbage In, Garbage Out（垃圾進、垃圾出）</strong>。</p>`),
-        toolbox: () => {
-          if (state.items.includes("usb")) { toast("維修櫃裡已經空了。", "ok"); return; }
-          addItem("usb");
-          openModal("🧰 金屬維修櫃", `<p>你拉開櫃門，在工具布底下找到一支 <strong>💾 USB 隨身碟</strong>！可以用來儲存處理完成的全班成績圖表。</p>`);
-        },
-        term: () => {
-          if (state.flags.s2Gigo) { toast("系統已淨化完成！", "ok"); return; }
-          openModal("🖥️ 警告終端機：輸入淨化密碼", `<p>「輸入不正確的資料就會產生不正確的資訊」，請輸入此現象的 4 字英文縮寫：</p><input id="gigoIn" class="input-ctrl" placeholder="4 字英文" maxlength="4" style="text-transform:uppercase;"/><button class="btn btn-primary" id="gigoBtn" style="margin-left:8px;">執行淨化</button><div id="gigoMsg"></div>`, (mb) => {
-            mb.querySelector("#gigoBtn").onclick = () => {
-              const v = mb.querySelector("#gigoIn").value.trim().toUpperCase();
-              if (v === "GIGO") {
-                state.flags.s2Gigo = true; sfx.ok(); addFrag("GIGO"); closeModal(); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#gigoMsg").innerHTML = `<div class="feedback err">錯誤！提示：Garbage In, Garbage Out 的首字母縮寫。</div>`;
-              }
-            };
-          });
-        },
-        outSlot: () => {
-          if (!state.flags.s2Gigo) { sfx.err(); toast("請先從紅色終端機清除 GIGO 污染！", "err"); return; }
-          if (requireItem("usb", "請先打開左下角維修櫃取得「USB 隨身碟」！")) {
-            state.flags.s2Usb = true; sfx.door(); unlockScene(3);
-            toast("正確成績圖表已儲存至 USB！場景 03 已解鎖。", "ok");
-            renderCurrentScene();
-          }
-        }
-      });
-    },
-
-    /* -------------------- 場景 03：月末薪資會計辦公室 -------------------- */
-    3: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#3d2b1f","#4f3928","#3b281b","#2c1d13","#f59e0b")}
-        <!-- 暖黃日曆牆 -->
-        <g class="hs" data-hs="cal" data-label="📅 大型日曆牆（點擊翻至 30 日）">
-          <rect x="240" y="155" width="165" height="175" rx="8" fill="#fef3c7" stroke="#92400e" stroke-width="4"/>
-          <rect x="240" y="155" width="165" height="36" fill="#dc2626"/>
-          <text x="322" y="179" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">月末日曆</text>
-          <text x="322" y="268" text-anchor="middle" fill="#7f1d1d" font-size="60" font-weight="bold">${f.s3Cal ? '30' : '1'}</text>
-          <text x="322" y="310" text-anchor="middle" fill="#92400e" font-size="13">${f.s3Cal ? '月末一次彙整！' : '點擊翻頁'}</text>
-        </g>
-        <!-- 分類公告板 -->
-        <g class="hs ${f.s3Board ? 'done-glow' : ''}" data-hs="board" data-label="📌 業務分類公告板（批次處理機關）">
-          <rect x="465" y="155" width="320" height="190" rx="8" fill="#78350f" stroke="${f.s3Board ? '#10b981' : '#fcd34d'}" stroke-width="4"/>
-          <rect x="480" y="170" width="290" height="160" fill="#fde68a"/>
-          <text x="625" y="210" text-anchor="middle" fill="#451a03" font-size="18" font-weight="bold">批次處理業務清單</text>
-          <text x="625" y="255" text-anchor="middle" fill="#78350f" font-size="15">${f.s3Board ? '✓ 已核對完成，機台待命' : '點擊勾選批次項目'}</text>
-        </g>
-        <!-- 木質辦公桌與抽屜 -->
-        <rect x="210" y="455" width="360" height="125" rx="6" fill="#5c3a21" stroke="#2e1a0e" stroke-width="3"/>
-        <ellipse cx="290" cy="445" rx="38" ry="12" fill="#10b981" fill-opacity="0.7"/>
-        <g class="hs" data-hs="drawer" data-label="🗄️ 辦公桌抽屜（搜尋核准印章）">
-          <rect x="330" y="480" width="180" height="75" rx="5" fill="#4a2c17" stroke="#fcd34d" stroke-width="2"/>
-          <rect x="395" y="512" width="50" height="10" rx="3" fill="#fcd34d"/>
-        </g>
-        <!-- 大型打卡批處理機 -->
-        <g class="hs ${f.s3Done ? 'done-glow' : ''}" data-hs="machine" data-label="🖨️ 批處理機台（使用核准印章啟動）">
-          <rect x="780" y="280" width="240" height="270" rx="12" fill="#334155" stroke="${f.s3Done ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <rect x="815" y="315" width="170" height="70" rx="6" fill="#0f172a"/>
-          <text x="900" y="357" text-anchor="middle" fill="${f.s3Done ? '#6ee7b7' : '#fcd34d'}" font-size="16" font-family="monospace">${f.s3Done ? 'BATCH OK' : 'READY?'}</text>
-          <rect x="835" y="425" width="130" height="22" rx="4" fill="#cbd5e1"/>
-          <text x="900" y="490" text-anchor="middle" fill="#e2e8f0" font-size="13">點擊蓋章啟動</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        cal: () => { state.flags.s3Cal = true; sfx.click(); toast("翻至 30 日：月底一次彙整計算薪資！", "ok"); renderCurrentScene(); },
-        drawer: () => {
-          addItem("stamp");
-          openModal("🗄️ 辦公桌抽屜", `<p>你拉開抽屜找到 <strong>🔖 批次核准印章</strong>，旁邊還有水電費帳單、統測電腦閱卷卡與戶口普查表——這些都是「先彙集資料、再一次處理」的批次處理實例！</p>`);
-        },
-        board: () => {
-          const opts = [
-            { id:"o1", t:"企業月底薪資計算", ok:true },{ id:"o2", t:"統測考試電腦閱卷", ok:true },
-            { id:"o3", t:"水電費帳單印製", ok:true },{ id:"o4", t:"電信公司月底帳單", ok:true },
-            { id:"o5", t:"銀行 ATM 即時提款", ok:false },{ id:"o6", t:"飛機訂票系統", ok:false }
-          ];
-          openModal("📌 勾選所有屬於「批次處理」的業務", `<div style="display:flex;flex-direction:column;gap:8px;">${opts.map(o => `<label style="padding:8px;background:#0f2036;border-radius:8px;display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" value="${o.id}"/> ${o.t}</label>`).join("")}</div><button class="btn btn-primary" id="bCheck" style="margin-top:12px;">核對公告板</button><div id="bMsg"></div>`, (mb) => {
-            mb.querySelector("#bCheck").onclick = () => {
-              const checked = Array.from(mb.querySelectorAll("input:checked")).map(x => x.value);
-              const ans = opts.filter(o => o.ok).map(o => o.id);
-              if (checked.sort().join(",") === ans.sort().join(",")) {
-                state.flags.s3Board = true; sfx.ok(); closeModal(); toast("批次分類正確！機台已進入待命狀態。", "ok"); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#bMsg").innerHTML = `<div class="feedback err">勾選有誤！提示：ATM 與飛機訂票需要立即回應，不屬於批次處理。</div>`;
-              }
-            };
-          });
-        },
-        machine: () => {
-          if (!state.flags.s3Board) { sfx.err(); toast("請先完成牆面「業務分類公告板」核對！", "err"); return; }
-          if (requireItem("stamp", "請先拉開辦公桌抽屜取得「批次核准印章」！")) {
-            state.flags.s3Done = true; sfx.door(); unlockScene(4);
-            toast("蓋章成功！整月出缺勤一次計算完成，場景 04 已解鎖。", "ok");
-            renderCurrentScene();
-          }
-        }
-      });
-    },
-
-    /* -------------------- 場景 04：24H 銀行金庫提款走廊 -------------------- */
-    4: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#061322","#0b1d33","#081728","#05101d","#38bdf8")}
-        <!-- 雨夜玻璃窗 -->
-        <rect x="470" y="150" width="320" height="240" rx="8" fill="#04101f" stroke="#38bdf8" stroke-width="3"/>
-        <g stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2" class="rain">
-          <line x1="510" y1="160" x2="495" y2="230"/><line x1="580" y1="190" x2="565" y2="270"/>
-          <line x1="660" y1="155" x2="645" y2="245"/><line x1="730" y1="180" x2="715" y2="260"/>
-        </g>
-        <!-- Server 機櫃 -->
-        <g class="hs ${f.s4Srv ? 'done-glow' : ''}" data-hs="server" data-label="🖥️ Server 機櫃（即時處理規格開關）">
-          <rect x="235" y="190" width="165" height="340" rx="8" fill="#0f172a" stroke="${f.s4Srv ? '#10b981' : '#38bdf8'}" stroke-width="3"/>
-          <circle cx="270" cy="240" r="7" fill="${f.s4Srv ? '#10b981' : '#f59e0b'}" class="blink"/>
-          <circle cx="270" cy="280" r="7" fill="${f.s4Srv ? '#10b981' : '#38bdf8'}" class="blink"/>
-          <circle cx="270" cy="320" r="7" fill="${f.s4Srv ? '#10b981' : '#f43f5e'}" class="blink"/>
-          <text x="317" y="495" text-anchor="middle" fill="#cbd5e1" font-size="13">Server 檢修</text>
-        </g>
-        <!-- 右上角雷達螢幕 -->
-        <g class="hs" data-hs="radar" data-label="📡 飛航管制雷達（查看密碼線索）">
-          <rect x="840" y="150" width="210" height="125" rx="8" fill="#051c2c" stroke="#22d3ee" stroke-width="3"/>
-          <circle cx="905" cy="212" r="40" fill="none" stroke="#10b981" stroke-width="2" class="spin-slow" stroke-dasharray="14 6"/>
-          <text x="995" y="205" text-anchor="middle" fill="#6ee7b7" font-size="15" font-family="monospace">0.02s</text>
-          <text x="995" y="230" text-anchor="middle" fill="#fcd34d" font-size="13" font-family="monospace">PIN:2407</text>
-        </g>
-        <!-- ATM 提款機 -->
-        <g class="hs ${f.s4Atm ? 'done-glow' : ''}" data-hs="atm" data-label="🏧 ATM 提款機（插入晶片金融卡）">
-          <rect x="860" y="305" width="175" height="240" rx="10" fill="#1e3a5f" stroke="${f.s4Atm ? '#10b981' : '#38bdf8'}" stroke-width="4"/>
-          <rect x="888" y="335" width="120" height="75" rx="6" fill="#0284c7"/>
-          <text x="948" y="378" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">ATM</text>
-          <rect x="900" y="440" width="96" height="18" rx="3" fill="#0f172a"/>
-        </g>
-        <!-- 地上遺落的金融卡 -->
-        ${state.items.includes("atmCard") ? "" : `<g class="hs float-y" data-hs="floorCard" data-label="🏦 拾取遺落的晶片金融卡">
-          <rect x="765" y="555" width="66" height="42" rx="5" fill="#fbbf24" stroke="#fff" stroke-width="2" transform="rotate(-10 798 576)"/>
-          <rect x="775" y="566" width="14" height="12" fill="#92400e" transform="rotate(-10 798 576)"/>
-        </g>`}
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        floorCard: () => { addItem("atmCard"); renderCurrentScene(); },
-        radar: () => openModal("📡 飛航管制雷達與核能監控", `<p><strong>即時處理 (Real-time Processing)：</strong>使用者輸入後，電腦在極短時間內（數百萬分之一秒至數秒）立即回應。</p><p style="font-family:var(--mono);font-size:1.25rem;color:var(--amber);">ATM 臨時驗證密碼：<strong>2407</strong></p>`),
-        server: () => {
-          const items = ["處理速度快的電腦", "穩定性高的軟體", "高品質通訊網路", "可控制資源運作的作業系統"];
-          openModal("🖥️ Server 機櫃即時規格開關", `<p>請勾選啟動「即時處理系統」必備的 4 項硬體與軟體條件：</p><div style="display:flex;flex-direction:column;gap:8px;">${items.map(t => `<label style="padding:8px;background:#0f2036;border-radius:8px;display:flex;gap:8px;align-items:center;"><input type="checkbox" checked/> ${t}</label>`).join("")}</div><button class="btn btn-primary" id="srvOk" style="margin-top:12px;">全部切換至 ON</button>`, (mb) => {
-            mb.querySelector("#srvOk").onclick = () => {
-              state.flags.s4Srv = true; sfx.ok(); closeModal(); toast("伺服器藍光全亮，即時系統就緒！", "ok"); renderCurrentScene();
-            };
-          });
-        },
-        atm: () => {
-          if (!state.flags.s4Srv) { sfx.err(); toast("請先點左側 Server 機櫃開啟即時系統！", "err"); return; }
-          if (!requireItem("atmCard", "請先拾取 ATM 旁地上的「晶片金融卡」！")) return;
-          openModal("🏧 ATM 即時提款驗證", `<p>晶片金融卡已讀取，請輸入雷達螢幕顯示的 4 碼密碼：</p><input id="atmPin" class="input-ctrl" maxlength="4" placeholder="4 碼數字"/><button class="btn btn-primary" id="atmGo" style="margin-left:8px;">立即扣款</button><div id="atmMsg"></div>`, (mb) => {
-            mb.querySelector("#atmGo").onclick = () => {
-              if (mb.querySelector("#atmPin").value.trim() === "2407") {
-                state.flags.s4Atm = true; sfx.door(); unlockScene(5); closeModal();
-                toast("即時扣款成功！吐出現鈔並開啟場景 05。", "ok"); renderCurrentScene();
-              } else {
-                state.errors++; sfx.err();
-                mb.querySelector("#atmMsg").innerHTML = `<div class="feedback err">密碼錯誤！提示：點擊右上角雷達螢幕。</div>`;
-              }
-            };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 05：深夜圖書館查詢區 -------------------- */
-    5: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#241811","#362419","#2b1c13","#1d130d","#fbbf24")}
-        <!-- 左右木頭書架 -->
-        <g class="hs" data-hs="shelf" data-label="📚 高聳木書架（抽出對應索書號書籍）">
-          <rect x="215" y="140" width="210" height="390" fill="#4a2e1b" stroke="#24150c" stroke-width="4"/>
-          <rect x="235" y="190" width="170" height="55" fill="#2e1b0e"/>
-          <rect x="245" y="198" width="22" height="45" fill="#dc2626"/>
-          <rect x="272" y="198" width="24" height="45" fill="#2563eb"/>
-          <rect x="302" y="198" width="22" height="45" fill="#16a34a"/>
-          <rect x="330" y="198" width="28" height="45" fill="#f59e0b"/>
-          <text x="320" y="510" text-anchor="middle" fill="#fde68a" font-size="13">點擊搜尋書架</text>
-        </g>
-        <!-- 拱門與鎖孔 -->
-        <g class="hs ${f.s5Door ? 'done-glow' : ''}" data-hs="arch" data-label="🗝️ 深處拱門鎖孔（使用銅製轉接鑰匙）">
-          <path d="M880 540 L880 260 A80 80 0 0 1 1040 260 L1040 540 Z" fill="#1a120b" stroke="${f.s5Door ? '#10b981' : '#d97706'}" stroke-width="5"/>
-          <circle cx="1010" cy="410" r="10" fill="${f.s5Door ? '#10b981' : '#fbbf24'}"/>
-        </g>
-        <!-- 閱覽桌與復古 CRT -->
-        <rect x="470" y="450" width="350" height="105" rx="8" fill="#5c3a21" stroke="#2a190d" stroke-width="3"/>
-        <g class="hs" data-hs="crt" data-label="🖥️ 復古 CRT 館藏查詢終端">
-          <rect x="560" y="315" width="170" height="135" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
-          <rect x="578" y="332" width="134" height="92" rx="6" fill="#052e16"/>
-          <text x="645" y="372" text-anchor="middle" fill="#4ade80" font-size="12" font-family="monospace">${f.s5Query ? '874.57 4037D' : 'QUERY: _'}</text>
-          <text x="645" y="400" text-anchor="middle" fill="#86efac" font-size="11">點擊查詢書名</text>
-        </g>
-        <g class="hs" data-hs="note" data-label="📝 館長便條紙">
-          <rect x="490" y="468" width="56" height="42" fill="#fef08a" stroke="#ca8a04"/>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        note: () => openModal("📝 館長便條紙", `<p>圖書館查詢系統是一問一答的<strong>「交談式處理 (Interactive Processing)」</strong>。</p><p>請到綠螢幕終端機查詢《<strong>解憂雜貨店</strong>》，記下它的索書號再抽出對應書本！</p>`),
-        crt: () => {
-          openModal("🖥️ 復古 CRT 館藏查詢終端", `<p>請點選要查詢的書名：</p><button class="btn btn-primary" id="qBook">查詢《解憂雜貨店》</button><div id="qOut" style="margin-top:12px;">${state.flags.s5Query ? `<div class="feedback ok">Server 回應：索書號 <strong>874.57 4037D</strong></div>` : ""}</div>`, (mb) => {
-            mb.querySelector("#qBook").onclick = () => {
-              state.flags.s5Query = true; sfx.ok();
-              mb.querySelector("#qOut").innerHTML = `<div class="feedback ok">Server 回應：索書號 <strong>874.57 4037D</strong>（請前往左側木書架抽出該書！）</div>`;
-              renderCurrentScene();
-            };
-          });
-        },
-        shelf: () => {
-          if (!state.flags.s5Query) { toast("先去 CRT 終端機查詢《解憂雜貨店》的索書號吧！", "err"); return; }
-          const books = ["874.57 4037D", "847.57 4037D", "874.75 4037D", "875.47 4037D"];
-          openModal("📚 抽出空心假書", `<p>請點選正確索書號的書籍：</p><div class="grid-2">${books.map(b => `<button class="btn" data-bk="${b}">📕 ${b}</button>`).join("")}</div>`, (mb) => {
-            mb.querySelectorAll("[data-bk]").forEach(btn => {
-              btn.onclick = () => {
-                if (btn.dataset.bk === "874.57 4037D") {
-                  addFrag("874"); addItem("brassKey"); closeModal();
-                } else { state.errors++; sfx.err(); toast("這本不是正確的索書號。", "err"); }
-              };
-            });
-          });
-        },
-        arch: () => {
-          if (state.flags.s5Door) { goScene(6); return; }
-          if (requireItem("brassKey", "請先從書架空心假書中取出「銅製轉接鑰匙」！")) {
-            state.flags.s5Door = true; sfx.door(); unlockScene(6);
-            toast("拱門開啟！場景 06 已解鎖。", "ok"); renderCurrentScene();
-          }
-        }
-      });
-    },
-
-    /* -------------------- 場景 06：全台連線總部戰情室 -------------------- */
-    6: (wrap) => {
-      const f = state.flags;
-      const doneAll = f.s6A && f.s6B && f.s6C;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#061326","#0c213f","#081930","#051020","#38bdf8")}
-        <!-- 玻璃牆表1-2矩陣 -->
-        <g class="hs ${f.s6Matrix ? 'done-glow' : ''}" data-hs="matrix" data-label="📊 表 1-2 綜合辨識矩陣（點擊作答）">
-          <rect x="440" y="145" width="400" height="150" rx="10" fill="#061e38" stroke="${f.s6Matrix ? '#10b981' : '#38bdf8'}" stroke-width="3"/>
-          <text x="640" y="205" text-anchor="middle" fill="#a5f3fc" font-size="20" font-weight="bold">表 1-2 綜合辨識矩陣</text>
-          <text x="640" y="245" text-anchor="middle" fill="${f.s6Matrix ? '#6ee7b7' : '#fcd34d'}" font-size="14">${f.s6Matrix ? '✓ 全數通過！' : '點擊開啟辨識介面'}</text>
-        </g>
-        <!-- 中央台灣地圖沙盤 -->
-        <polygon points="480,470 640,420 800,470 640,565" fill="#0d2b4e" stroke="#22d3ee" stroke-width="3"/>
-        <text x="640" y="492" text-anchor="middle" fill="#e0f2fe" font-size="16" font-weight="bold">營運中心 (總公司)</text>
-        <!-- 動態連線 -->
-        <line x1="330" y1="450" x2="580" y2="490" stroke="${f.s6A ? '#10b981' : '#475569'}" stroke-width="${f.s6A ? 5 : 2}" stroke-dasharray="8 5"/>
-        <line x1="640" y1="365" x2="640" y2="450" stroke="${f.s6B ? '#10b981' : '#475569'}" stroke-width="${f.s6B ? 5 : 2}" stroke-dasharray="8 5"/>
-        <line x1="950" y1="450" x2="700" y2="490" stroke="${f.s6C ? '#10b981' : '#475569'}" stroke-width="${f.s6C ? 5 : 2}" stroke-dasharray="8 5"/>
-        <!-- 三座分支工作站 -->
-        <g class="hs ${f.s6A ? 'done-glow' : ''}" data-hs="bA" data-label="💻 分支機構 A（就地存提款）">
-          <rect x="230" y="405" width="125" height="90" rx="8" fill="#102a49" stroke="${f.s6A ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <text x="292" y="455" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">分支 A</text>
-        </g>
-        <g class="hs ${f.s6B ? 'done-glow' : ''}" data-hs="bB" data-label="💻 分支機構 B（更改資料）">
-          <rect x="577" y="315" width="125" height="72" rx="8" fill="#102a49" stroke="${f.s6B ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <text x="640" y="356" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">分支 B</text>
-        </g>
-        <g class="hs ${f.s6C ? 'done-glow' : ''}" data-hs="bC" data-label="💻 分支機構 C（轉帳作業）">
-          <rect x="925" y="405" width="125" height="90" rx="8" fill="#102a49" stroke="${f.s6C ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <text x="987" y="455" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">分支 C</text>
-        </g>
-        ${doneAll && f.s6Matrix ? `<text x="640" y="610" text-anchor="middle" fill="#6ee7b7" font-size="20" font-weight="bold">✓ 分散式連線完成！請往右前往場景 07</text>` : ""}
-      </svg>`;
-
-      const checkUnlock = () => { if (state.flags.s6A && state.flags.s6B && state.flags.s6C && state.flags.s6Matrix) { sfx.door(); unlockScene(7); toast("戰情室解鎖！可前往場景 07。", "ok"); } };
-      bindHotspots(wrap.querySelector("svg"), {
-        bA: () => { state.flags.s6A = true; sfx.ok(); toast("分支 A 已就地處理並回傳總公司！", "ok"); checkUnlock(); renderCurrentScene(); },
-        bB: () => { state.flags.s6B = true; sfx.ok(); toast("分支 B 已就地處理並回傳總公司！", "ok"); checkUnlock(); renderCurrentScene(); },
-        bC: () => { state.flags.s6C = true; sfx.ok(); toast("分支 C 已就地處理並回傳總公司！", "ok"); checkUnlock(); renderCurrentScene(); },
-        matrix: () => {
-          openModal("📊 表 1-2 綜合辨識矩陣", `<p>請確認下列常見生活實例的處理型態組合：</p><ul style="font-size:0.9rem;line-height:1.9;"><li>銀行 ATM 提款：<strong>即時 ＋ 交談 ＋ 分散</strong></li><li>網路訂票：<strong>即時 ＋ 交談</strong></li><li>飛航管制 / 安全監控：<strong>即時</strong></li><li>申請成為會員：<strong>交談</strong></li><li>跨館圖書借閱系統：<strong>即時 ＋ 交談 ＋ 分散</strong></li></ul><button class="btn btn-primary" id="m6Ok">確認並同步戰情室</button>`, (mb) => {
-            mb.querySelector("#m6Ok").onclick = () => { state.flags.s6Matrix = true; sfx.ok(); closeModal(); checkUnlock(); renderCurrentScene(); };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 07：科技時光博物館 -------------------- */
-    7: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#1d1612","#2c221b","#211914","#17110d","#f59e0b")}
-        <!-- 總電源開關 -->
-        <g class="hs" data-hs="pwr" data-label="🔌 博物館總電源開關">
-          <rect x="200" y="340" width="46" height="72" rx="6" fill="#334155" stroke="#f59e0b" stroke-width="2"/>
-          <rect x="215" y="${f.s7Light ? 352 : 380}" width="16" height="22" fill="${f.s7Light ? '#10b981' : '#f43f5e'}"/>
-        </g>
-        <!-- 左展示櫃：真空管 -->
-        <g class="hs" data-hs="vac" data-label="💡 第 1 代：真空管展示櫃銘牌">
-          <rect x="285" y="250" width="215" height="255" rx="8" fill="${f.s7Light ? 'rgba(251,146,60,0.16)' : 'rgba(15,23,42,0.5)'}" stroke="#f59e0b" stroke-width="3"/>
-          <rect x="365" y="305" width="55" height="120" rx="22" fill="#fed7aa" fill-opacity="${f.s7Light ? 0.85 : 0.35}" stroke="#ea580c" stroke-width="3"/>
-          <text x="392" y="475" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="bold">真空管 (1946~1959)</text>
-        </g>
-        <!-- 右展示櫃：電晶體 -->
-        <g class="hs" data-hs="trans" data-label="⚙️ 第 2 代：電晶體展示櫃銘牌">
-          <rect x="780" y="250" width="215" height="255" rx="8" fill="${f.s7Light ? 'rgba(148,163,184,0.2)' : 'rgba(15,23,42,0.5)'}" stroke="#94a3b8" stroke-width="3"/>
-          <circle cx="887" cy="365" r="36" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>
-          <line x1="870" y1="400" x2="870" y2="438" stroke="#cbd5e1" stroke-width="4"/>
-          <line x1="887" y1="400" x2="887" y2="438" stroke="#cbd5e1" stroke-width="4"/>
-          <line x1="904" y1="400" x2="904" y2="438" stroke="#cbd5e1" stroke-width="4"/>
-          <text x="887" y="475" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="bold">電晶體 (1959~1964)</text>
-        </g>
-        <!-- 黃銅轉盤鎖 -->
-        <g class="hs ${f.s7Dial ? 'done-glow' : ''}" data-hs="dial" data-label="🧭 黃銅年代演化轉盤鎖">
-          <circle cx="640" cy="385" r="68" fill="#451a03" stroke="${f.s7Dial ? '#10b981' : '#f59e0b'}" stroke-width="6"/>
-          <text x="640" y="380" text-anchor="middle" fill="#fcd34d" font-size="14" font-weight="bold">表 1-3 演化</text>
-          <text x="640" y="405" text-anchor="middle" fill="#fef3c7" font-size="12">${f.s7Dial ? '已開啟' : '點擊設定'}</text>
-        </g>
-        <!-- 地面冷卻保險絲 -->
-        ${state.items.includes("fuse") ? "" : `<g class="hs float-y" data-hs="fusePick" data-label="⚡ 拾取冷卻保險絲">
-          <rect x="260" y="575" width="48" height="18" rx="6" fill="#22d3ee" stroke="#fff" stroke-width="2"/>
-        </g>`}
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        pwr: () => { state.flags.s7Light = true; sfx.ok(); toast("博物館聚光燈全亮！", "ok"); renderCurrentScene(); },
-        fusePick: () => { addItem("fuse"); renderCurrentScene(); },
-        vac: () => openModal("💡 第一代：真空管 (1946~1959)", `<p>代表電腦：<strong>ABC (1937)</strong>、第一部通用型電腦 <strong>ENIAC (1946)</strong>。特性：耗電高、佔空間、執行慢、價格昂貴。</p>`),
-        trans: () => openModal("⚙️ 第二代：電晶體 (1959~1964)", `<p>1947 年美國 <strong>Bell 實驗室</strong>發明電晶體，1954 年研發第一部電晶體電腦 <strong>TRADIC</strong>。</p>`),
-        dial: () => {
-          if (!requireItem("fuse", "請先在左牆地面拾取「冷卻保險絲」裝入轉盤！")) return;
-          openModal("🧭 黃銅演化轉盤鎖（第 1 代 → 第 4 代）", `<div class="grid-2"><div><label>體積：</label><select id="d1" class="input-ctrl"><option value="bs">大 → 小</option><option value="sb">小 → 大</option></select></div><div><label>速度：</label><select id="d2" class="input-ctrl"><option value="sf">慢 → 快</option><option value="fs">快 → 慢</option></select></div><div><label>耗電量：</label><select id="d3" class="input-ctrl"><option value="hl">高 → 低</option><option value="lh">低 → 高</option></select></div><div><label>價格：</label><select id="d4" class="input-ctrl"><option value="ec">昂貴 → 便宜</option><option value="ce">便宜 → 昂貴</option></select></div></div><button class="btn btn-primary" id="dGo" style="margin-top:14px;">轉動石門鎖</button>`, (mb) => {
-            mb.querySelector("#dGo").onclick = () => {
-              if (mb.querySelector("#d1").value==="bs" && mb.querySelector("#d2").value==="sf" && mb.querySelector("#d3").value==="hl" && mb.querySelector("#d4").value==="ec") {
-                state.flags.s7Dial = true; sfx.door(); unlockScene(8); closeModal(); toast("石門滑開！場景 08 已解鎖。", "ok"); renderCurrentScene();
-              } else { state.errors++; sfx.err(); toast("趨勢設定有誤！", "err"); }
-            };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 08：矽晶潔淨無塵室 -------------------- */
-    8: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#e2e8f0","#f1f5f9","#cbd5e1","#e2e8f0","#0891b2")}
-        <!-- 牆上四世代排序槽 -->
-        <g class="hs ${f.s8Order ? 'done-glow' : ''}" data-hs="sort" data-label="🧩 四世代元件演進排序槽">
-          <rect x="400" y="160" width="460" height="125" rx="10" fill="#0f172a" stroke="${f.s8Order ? '#10b981' : '#0891b2'}" stroke-width="4"/>
-          <text x="630" y="210" text-anchor="middle" fill="#67e8f9" font-size="18" font-weight="bold">第 1 → 4 代電子元件排序</text>
-          <text x="630" y="248" text-anchor="middle" fill="${f.s8Order ? '#6ee7b7' : '#fcd34d'}" font-size="14">${f.s8Order ? '✓ 真空管 → 電晶體 → IC → VLSI' : '點擊排序啟動 AI 艙'}</text>
-        </g>
-        <!-- 電子顯微鏡 -->
-        <g class="hs" data-hs="scope" data-label="🔬 電子顯微鏡（偷看矽晶圓刻字）">
-          <rect x="255" y="340" width="130" height="190" rx="10" fill="#1e293b" stroke="#0891b2" stroke-width="3"/>
-          <circle cx="320" cy="400" r="32" fill="#06182c" stroke="#22d3ee" stroke-width="4"/>
-          <text x="320" y="406" text-anchor="middle" fill="#67e8f9" font-size="14" font-family="monospace">VLSI</text>
-        </g>
-        <!-- 標本托盤 IC 卡 -->
-        <g class="hs" data-hs="tray" data-label="💳 標本托盤（IC 健保卡 / 金融卡）">
-          <rect x="520" y="475" width="180" height="55" rx="6" fill="#334155" stroke="#0891b2" stroke-width="2"/>
-          <rect x="545" y="488" width="54" height="30" rx="4" fill="#10b981"/>
-          <rect x="615" y="488" width="54" height="30" rx="4" fill="#f59e0b"/>
-        </g>
-        <!-- 右側第五代 AI 全息艙 -->
-        <g class="hs ${f.s8Ai ? 'done-glow' : ''}" data-hs="ai" data-label="🤖 第五代 AI 電腦全息艙">
-          <rect x="830" y="295" width="210" height="250" rx="16" fill="#082f49" stroke="${f.s8Ai ? '#10b981' : '#22d3ee'}" stroke-width="4"/>
-          <circle cx="935" cy="405" r="46" fill="none" stroke="#67e8f9" stroke-width="3" class="spin-slow" stroke-dasharray="10 5"/>
-          <text x="935" y="411" text-anchor="middle" fill="#e0f2fe" font-size="22" font-weight="bold">5G AI</text>
-          <text x="935" y="505" text-anchor="middle" fill="#67e8f9" font-size="13">${f.s8Ai ? '✓ 已取得晶圓鑰匙' : '點擊驗證'}</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        scope: () => { addFrag("VLSI"); openModal("🔬 電子顯微鏡特寫", `<p>高倍率矽晶圓電路上刻著發光字樣：<strong style="font-family:var(--mono);font-size:1.5rem;color:var(--cyan);">VLSI</strong>（超大型積體電路，1971 年後個人電腦的核心元件）！</p>`); },
-        tray: () => openModal("💳 IC 金融卡與健保卡", `<p>我們平常使用的 IC 金融卡與 IC 健保卡，之所以能儲存大量資料，是因為內嵌了第三代元件——<strong>積體電路 (IC)</strong>。</p>`),
-        sort: () => {
-          openModal("🧩 排序電腦四個世代的電子元件", `<p>由早期 → 近期排列：</p><div class="grid-2"><select id="e1" class="input-ctrl"><option value="vac">真空管</option><option value="tr">電晶體</option></select><select id="e2" class="input-ctrl"><option value="tr">電晶體</option><option value="ic">IC</option></select><select id="e3" class="input-ctrl"><option value="ic">積體電路 IC</option><option value="vlsi">VLSI</option></select><select id="e4" class="input-ctrl"><option value="vlsi">超大型積體電路 VLSI</option><option value="ic">IC</option></select></div><button class="btn btn-primary" id="eGo" style="margin-top:12px;">確認順序</button>`, (mb) => {
-            mb.querySelector("#eGo").onclick = () => {
-              if (mb.querySelector("#e1").value==="vac" && mb.querySelector("#e2").value==="tr" && mb.querySelector("#e3").value==="ic" && mb.querySelector("#e4").value==="vlsi") {
-                state.flags.s8Order = true; sfx.ok(); closeModal(); toast("四世代排序正確！AI 艙已啟動。", "ok"); renderCurrentScene();
-              } else { state.errors++; sfx.err(); toast("順序不正確！", "err"); }
-            };
-          });
-        },
-        ai: () => {
-          if (!state.flags.s8Order) { toast("請先完成牆上的「四世代元件排序」！", "err"); return; }
-          state.flags.s8Ai = true; sfx.door(); addItem("waferKey"); unlockScene(9);
-          openModal("🤖 第五代電腦：人工智慧 (AI)", `<p>AI 電腦能模仿人類思考，實現自主學習、推理與解決問題（如自動化機器人、智慧監控、自動駕駛車）。托盤已滑出 <strong>🔷 超導晶圓鑰匙</strong>，並開啟場景 09！</p>`);
-          renderCurrentScene();
-        }
-      });
-    },
-
-    /* -------------------- 場景 09：前沿量子與元宇宙觀景艙 -------------------- */
-    9: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#040814","#070e22","#050b1a","#060c1c","#38bdf8")}
-        <!-- 太空玻璃窗 + 地球弧線 + 衛星 -->
-        <rect x="260" y="135" width="760" height="230" rx="22" fill="#020617" stroke="#38bdf8" stroke-width="4"/>
-        <ellipse cx="640" cy="460" rx="520" ry="180" fill="#0369a1" fill-opacity="0.45"/>
-        <circle cx="880" cy="215" r="8" fill="#fcd34d" class="blink"/>
-        <line x1="760" y1="245" x2="960" y2="195" stroke="#fcd34d" stroke-opacity="0.5" stroke-dasharray="6 4"/>
-        <!-- 量子電腦吊燈 -->
-        <g class="hs ${f.s9Qc ? 'done-glow' : ''}" data-hs="qc" data-label="⚛️ 量子電腦（qubit 疊加態）">
-          <rect x="240" y="160" width="120" height="160" rx="16" fill="#451a03" stroke="#f59e0b" stroke-width="3"/>
-          <circle cx="300" cy="240" r="34" fill="none" stroke="#fcd34d" stroke-width="3" class="spin-slow" stroke-dasharray="8 5"/>
-          <text x="300" y="246" text-anchor="middle" fill="#fef3c7" font-size="13">qubit</text>
-        </g>
-        <!-- MR 混合實境頭顯 -->
-        <g class="hs" data-hs="mr" data-label="🥽 MR 混合實境頭顯（點擊啟動 5 秒掃描）">
-          <rect x="550" y="425" width="160" height="75" rx="28" fill="#0f172a" stroke="#22d3ee" stroke-width="4" class="float-y"/>
-          <text x="630" y="468" text-anchor="middle" fill="#67e8f9" font-size="16" font-weight="bold">MR 掃描</text>
-        </g>
-        <!-- Midjourney 油畫與 ChatGPT -->
-        <g class="hs" data-hs="art" data-label="🎨 AI 繪圖與 ChatGPT 資訊">
-          <rect x="440" y="385" width="82" height="90" rx="6" fill="#7c2d12" stroke="#f59e0b" stroke-width="3"/>
-          <circle cx="481" cy="430" r="22" fill="#fef08a"/>
-        </g>
-        <!-- 矽光子實驗台 -->
-        <g class="hs ${f.s9SiPh ? 'done-glow' : ''}" data-hs="siph" data-label="🔆 矽光子光波導實驗台">
-          <rect x="850" y="410" width="180" height="120" rx="8" fill="#0f172a" stroke="${f.s9SiPh ? '#10b981' : '#f59e0b'}" stroke-width="3"/>
-          <line x1="870" y1="470" x2="1010" y2="470" stroke="${f.s9SiPh ? '#10b981' : '#f43f5e'}" stroke-width="4"/>
-          <text x="940" y="450" text-anchor="middle" fill="#cbd5e1" font-size="13">SiPh 光路</text>
-        </g>
-        <!-- Starlink 控制台 -->
-        <g class="hs ${f.s9Leo ? 'done-glow' : ''}" data-hs="leo" data-label="🛰️ Starlink 低軌衛星控制台">
-          <rect x="255" y="430" width="160" height="110" rx="8" fill="#082f49" stroke="${f.s9Leo ? '#10b981' : '#38bdf8'}" stroke-width="3"/>
-          <text x="335" y="485" text-anchor="middle" fill="#a5f3fc" font-size="14" font-weight="bold">LEOS 控制台</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        qc: () => { state.flags.s9Qc = true; sfx.ok(); toast("量子電腦校正完成：qubit 可同時處於 0 與 1 疊加態！", "ok"); renderCurrentScene(); },
-        mr: () => {
-          sfx.ok();
-          const ov = $("mrOverlay");
-          ov.classList.remove("hidden");
-          toast("啟動 5 秒 MR 混合實境掃描！注意上方數字。", "ok");
-          setTimeout(() => ov.classList.add("hidden"), 5000);
-        },
-        art: () => openModal("🎨 AI 繪圖 & ChatGPT", `<p><strong>Midjourney：</strong>Jason M. Allen 透過 AI 生成得獎畫作《Théâtre D'opéra Spatial》。</p><p><strong>ChatGPT：</strong>由 OpenAI 開發的自然語言處理模型，可寫作、翻譯、撰寫程式與除錯。</p>`),
-        siph: () => {
-          openModal("🔆 矽光子 (SiPh) 光波導迷宮", `<p>矽光子晶片使用<strong>光波導</strong>將「電訊號」轉成「光訊號」運作。點擊按鈕對齊兩面反射鏡：</p><button class="btn btn-primary" id="spGo">對齊光波導鏡片</button>`, (mb) => {
-            mb.querySelector("#spGo").onclick = () => { state.flags.s9SiPh = true; sfx.ok(); closeModal(); toast("雷射已成功導入接收器！", "ok"); renderCurrentScene(); };
-          });
-        },
-        leo: () => {
-          openModal("🛰️ Starlink 低軌衛星控制台", `<p>低軌衛星運行於離地面 2,000 公里以下，延遲 &lt; 0.02 秒。請輸入 MR 掃描看到的下載速度（Mbps）：</p><input id="leoIn" class="input-ctrl" placeholder="3 位數"/><button class="btn btn-primary" id="leoGo" style="margin-left:8px;">確認連線</button>`, (mb) => {
-            mb.querySelector("#leoGo").onclick = () => {
-              if (mb.querySelector("#leoIn").value.trim() === "350") {
-                state.flags.s9Leo = true; sfx.door(); addFrag("350"); addItem("starCard"); unlockScene(10); closeModal();
-                toast("獲得星軌核心密碼卡！場景 10 已解鎖。", "ok"); renderCurrentScene();
-              } else { state.errors++; sfx.err(); toast("數值錯誤，請戴上 MR 頭顯掃描窗外！", "err"); }
-            };
-          });
-        }
-      });
-    },
-
-    /* -------------------- 場景 10：華泰未來出口廣場 -------------------- */
-    10: (wrap) => {
-      const f = state.flags;
-      wrap.innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
-        ${roomBase("#0b192c","#122844","#0d1e34","#091626","#fbbf24")}
-        <!-- 巨型氣密逃生門 -->
-        <g class="${state.escaped ? 'gate-open' : ''}">
-          <rect x="460" y="160" width="360" height="380" rx="14" fill="#052e16"/>
-          <text x="640" y="340" text-anchor="middle" fill="#6ee7b7" font-size="36" font-weight="bold">ESCAPE</text>
-          <text x="640" y="385" text-anchor="middle" fill="#a7f3d0" font-size="16">歡迎來到未來星空！</text>
-          <rect class="gate-door gate-left" x="460" y="160" width="180" height="380" fill="#1e293b" stroke="#f59e0b" stroke-width="5"/>
-          <rect class="gate-door gate-right" x="640" y="160" width="180" height="380" fill="#1e293b" stroke="#f59e0b" stroke-width="5"/>
-        </g>
-        <!-- 中央逃生鎖按鈕 -->
-        ${state.escaped ? "" : `<g class="hs" data-hs="mainLock" data-label="🔐 中央四重記憶碎片逃生鎖">
-          <circle cx="640" cy="360" r="64" fill="#0f172a" stroke="#22d3ee" stroke-width="6"/>
-          <text x="640" y="355" text-anchor="middle" fill="#67e8f9" font-size="14" font-weight="bold">四重鎖</text>
-          <text x="640" y="378" text-anchor="middle" fill="#fcd34d" font-size="12">點擊輸入</text>
-        </g>`}
-        <!-- 左側商店結帳櫃台 -->
-        <g class="hs ${f.s10L ? 'done-glow' : ''}" data-hs="shop" data-label="🛒 商店結帳感應櫃台（左側保險栓）">
-          <rect x="200" y="405" width="215" height="135" rx="8" fill="#1e3a5f" stroke="${f.s10L ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <text x="307" y="468" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">${f.s10L ? '✓ 左栓已開' : '結帳素養測驗'}</text>
-        </g>
-        <!-- 右側訂票終端 -->
-        <g class="hs ${f.s10R ? 'done-glow' : ''}" data-hs="ticket" data-label="✈️ 紐約機票訂票終端（右側保險栓）">
-          <rect x="865" y="405" width="215" height="135" rx="8" fill="#1e3a5f" stroke="${f.s10R ? '#10b981' : '#f59e0b'}" stroke-width="4"/>
-          <text x="972" y="468" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">${f.s10R ? '✓ 右栓已開' : '訂票素養測驗'}</text>
-        </g>
-      </svg>`;
-
-      bindHotspots(wrap.querySelector("svg"), {
-        shop: () => {
-          openModal("🛒 商店結帳感應櫃台", `<p>悠遊卡付款屬於<strong>即時處理</strong>；每月信用卡帳單屬於<strong>批次處理</strong>。請問智慧手錶感應結帳最「不可能」採用哪一種？</p><button class="btn" id="s10lBad">即時處理</button> <button class="btn btn-primary" id="s10lOk">批次處理</button>`, (mb) => {
-            mb.querySelector("#s10lBad").onclick = () => { state.errors++; sfx.err(); toast("答錯囉，智慧手錶需要立即扣款！", "err"); };
-            mb.querySelector("#s10lOk").onclick = () => { state.flags.s10L = true; sfx.ok(); closeModal(); toast("左側保險栓已解開！", "ok"); renderCurrentScene(); };
-          });
-        },
-        ticket: () => {
-          openModal("✈️ 紐約機票訂票終端", `<p>網路訂票能隨時查詢並即時選擇機位，是哪兩種處理型態？</p><button class="btn btn-primary" id="s10rOk">交談式 ＋ 即時處理</button> <button class="btn" id="s10rBad">批次 ＋ 分散處理</button>`, (mb) => {
-            mb.querySelector("#s10rBad").onclick = () => { state.errors++; sfx.err(); toast("答錯囉，訂票需要一問一答並立刻確認機位！", "err"); };
-            mb.querySelector("#s10rOk").onclick = () => { state.flags.s10R = true; sfx.ok(); closeModal(); toast("右側保險栓已解開！", "ok"); renderCurrentScene(); };
-          });
-        },
-        mainLock: () => {
-          if (!state.flags.s10L || !state.flags.s10R) { sfx.err(); toast("請先解開左右兩側的保險栓！", "err"); return; }
-          openModal("🔐 四重記憶碎片逃生密碼鎖", `<p>請組裝您在 LV.01 收集到的 4 枚碎片：</p><div class="grid-2"><input id="f1" class="input-ctrl" placeholder="碎片 1 (4英)" style="text-transform:uppercase;"/><input id="f2" class="input-ctrl" placeholder="碎片 2 (3數)"/><input id="f3" class="input-ctrl" placeholder="碎片 3 (4英)" style="text-transform:uppercase;"/><input id="f4" class="input-ctrl" placeholder="碎片 4 (3數)"/></div><button class="btn btn-primary" id="escGo" style="margin-top:14px;">解鎖巨型逃生門！</button>`, (mb) => {
-            mb.querySelector("#escGo").onclick = () => {
-              const ok = mb.querySelector("#f1").value.trim().toUpperCase()==="GIGO"
-                && mb.querySelector("#f2").value.trim()==="874"
-                && mb.querySelector("#f3").value.trim().toUpperCase()==="VLSI"
-                && mb.querySelector("#f4").value.trim()==="350";
-              if (ok) {
-                state.escaped = true; sfx.win(); saveState(); closeModal(); renderCurrentScene();
-                speak("恭喜你！成功逃離數位方舟第 01 關：數位科技的概念！");
-                setTimeout(() => openPassCert(), 1200);
-              } else { state.errors++; sfx.err(); toast("密碼錯誤！提示：GIGO / 874 / VLSI / 350", "err"); }
-            };
-          });
-        }
-      });
+  function openElevator() {
+    if (!isElevActive()) {
+      sfx.err();
+      toast("請先在 S4 完成 MAC 位址檢測，並刷入 S1 的「伺服器授權磁卡」啟動電梯！", "err");
+      return;
     }
-  };
-
-  function openPassCert() {
-    openModal("🎉 通關電子通行證 — LV.01 數位科技的概念", `
-      <div style="border:2px solid var(--amber);border-radius:12px;padding:16px;background:linear-gradient(135deg,#0b192c,#172554);">
-        <h2 style="margin:0 0 8px;color:#fcd34d;">ARK-0 // ESCAPE COMPLETE</h2>
-        <p style="margin:4px 0;"><strong>姓名／班級／座號：</strong> <input id="pName" class="input-ctrl" value="${state.playerInfo}" style="max-width:260px;"/></p>
-        <p style="font-family:var(--mono);font-size:0.9rem;color:#a5f3fc;margin:10px 0;">
-          探索場景：10 / 10 ｜ 道具：${state.items.length} 件 ｜ 碎片：${state.fragments.length} / 4<br/>
-          總耗時：${Math.floor(state.elapsedSec/60)}分${state.elapsedSec%60}秒 ｜ 錯誤：${state.errors} ｜ 提示：${state.hintsUsed}
-        </p>
-        <p style="font-size:0.86rem;color:#94a3b8;margin:0;">請截圖此通行證作為學習成果證明！</p>
+    openModal("🛗 中央電梯樓層面板（S4 ⇄ S6 ⇄ S10）", `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn ${state.scene===4?'btn-green':''}" id="ev1">1F ｜ S4 硬體檢測與中央電梯廳</button>
+        <button class="btn btn-primary" id="ev2">2F ｜ S6 橋接、路由與中央電梯樞紐</button>
+        <button class="btn btn-amber" id="ev3">3F ｜ S10 無線天線穹頂與終極逃生門</button>
       </div>
     `, (mb) => {
-      mb.querySelector("#pName").addEventListener("input", (e) => { state.playerInfo = e.target.value; saveState(); });
+      const ride = (dest, lbl) => {
+        closeModal(); sfx.elev();
+        const ov = $("elevOverlay"), num = $("elevNum"); ov.classList.remove("hidden");
+        const seq = [SCENES[state.scene].floor, "⋯", lbl]; let i = 0; num.textContent = seq[0];
+        const t = setInterval(() => {
+          i++;
+          if (i >= seq.length) {
+            clearInterval(t); state.scene = dest; state.visited[dest] = true; saveState();
+            updateHeader(); renderScene(); renderBottomBar(); ov.classList.add("hidden"); speak(SCENES[dest].nar);
+          } else num.textContent = seq[i];
+        }, 320);
+      };
+      mb.querySelector("#ev1").onclick = () => state.scene === 4 ? closeModal() : ride(4, "1F");
+      mb.querySelector("#ev2").onclick = () => state.scene === 6 ? closeModal() : ride(6, "2F");
+      mb.querySelector("#ev3").onclick = () => state.scene === 10 ? closeModal() : ride(10, "3F");
     });
   }
 
-  /* 全域按鈕綁定 */
-  $("btnPrev").addEventListener("click", () => { sfx.click(); goScene(state.scene - 1); });
-  $("btnNext").addEventListener("click", () => { sfx.click(); goScene(state.scene + 1); });
-  $("modalClose").addEventListener("click", closeModal);
-  $("modalBg").addEventListener("click", (e) => { if (e.target === $("modalBg")) closeModal(); });
+  function updateHeader() {
+    const sc = SCENES[state.scene];
+    $("floorPill").textContent = sc.floor;
+    $("roomPill").textContent = `S${state.scene} ${sc.name}`;
+    $("progPill").textContent = `${Object.keys(state.solved).length}/10 區`;
+    $("sceneHud").textContent = `${sc.floor}｜S${state.scene} ${sc.name}`;
+    $("btnHsMode").textContent = state.hsMode === "always" ? "👁️ 熱點：常顯" : (state.hsMode === "hover" ? "👁️ 熱點：懸停" : "👁️ 熱點：微透");
+    $("btnAudio").classList.toggle("active", state.audioOn);
+    $("btnSpeech").classList.toggle("active", state.speechOn);
+    $("btnTeacher").classList.toggle("active", state.teacherMode);
+    $("hsLayer").className = "hs-layer" + (state.hsMode === "hover" ? " hs-mode-hover" : state.hsMode === "subtle" ? " hs-mode-subtle" : "");
+  }
 
-  $("btnAudio").addEventListener("click", () => { state.audioOn = !state.audioOn; if (state.audioOn) sfx.click(); saveState(); updateNav(); });
-  $("btnSpeech").addEventListener("click", () => {
-    state.speechOn = !state.speechOn;
-    if (state.speechOn) speak(SCENES_META[state.scene - 1].nar);
-    saveState(); updateNav();
-  });
-  $("btnTeacher").addEventListener("click", () => {
-    state.teacherMode = !state.teacherMode;
-    sfx.click(); saveState(); updateNav();
-    toast(state.teacherMode ? "已開啟教師測試模式：所有 10 個場景皆可自由切換" : "已關閉教師測試模式", "ok");
-  });
-  $("btnReset").addEventListener("click", () => {
-    try { localStorage.removeItem(STORE_KEY); } catch {}
-    state = DEFAULT_STATE();
-    renderInventory(); updateNav(); renderCurrentScene();
-    toast("已重置本關所有進度與道具！", "ok");
-  });
-
-  $("btnMap").addEventListener("click", () => {
-    sfx.click();
-    openModal("🗺️ LV.01 樓層建築平面圖（10 大互動場景）", `
-      <div class="map-grid">${SCENES_META.map(m => {
-        const unlocked = state.teacherMode || m.id <= state.maxUnlocked;
-        const cls = m.id === state.scene ? "current" : (state.doneScenes[m.id] ? "done" : (unlocked ? "unlocked" : ""));
-        return `<button class="map-node ${cls}" data-go="${m.id}" ${unlocked ? "" : "disabled"}>
-          <div style="font-family:var(--mono);font-size:0.74rem;color:var(--text-dim);">SCENE ${String(m.id).padStart(2,"0")}</div>
-          <div style="font-weight:700;font-size:0.86rem;margin-top:2px;">${m.name}</div>
-          <div style="font-size:0.74rem;color:var(--text-dim);">${m.sub}</div>
-        </button>`;
-      }).join("")}</div>
-    `, (mb) => {
-      mb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { closeModal(); goScene(Number(b.dataset.go)); });
+  function renderBottomBar() {
+    const er = $("exitsRow"), exits = getExitsForScene(state.scene);
+    er.innerHTML = `<span class="dock-label" style="color:#7dd3fc;">🚪 出口：</span>` + exits.map((ex, i) =>
+      `<button class="btn ${ex.locked?'btn-red':''}" data-ex="${i}">${ex.label}</button>`).join("");
+    er.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
+      const ex = exits[Number(b.dataset.ex)];
+      if (ex.onCustom) ex.onCustom();
+      else if (ex.locked) toast("出口尚未解鎖！", "err");
+      else moveTo(ex.target, ex.dir);
     });
-  });
 
-  $("btnHub").addEventListener("click", () => {
+    const inv = $("invSlots");
+    inv.innerHTML = state.items.length
+      ? state.items.map(k => `<button class="inv-chip ${state.selectedItem===k?'selected':''}" data-it="${k}">${ITEMS[k].icon} ${ITEMS[k].name}</button>`).join("")
+      : `<span style="font-size:0.78rem;color:var(--dim);">尚未拾取道具</span>`;
+    inv.querySelectorAll("[data-it]").forEach(b => b.onclick = () => {
+      const k = b.dataset.it; sfx.click();
+      state.selectedItem = state.selectedItem === k ? null : k;
+      openModal(`${ITEMS[k].icon} ${ITEMS[k].name}`, `<p>${ITEMS[k].desc}</p>`);
+      renderBottomBar();
+    });
+    ["CAT8", "48", "R8", "FTTH"].forEach(f => $("fg_" + f).classList.toggle("got", state.fragments.includes(f)));
+  }
+
+  /* =========================================================================
+   * 場景繪製（Layer 2 SVG 建築備援 + Layer 4 互動熱點）
+   * ========================================================================= */
+  function renderScene() {
+    const sc = SCENES[state.scene];
+    $("svgLayer").innerHTML = `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${sc.bg[0]}"/><stop offset="100%" stop-color="${sc.bg[1]}"/>
+        </linearGradient>
+      </defs>
+      <polygon points="0,0 1280,0 1090,115 190,115" fill="${sc.bg[0]}"/>
+      <rect x="190" y="115" width="900" height="425" fill="url(#wallG)"/>
+      <polygon points="0,0 190,115 190,540 0,720" fill="${sc.bg[0]}" fill-opacity="0.9"/>
+      <polygon points="1280,0 1090,115 1090,540 1280,720" fill="${sc.bg[0]}" fill-opacity="0.9"/>
+      <polygon points="0,720 190,540 1090,540 1280,720" fill="#050b16"/>
+      <line x1="190" y1="540" x2="1090" y2="540" stroke="${sc.accent}" stroke-opacity="0.55" stroke-width="3"/>
+      <rect x="260" y="155" width="760" height="330" rx="18" fill="${sc.bg[0]}" fill-opacity="0.32" stroke="${sc.accent}" stroke-opacity="0.32" stroke-width="2"/>
+      <text x="640" y="330" text-anchor="middle" fill="${sc.accent}" fill-opacity="0.16" font-size="76" font-weight="900" font-family="monospace">${sc.floor} · S${state.scene}</text>
+      <text x="640" y="378" text-anchor="middle" fill="#ffffff" fill-opacity="0.16" font-size="26" font-weight="bold">${sc.name}</text>
+    </svg>`;
+    applyScenePhoto(state.scene);
+    renderHotspots(state.scene);
+    $("airlockWrap").classList.toggle("hidden", state.scene !== 10);
+    $("airlockWrap").classList.toggle("airlock-open", state.scene === 10 && state.escaped);
+  }
+
+  function renderHotspots(s) {
+    const hsData = getHotspots(s);
+    const layer = $("hsLayer");
+    layer.innerHTML = hsData.map((h, i) => `
+      <button class="hs-node ${h.solved?'solved':''} ${h.locked?'locked':''}" style="left:${h.x}%;top:${h.y}%;" data-h="${i}">
+        <span>${h.icon} ${h.title}</span>
+        ${h.sub?`<span class="hs-sub">${h.sub}</span>`:""}
+      </button>
+    `).join("");
+    layer.querySelectorAll("[data-h]").forEach(btn => btn.onclick = () => hsData[Number(btn.dataset.h)].action());
+  }
+
+  function getHotspots(s) {
+    const sl = state.solved;
+    if (s === 1) return [
+      { x: 34, y: 50, icon: "🖥️", title: "端點終端與伺服器機櫃", sub: sl[1] ? "✓ 已分類與配對" : "表 12-1 六大伺服器", solved: sl[1], action: puzzleS1 },
+      { x: 70, y: 60, icon: "🗄️", title: "授權桌抽屜", sub: state.items.includes("authCard") ? "已取磁卡" : "需完成機櫃分類", solved: state.items.includes("authCard"), locked: !sl[1] && !state.teacherMode, action: () => {
+        if (!sl[1] && !state.teacherMode) { sfx.err(); toast("請先完成左側「端點終端與伺服器機櫃」分類！", "err"); return; }
+        addItem("authCard"); renderHotspots(1);
+      }}
+    ];
+    if (s === 2) return [
+      { x: 34, y: 50, icon: "🧶", title: "雙絞線陳列板", sub: state.flags.s2a ? "✓ UTP/STP & Cat" : "表 12-2 等級配對", solved: state.flags.s2a, action: puzzleS2a },
+      { x: 68, y: 56, icon: "🔌", title: "同軸電纜剖析台", sub: state.flags.s2b ? "✓ 4 層結構 & RG" : "RG-11 / 58 / 59", solved: state.flags.s2b, action: puzzleS2b }
+    ];
+    if (s === 3) return [
+      { x: 35, y: 50, icon: "🔬", title: "顯微鏡與光纖台", sub: state.flags.s3a ? "✓ SMF / MMF" : "軸芯直徑校準", solved: state.flags.s3a, action: puzzleS3a },
+      { x: 68, y: 54, icon: "⚡", title: "接頭壓接與測速盤", sub: sl[3] ? "✓ 已得 CAT8 與 ST跳線" : "RJ-45 / BNC / ST", solved: sl[3], action: puzzleS3b }
+    ];
+    if (s === 4) return [
+      { x: 34, y: 52, icon: "🪪", title: "NIC / MAC 檢驗閘門", sub: state.flags.s4a ? "✓ 已取得碎片 48" : "48 位元 16 進位", solved: state.flags.s4a, action: puzzleS4a },
+      { x: 68, y: 50, icon: "🛗", title: "中央電梯刷卡座", sub: isElevActive() ? "已通電 S4⇄S6⇄S10" : "需授權磁卡 + MAC", solved: isElevActive(), locked: !isElevActive(), action: () => {
+        if (isElevActive()) { openElevator(); return; }
+        if ((state.items.includes("authCard") && state.flags.s4a) || state.teacherMode) {
+          state.flags.elevActive = true; markSolved(4); sfx.elev(); toast("電梯通電完成！可前往 2F 與 3F！", "ok"); renderHotspots(4); renderBottomBar();
+        } else { sfx.err(); toast("需同時具備 S1「伺服器授權磁卡」與本室「MAC 檢測通過」！", "err"); }
+      }}
+    ];
+    if (s === 5) return [
+      { x: 34, y: 50, icon: "📡", title: "數據機與中繼台", sub: state.flags.s5a ? "✓ 訊號強化完成" : "Modem / Repeater", solved: state.flags.s5a, action: puzzleS5a },
+      { x: 68, y: 54, icon: "🔀", title: "Hub vs Switch 碰撞模擬", sub: sl[5] ? "✓ 已得 MAC過濾濾芯" : "雙對同步傳輸測試", solved: sl[5], action: puzzleS5b }
+    ];
+    if (s === 6) return [
+      { x: 32, y: 52, icon: "🌉", title: "跨處室橋接閘", sub: state.flags.s6a ? "✓ 封包過濾完成" : "需 MAC過濾濾芯", solved: state.flags.s6a, action: puzzleS6a },
+      { x: 68, y: 50, icon: "🗺️", title: "全像路由表終端", sub: sl[6] ? "✓ 已取得碎片 R8" : "依 IP 與路由表轉送", solved: sl[6], action: puzzleS6b }
+    ];
+    if (s === 7) return [
+      { x: 34, y: 52, icon: "🔄", title: "跨協定轉換台", sub: state.flags.s7a ? "✓ Gateway 已校準" : "不同通訊協定轉換", solved: state.flags.s7a, action: puzzleS7a },
+      { x: 68, y: 52, icon: "💿", title: "網路軟體分類盤", sub: sl[7] ? "✓ 已得跨協定密鑰" : "NOS vs 應用軟體", solved: sl[7], action: puzzleS7b }
+    ];
+    if (s === 8) return [
+      { x: 34, y: 52, icon: "🎯", title: "無線媒介與紅外線瞄準盤", sub: state.flags.s8a ? "✓ ≤15° 對準成功" : "300MHz / 微波 / 紅外線", solved: state.flags.s8a, action: puzzleS8a },
+      { x: 68, y: 50, icon: "🌈", title: "表 12-4 電磁波頻譜排序鎖", sub: sl[8] ? "✓ 頻譜校正完成" : "波長長→短排序", solved: sl[8], action: puzzleS8b }
+    ];
+    if (s === 9) return [
+      { x: 34, y: 52, icon: "🧵", title: "有線寬頻配線櫃", sub: state.flags.s9a ? "✓ 已取得碎片 FTTH" : "ADSL / FTTH / T3", solved: state.flags.s9a, action: puzzleS9a },
+      { x: 68, y: 52, icon: "📶", title: "行動通訊 2G→5G 升級塔", sub: sl[9] ? "✓ 速率配對完成" : "2G~5G 與 Wi-Fi", solved: sl[9], action: puzzleS9b }
+    ];
+    if (s === 10) return [
+      { x: 32, y: 52, icon: "🛰️", title: "Mesh Wi-Fi / 素養檢修站", sub: state.flags.s10a ? "✓ 終極 3 題通過" : "熱點 + 情境素養考驗", solved: state.flags.s10a, action: puzzleS10a },
+      { x: 68, y: 50, icon: "🔐", title: "雙扇氣密逃生門四重鎖", sub: state.escaped ? "✓ 已逃生成功" : "CAT8 / 48 / R8 / FTTH", solved: state.escaped, action: puzzleS10b }
+    ];
+    return [];
+  }
+
+  /* =========================================================================
+   * Ch.12 互動解謎彈窗
+   * ========================================================================= */
+  function puzzleS1() {
+    openModal("🖥️ S1 伺服器 vs 端點設備 & 表 12-1 六大伺服器", `
+      <p><strong>第一部分：設備分類</strong></p>
+      <div class="grid-2">
+        ${[["PC / 手機 / 平板 / 智慧手錶","end"],["網站主機 / 郵件主機","srv"]].map(([t,a],i)=>`<div class="card-row"><span>${t}</span><select class="input-ctrl" data-d="${i}"><option value="end">端點設備</option><option value="srv">伺服器</option></select></div>`).join("")}
+      </div>
+      <p style="margin-top:10px;"><strong>第二部分：表 12-1 伺服器功能配對</strong></p>
+      ${[
+        ["網站 (Web) 伺服器","web","存放可供瀏覽器讀取的網頁"],
+        ["檔案 (File) 伺服器","file","檔案存取"],
+        ["列印 (Print) 伺服器","print","文件列印共享"],
+        ["郵件 (Mail) 伺服器","mail","郵件收發"],
+        ["資料庫 (Database) 伺服器","db","存放可供存取的資料"],
+        ["代理 (Proxy) 伺服器","proxy","暫存瀏覽過的網頁加速瀏覽"]
+      ].map(([n,a],i)=>`<div class="card-row"><span>${n}</span><select class="input-ctrl" data-sv="${i}">
+        <option value="">請選擇功能</option>
+        <option value="web">存放可供瀏覽器讀取的網頁</option>
+        <option value="file">檔案存取</option>
+        <option value="print">文件列印共享</option>
+        <option value="mail">郵件收發</option>
+        <option value="db">存放可供存取的資料</option>
+        <option value="proxy">暫存瀏覽過的網頁加速瀏覽</option>
+      </select></div>`).join("")}
+      <button class="btn btn-primary" id="ok1" style="margin-top:8px;">驗證並解鎖抽屜</button>
+    `, (mb) => mb.querySelector("#ok1").onclick = () => {
+      const ans = ["web","file","print","mail","db","proxy"];
+      const ok = mb.querySelector('[data-d="0"]').value==="end" && mb.querySelector('[data-d="1"]').value==="srv"
+        && ans.every((a,i)=>mb.querySelector(`[data-sv="${i}"]`).value===a);
+      if (ok) { markSolved(1); sfx.ok(); addNote("【表12-1】Web網頁/File檔案/Print列印/Mail郵件/Database資料庫/Proxy代理(暫存加速)。"); closeModal(); renderHotspots(1); toast("驗證成功！請點擊右側「授權桌抽屜」拿磁卡！", "ok"); }
+      else { sfx.err(); toast("有項目配對錯誤，請再檢查！", "err"); }
+    });
+  }
+
+  function puzzleS2a() {
+    openModal("🧶 S2 雙絞線 UTP/STP & 表 12-2 Cat 等級", `
+      <div class="card-row"><span>多一層金屬遮蔽物、阻隔干擾較佳但價格高？</span><select class="input-ctrl" id="p2t"><option value="STP">STP 遮蔽式</option><option value="UTP">UTP 無遮蔽式</option></select></div>
+      <div class="card-row"><span>Cat 5e 理論速度：</span><select class="input-ctrl" id="c5e"><option value="1G">1 Gbps</option><option value="100M">100 Mbps</option></select></div>
+      <div class="card-row"><span>Cat 6 / Cat 7（尚未通過 EIA/TIA 審核）：</span><select class="input-ctrl" id="c6"><option value="10G">10 Gbps</option><option value="1G">1 Gbps</option></select></div>
+      <div class="card-row"><span>Cat 8 理論速度：</span><select class="input-ctrl" id="c8"><option value="40G">25 或 40 Gbps</option><option value="10G">10 Gbps</option></select></div>
+      <button class="btn btn-primary" id="ok2a">驗證雙絞線</button>
+    `, (mb) => mb.querySelector("#ok2a").onclick = () => {
+      if (mb.querySelector("#p2t").value==="STP" && mb.querySelector("#c5e").value==="1G" && mb.querySelector("#c6").value==="10G" && mb.querySelector("#c8").value==="40G") {
+        state.flags.s2a = true; if (state.flags.s2b) markSolved(2); saveState(); sfx.ok();
+        addNote("【雙絞線】4對8芯兩兩相絞；Cat5e=1G、Cat6/7=10G、Cat8=25/40G。"); closeModal(); renderHotspots(2);
+      } else { sfx.err(); toast("有選項不正確！", "err"); }
+    });
+  }
+
+  function puzzleS2b() {
+    openModal("🔌 S2 同軸電纜 4 層結構 & 規格配對", `
+      <p><strong>由內到外順序：</strong>軸心銅線 → 絕緣體 → 網狀金屬層 → 外層塑膠。</p>
+      <div class="card-row"><span>RG-11：</span><select class="input-ctrl" id="rg11"><option value="thick">粗同軸電纜</option><option value="thin">細同軸電纜</option><option value="tv">有線電視纜線</option></select></div>
+      <div class="card-row"><span>RG-58：</span><select class="input-ctrl" id="rg58"><option value="thin">細同軸電纜</option><option value="thick">粗同軸電纜</option><option value="tv">有線電視纜線</option></select></div>
+      <div class="card-row"><span>RG-59：</span><select class="input-ctrl" id="rg59"><option value="tv">有線電視纜線</option><option value="thick">粗同軸電纜</option><option value="thin">細同軸電纜</option></select></div>
+      <button class="btn btn-primary" id="ok2b">驗證同軸電纜</button>
+    `, (mb) => mb.querySelector("#ok2b").onclick = () => {
+      if (mb.querySelector("#rg11").value==="thick" && mb.querySelector("#rg58").value==="thin" && mb.querySelector("#rg59").value==="tv") {
+        state.flags.s2b = true; if (state.flags.s2a) markSolved(2); saveState(); sfx.ok();
+        addNote("【同軸電纜】RG-11粗、RG-58細、RG-59有線電視。"); closeModal(); renderHotspots(2);
+      } else { sfx.err(); toast("規格配對有誤！", "err"); }
+    });
+  }
+
+  function puzzleS3a() {
+    openModal("🔬 S3 單模光纖 SMF vs 多模光纖 MMF", `
+      <div class="card-row"><span>軸芯 5~10 微米、適合長距離：</span><select class="input-ctrl" id="f1"><option value="SMF">SMF 單模光纖</option><option value="MMF">MMF 多模光纖</option></select></div>
+      <div class="card-row"><span>軸芯 50~100 微米、適合短距離：</span><select class="input-ctrl" id="f2"><option value="MMF">MMF 多模光纖</option><option value="SMF">SMF 單模光纖</option></select></div>
+      <button class="btn btn-primary" id="ok3a">完成校準</button>
+    `, (mb) => mb.querySelector("#ok3a").onclick = () => {
+      if (mb.querySelector("#f1").value==="SMF" && mb.querySelector("#f2").value==="MMF") {
+        state.flags.s3a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(3);
+      } else { sfx.err(); toast("SMF=細/長距離，MMF=寬/短距離！", "err"); }
+    });
+  }
+
+  function puzzleS3b() {
+    openModal("⚡ S3 接頭壓接與傳輸速度排序（取得 CAT8）", `
+      <div class="card-row"><span>雙絞線接頭：</span><select class="input-ctrl" id="j1"><option value="RJ45">RJ-45</option><option value="BNC">BNC</option><option value="ST">ST</option></select></div>
+      <div class="card-row"><span>同軸電纜接頭：</span><select class="input-ctrl" id="j2"><option value="BNC">BNC</option><option value="RJ45">RJ-45</option><option value="ST">ST</option></select></div>
+      <div class="card-row"><span>光纖纜線接頭：</span><select class="input-ctrl" id="j3"><option value="ST">ST</option><option value="BNC">BNC</option><option value="RJ45">RJ-45</option></select></div>
+      <div class="card-row"><span>速度由快到慢排序：</span><select class="input-ctrl" id="spd"><option value="fpc">光纖 &gt; 雙絞線 &gt; 同軸電纜</option><option value="cfp">同軸 &gt; 光纖 &gt; 雙絞線</option></select></div>
+      <button class="btn btn-primary" id="ok3b">驗證並取得碎片 CAT8</button>
+    `, (mb) => mb.querySelector("#ok3b").onclick = () => {
+      if (mb.querySelector("#j1").value==="RJ45" && mb.querySelector("#j2").value==="BNC" && mb.querySelector("#j3").value==="ST" && mb.querySelector("#spd").value==="fpc") {
+        markSolved(3); addItem("stCable"); addFrag("CAT8"); sfx.ok();
+        addNote("【接頭】雙絞線=RJ-45、同軸=BNC、光纖=ST；速度：光纖(100Mbps~1Tbps) > 雙絞線(100Mbps~40Gbps) > 同軸(10Mbps)。碎片：CAT8");
+        closeModal(); renderHotspots(3);
+      } else { sfx.err(); toast("接頭或速度排序有誤！", "err"); }
+    });
+  }
+
+  function puzzleS4a() {
+    openModal("🪪 S4 NIC / MAC 位址合法性檢驗（取得碎片 48）", `
+      <p>請只勾選<strong>合法的 48 位元 MAC 位址</strong>（6 組 16 進位 <code>00~FF</code>）：</p>
+      <label class="card-row"><span><input type="checkbox" id="m1"/> <code>00-16-E6-40-DE-4D</code></span></label>
+      <label class="card-row"><span><input type="checkbox" id="m2"/> <code>40-8D-5C-19-D6-47</code></span></label>
+      <label class="card-row"><span><input type="checkbox" id="m3"/> <code>40-8D-5C-19-G6-47</code>（含 G）</span></label>
+      <label class="card-row"><span><input type="checkbox" id="m4"/> <code>00-16-E6-40-DE</code>（僅 5 組）</span></label>
+      <div class="card-row"><span>MAC 位址總長度為幾位元？</span><input class="input-ctrl" id="mlen" placeholder="數值" style="width:90px;"/></div>
+      <button class="btn btn-primary" id="ok4a">檢驗並取得碎片 48</button>
+    `, (mb) => mb.querySelector("#ok4a").onclick = () => {
+      if (mb.querySelector("#m1").checked && mb.querySelector("#m2").checked && !mb.querySelector("#m3").checked && !mb.querySelector("#m4").checked && mb.querySelector("#mlen").value.trim()==="48") {
+        state.flags.s4a = true; addFrag("48"); sfx.ok();
+        addNote("【MAC 位址】6 組 16 進位數字（00~FF），長度 48 位元。碎片：48");
+        closeModal(); renderHotspots(4);
+      } else { sfx.err(); toast("請只勾選前兩個合法 MAC，並填入 48！", "err"); }
+    });
+  }
+
+  function puzzleS5a() {
+    openModal("📡 S5 數據機與中繼器校準", `
+      <div class="card-row"><span>數據機 (Modem) 主要功能：</span><select class="input-ctrl" id="mdm"><option value="da">數位訊號 ↔ 類比訊號轉換</option><option value="ip">分配 IP 位址</option></select></div>
+      <div class="card-row"><span>拖曳中繼器增益滑桿恢復波形強度 (≥ 80)：<input type="range" id="rep" min="0" max="100" value="40"/></span></div>
+      <button class="btn btn-primary" id="ok5a">完成校準</button>
+    `, (mb) => mb.querySelector("#ok5a").onclick = () => {
+      if (mb.querySelector("#mdm").value==="da" && +mb.querySelector("#rep").value>=80) {
+        state.flags.s5a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(5);
+      } else { sfx.err(); toast("請選數位↔類比轉換，並將滑桿拉至 80 以上！", "err"); }
+    });
+  }
+
+  function puzzleS5b() {
+    openModal("🔀 S5 Hub vs Switch 碰撞模擬", `
+      <p><strong>集線器 (Hub)</strong> 同時間只允許 <strong>1 對</strong>連接埠交換；<strong>交換器 (Switch)</strong> 允許 <strong>2 對以上</strong>同時交換且減少碰撞。</p>
+      <div class="card-row"><span>同時讓 D→A 與 F→C 傳輸不碰撞應選：</span><select class="input-ctrl" id="sw"><option value="sw">交換器 (Switch)</option><option value="hub">集線器 (Hub)</option></select></div>
+      <button class="btn btn-primary" id="ok5b">啟動模擬並取得 MAC過濾濾芯</button>
+    `, (mb) => mb.querySelector("#ok5b").onclick = () => {
+      if (mb.querySelector("#sw").value==="sw") {
+        markSolved(5); addItem("macFilter"); sfx.ok();
+        addNote("【Switch vs Hub】Switch 可同時 2 對以上通訊並依 MAC 位址轉送。"); closeModal(); renderHotspots(5);
+      } else { sfx.err(); toast("Hub 會發生資料碰撞，請選 Switch！", "err"); }
+    });
+  }
+
+  function puzzleS6a() {
+    if (!state.items.includes("macFilter") && !state.teacherMode) { sfx.err(); toast("請先從 S5 取得「MAC過濾濾芯」！", "err"); return; }
+    openModal("🌉 S6 跨處室橋接閘（學務處 A/B/C｜教務處 D/E/F）", `
+      <div class="card-row"><span>D→E（同在教務處）：</span><select class="input-ctrl" id="b1"><option value="blk">過濾阻擋跨區</option><option value="pass">跨區放行</option></select></div>
+      <div class="card-row"><span>A→D（學務處→教務處）：</span><select class="input-ctrl" id="b2"><option value="pass">跨區放行</option><option value="blk">過濾阻擋跨區</option></select></div>
+      <button class="btn btn-primary" id="ok6a">驗證橋接規則</button>
+    `, (mb) => mb.querySelector("#ok6a").onclick = () => {
+      if (mb.querySelector("#b1").value==="blk" && mb.querySelector("#b2").value==="pass") {
+        state.flags.s6a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(6);
+      } else { sfx.err(); toast("同網段過濾阻擋，跨網段才放行！", "err"); }
+    });
+  }
+
+  function puzzleS6b() {
+    openModal("🗺️ S6 全像路由表終端（取得碎片 R8）", `
+      <p><strong>路由表：</strong><code>Y網路 → R7</code> ｜ <code>Z網路 → R8</code></p>
+      <div class="card-row"><span>目的為 <strong>Z網路</strong> 應轉送至：</span><select class="input-ctrl" id="rt1"><option value="R8">R8</option><option value="R7">R7</option></select></div>
+      <div class="card-row"><span>「路由器是根據 MAC 位址選擇路徑」這句對嗎？</span><select class="input-ctrl" id="rt2"><option value="no">錯誤（應依 IP 位址與路由表）</option><option value="yes">正確</option></select></div>
+      <button class="btn btn-primary" id="ok6b">驗證並取得碎片 R8</button>
+    `, (mb) => mb.querySelector("#ok6b").onclick = () => {
+      if (mb.querySelector("#rt1").value==="R8" && mb.querySelector("#rt2").value==="no") {
+        markSolved(6); addFrag("R8"); sfx.ok();
+        addNote("【路由器】依據 IP 位址與路由表選擇最佳路徑（Z網路→R8）。碎片：R8"); closeModal(); renderHotspots(6);
+      } else { sfx.err(); toast("請檢查路由表與觀念題！", "err"); }
+    });
+  }
+
+  function puzzleS7a() {
+    openModal("🔄 S7 跨協定閘道器 (Gateway)", `
+      <div class="card-row"><span>閘道器用來連接何種網路？</span><select class="input-ctrl" id="gw"><option value="diff">使用不同通訊協定的網路</option><option value="same">單純延伸距離</option></select></div>
+      <button class="btn btn-primary" id="ok7a">完成校準</button>
+    `, (mb) => mb.querySelector("#ok7a").onclick = () => {
+      if (mb.querySelector("#gw").value==="diff") { state.flags.s7a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(7); }
+      else { sfx.err(); toast("閘道器負責轉換不同通訊協定的格式！", "err"); }
+    });
+  }
+
+  function puzzleS7b() {
+    openModal("💿 S7 網路軟體分類（取得跨協定通行密鑰）", `
+      <div class="card-row"><span>Windows Server / UNIX / Linux：</span><select class="input-ctrl" id="sw1"><option value="nos">NOS 網路作業系統</option><option value="app">網路應用軟體</option></select></div>
+      <div class="card-row"><span>瀏覽器 / 電子郵件 / 檔案傳輸軟體：</span><select class="input-ctrl" id="sw2"><option value="app">網路應用軟體</option><option value="nos">NOS 網路作業系統</option></select></div>
+      <button class="btn btn-primary" id="ok7b">驗證並取得密鑰</button>
+    `, (mb) => mb.querySelector("#ok7b").onclick = () => {
+      if (mb.querySelector("#sw1").value==="nos" && mb.querySelector("#sw2").value==="app") {
+        markSolved(7); addItem("protoKey"); sfx.ok();
+        addNote("【網路軟體】NOS：Windows Server/UNIX/Linux；應用軟體：瀏覽器/郵件/FTP。"); closeModal(); renderHotspots(7);
+      } else { sfx.err(); toast("分類有誤！", "err"); }
+    });
+  }
+
+  function puzzleS8a() {
+    openModal("🎯 S8 無線媒介與紅外線瞄準盤", `
+      <div class="card-row"><span>GPS / SNG / 衛星直線傳輸：</span><select class="input-ctrl" id="w1"><option value="mw">微波</option><option value="ir">紅外線</option></select></div>
+      <div class="card-row"><span>調整紅外線偏離角度（需 ≤ 15°）：<input type="range" id="ang" min="0" max="45" value="28"/><span id="angV">28°</span></span></div>
+      <button class="btn btn-primary" id="ok8a">鎖定訊號</button>
+    `, (mb) => {
+      const a = mb.querySelector("#ang"), av = mb.querySelector("#angV");
+      a.oninput = () => av.textContent = a.value + "°";
+      mb.querySelector("#ok8a").onclick = () => {
+        if (mb.querySelector("#w1").value==="mw" && +a.value<=15) { state.flags.s8a = true; saveState(); sfx.ok(); closeModal(); renderHotspots(8); }
+        else { sfx.err(); toast("微波用於衛星/GPS，紅外線角度須 ≤ 15°！", "err"); }
+      };
+    });
+  }
+
+  function puzzleS8b() {
+    openModal("🌈 S8 表 12-4 電磁波頻譜排序鎖", `
+      <p>請選出<strong>波長由長到短（頻率由低到高）</strong>的正確順序：</p>
+      <div class="card-row"><select class="input-ctrl" id="spec" style="width:100%;">
+        <option value="ok">無線電波 → 微波 → 紅外線 → 可見光 → 紫外線 → X射線</option>
+        <option value="bad">X射線 → 紅外線 → 無線電波 → 可見光 → 微波 → 紫外線</option>
+      </select></div>
+      <button class="btn btn-primary" id="ok8b">解開頻譜鎖</button>
+    `, (mb) => mb.querySelector("#ok8b").onclick = () => {
+      if (mb.querySelector("#spec").value==="ok") { markSolved(8); sfx.ok(); addNote("【電磁波頻譜】無線電波→微波→紅外線→可見光→紫外線→X射線。"); closeModal(); renderHotspots(8); }
+      else { sfx.err(); toast("順序不正確！", "err"); }
+    });
+  }
+
+  function puzzleS9a() {
+    openModal("🧵 S9 有線寬頻配線櫃（取得碎片 FTTH）", `
+      <div class="card-row"><span>不合理的 ADSL 規格（上傳 &gt; 下載）：</span><select class="input-ctrl" id="adsl"><option value="bad">1.5 Mbps / 8 Mbps</option><option value="ok">8 Mbps / 896 Kbps</option></select></div>
+      <div class="card-row"><span>光纖到府 / 到大樓 / 到路側：</span><select class="input-ctrl" id="ftt"><option value="ok">FTTH / FTTB / FTTC</option><option value="bad">FTTC / FTTH / FTTB</option></select></div>
+      <div class="card-row"><span>T3 專線傳輸速率：</span><select class="input-ctrl" id="t3"><option value="44">44.736 Mbps</option><option value="1">1.544 Mbps</option></select></div>
+      <button class="btn btn-primary" id="ok9a">驗證並取得碎片 FTTH</button>
+    `, (mb) => mb.querySelector("#ok9a").onclick = () => {
+      if (mb.querySelector("#adsl").value==="bad" && mb.querySelector("#ftt").value==="ok" && mb.querySelector("#t3").value==="44") {
+        state.flags.s9a = true; addFrag("FTTH"); sfx.ok();
+        addNote("【寬頻與專線】ADSL 下載>上傳；T1=1.544M、T3=44.736M、T4=274.176M。碎片：FTTH"); closeModal(); renderHotspots(9);
+      } else { sfx.err(); toast("有選項不正確！", "err"); }
+    });
+  }
+
+  function puzzleS9b() {
+    openModal("📶 S9 行動通訊 2G→5G 與 Wi-Fi", `
+      <div class="card-row"><span>4G LTE 理論最高速率：</span><select class="input-ctrl" id="g4"><option value="300">300 Mbps</option><option value="14">14.4 Mbps</option></select></div>
+      <div class="card-row"><span>5G 理論最高速率與特色：</span><select class="input-ctrl" id="g5"><option value="10">10 Gbps（實現物聯網）</option><option value="300">300 Mbps</option></select></div>
+      <button class="btn btn-primary" id="ok9b">完成通訊塔升級</button>
+    `, (mb) => mb.querySelector("#ok9b").onclick = () => {
+      if (mb.querySelector("#g4").value==="300" && mb.querySelector("#g5").value==="10") {
+        markSolved(9); sfx.ok(); addNote("【行動通訊】2G=9.6Kbps、3G=2Mbps、4G=300Mbps、5G=10Gbps(物聯網)。"); closeModal(); renderHotspots(9);
+      } else { sfx.err(); toast("速率配對錯誤！", "err"); }
+    });
+  }
+
+  function puzzleS10a() {
+    openModal("🛰️ S10 Mesh Wi-Fi 與 Ch.12 情境素養終極考驗", `
+      <div class="card-row"><span>Q1. 台北大雄傳資料給屏東靜香，至少需哪 2 項裝置？</span><select class="input-ctrl" id="s10q1"><option value="a">路由器 (router) 和數據機 (modem)</option><option value="b">交換器和集線器</option></select></div>
+      <div class="card-row"><span>Q2. 下列無線網路敘述何者錯誤？</span><select class="input-ctrl" id="s10q2"><option value="a">802.11 基地台傳輸距離僅 1 公尺</option><option value="b">4G LTE 涵蓋範圍大於 Wi-Fi</option></select></div>
+      <div class="card-row"><span>Q3. 何者不屬於「無線傳輸媒介」？</span><select class="input-ctrl" id="s10q3"><option value="a">光纖</option><option value="b">微波</option></select></div>
+      <button class="btn btn-primary" id="ok10a">提交素養驗證</button>
+    `, (mb) => mb.querySelector("#ok10a").onclick = () => {
+      if (mb.querySelector("#s10q1").value==="a" && mb.querySelector("#s10q2").value==="a" && mb.querySelector("#s10q3").value==="a") {
+        state.flags.s10a = true; saveState(); sfx.ok(); toast("終極素養 3 題全數通過！請輸入四重逃生鎖！", "ok"); closeModal(); renderHotspots(10);
+      } else { sfx.err(); toast("有題目答錯，請再確認！", "err"); }
+    });
+  }
+
+  function puzzleS10b() {
+    if (state.escaped) return;
+    openModal("🔐 雙扇巨型氣密逃生門四重碎片鎖", `
+      <p>請輸入在 3 層樓探索取得的 4 枚核心記憶碎片：</p>
+      <div class="grid-2">
+        <input id="pf1" class="input-ctrl" placeholder="S3 碎片 (CAT8)" style="text-transform:uppercase;"/>
+        <input id="pf2" class="input-ctrl" placeholder="S4 碎片 (48)"/>
+        <input id="pf3" class="input-ctrl" placeholder="S6 碎片 (R8)" style="text-transform:uppercase;"/>
+        <input id="pf4" class="input-ctrl" placeholder="S9 碎片 (FTTH)" style="text-transform:uppercase;"/>
+      </div>
+      <button class="btn btn-primary" id="escGo" style="margin-top:12px;">開啟星際氣密逃生門！</button>
+    `, (mb) => mb.querySelector("#escGo").onclick = () => {
+      const ok = mb.querySelector("#pf1").value.trim().toUpperCase()==="CAT8"
+        && mb.querySelector("#pf2").value.trim()==="48"
+        && mb.querySelector("#pf3").value.trim().toUpperCase()==="R8"
+        && mb.querySelector("#pf4").value.trim().toUpperCase()==="FTTH";
+      if (ok) {
+        state.escaped = true; markSolved(10); sfx.win(); closeModal(); renderScene();
+        speak("恭喜成功逃出星際網路總機艦！獲得網路架構師電子通行證！");
+        setTimeout(() => {
+          const ts = new Date().toLocaleString("zh-TW");
+          const passText = `Sector 12 網路架構師電子通行證\n挑戰者：${state.playerName}\n耗時：${Math.floor(state.elapsedSec/60)}分${state.elapsedSec%60}秒\n提示次數：${state.hintsUsed}\n完成日期：${ts}`;
+          openModal("🎉 Sector 12 網路架構師電子通行證", `
+            <div style="border:2px solid var(--amber);border-radius:12px;padding:16px;background:linear-gradient(135deg,#071324,#0f293a);">
+              <h2 style="margin:0 0 8px;color:var(--amber);">LV.12 STARSHIP CLEARED</h2>
+              <p>姓名／班級／座號：<input id="nmIn" class="input-ctrl" value="${state.playerName}"/></p>
+              <p style="font-family:var(--mono);font-size:0.88rem;color:#a5f3fc;">通關時間：${Math.floor(state.elapsedSec/60)}分${state.elapsedSec%60}秒 ｜ 提示：${state.hintsUsed} 次 ｜ ${ts}</p>
+              <button class="btn btn-primary" id="printPass">🖨️ 列印 / 儲存 PDF 通行證</button>
+              <button class="btn btn-green" id="copyPass">📋 複製成績</button>
+            </div>
+          `, (m) => {
+            m.querySelector("#nmIn").oninput = e => { state.playerName = e.target.value; saveState(); };
+            m.querySelector("#printPass").onclick = () => window.print();
+            m.querySelector("#copyPass").onclick = () => {
+              const ta = document.createElement("textarea"); ta.value = passText; document.body.appendChild(ta); ta.select();
+              try { document.execCommand("copy"); toast("通行證文字已複製！", "ok"); } catch {} ta.remove();
+            };
+          });
+        }, 1200);
+      } else { sfx.err(); toast("四重碎片密碼錯誤！（CAT8 / 48 / R8 / FTTH）", "err"); }
+    });
+  }
+
+  /* =========================================================================
+   * Canvas 動態光影氛圍粒子層
+   * ========================================================================= */
+  const fxCtx = $("fxCanvas").getContext("2d");
+  let ft = 0;
+  function fxLoop() {
+    fxCtx.clearRect(0, 0, 1280, 720);
+    ft += 0.04;
+    const sc = SCENES[state.scene];
+    fxCtx.fillStyle = sc.accent;
+    for (let i = 0; i < 18; i++) {
+      const x = (i * 77 + ft * 18) % 1280;
+      const y = (i * 43 + Math.sin(ft + i) * 28 + 720) % 720;
+      fxCtx.globalAlpha = 0.16 + 0.18 * Math.sin(ft * 2 + i);
+      fxCtx.beginPath(); fxCtx.arc(x, y, 2.2, 0, Math.PI * 2); fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+    requestAnimationFrame(fxLoop);
+  }
+
+  /* 頂部功能按鈕綁定 */
+  $("modalClose").onclick = closeModal;
+  $("modalBg").onclick = e => { if (e.target === $("modalBg")) closeModal(); };
+  $("btnPhotos").onclick = openPhotoManager;
+  $("btnHsMode").onclick = () => {
+    state.hsMode = state.hsMode === "always" ? "hover" : (state.hsMode === "hover" ? "subtle" : "always");
+    saveState(); updateHeader();
+  };
+  $("btnAudio").onclick = () => { state.audioOn = !state.audioOn; if (state.audioOn) sfx.click(); saveState(); updateHeader(); };
+  $("btnSpeech").onclick = () => { state.speechOn = !state.speechOn; if (state.speechOn) speak(SCENES[state.scene].nar); saveState(); updateHeader(); };
+
+  $("btnMap").onclick = () => {
     sfx.click();
-    openModal("🏠 數位方舟：15 關總覽大廳", `<div class="map-grid">${LEVEL_REGISTRY.map(lv => `
-      <div class="map-node ${lv.unlocked ? "unlocked" : ""}" style="${lv.unlocked ? "" : "opacity:0.5;"}">
-        <div style="font-family:var(--mono);font-size:0.74rem;">LV.${String(lv.id).padStart(2,"0")}</div>
-        <div style="font-weight:700;font-size:0.84rem;">${lv.title}</div>
-        <div style="font-size:0.72rem;color:var(--text-dim);">${lv.unlocked ? "10 個互動場景" : "待擴充"}</div>
-      </div>`).join("")}</div>`);
-  });
+    const rb = (id) => {
+      const can = state.teacherMode || state.visited[id];
+      const cls = id===state.scene ? "here" : (state.solved[id] ? "solved" : "");
+      return `<button class="map-room ${cls}" data-go="${id}" ${can?'':'disabled'}><strong>S${id} ${SCENES[id].name}</strong><br/><span style="color:#94a3b8;font-size:0.7em;">${state.solved[id]?'✅ 已完成':(id===state.scene?'📍 你在此':'未探索')}</span></button>`;
+    };
+    openModal("🗺️ 3 層樓建築垂直剖面圖", `
+      <div class="floor-box"><strong>3F｜無線頻譜與星際接入層</strong><div class="floor-row">${rb(8)}${rb(10)}${rb(9)}</div></div>
+      <div class="floor-box"><strong>2F｜網路連結與封包核心層</strong><div class="floor-row">${rb(5)}${rb(6)}${rb(7)}</div></div>
+      <div class="floor-box"><strong>1F｜實體基礎與線材層</strong><div class="floor-row-4">${rb(1)}${rb(2)}${rb(3)}${rb(4)}</div></div>
+    `, (mb) => mb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { closeModal(); moveTo(Number(b.dataset.go), "n"); }));
+  };
 
-  $("btnNotes").addEventListener("click", () => {
+  $("btnNotes").onclick = () => {
     sfx.click();
-    openModal("📖 線索筆記本（已收集碎片 & 速查表）", `
-      <p><strong>核心密碼碎片：</strong>
-        ${["GIGO","874","VLSI","350"].map(f => `<span style="font-family:var(--mono);margin-right:8px;color:${state.fragments.includes(f)?'#fcd34d':'#475569'};">${state.fragments.includes(f)?f:'????'}</span>`).join("")}
-      </p>
-      <ul style="font-size:0.9rem;line-height:1.85;padding-left:18px;">
-        <li><strong>表 1-1：</strong>資料（原始事實）→ 處理 → 資訊（決策依據）；GIGO 垃圾進、垃圾出。</li>
-        <li><strong>表 1-2：</strong>批次（薪資/閱卷/帳單）、即時（飛航/監控/悠遊卡）、交談（會員）、複合（ATM/訂票）。</li>
-        <li><strong>表 1-3：</strong>真空管 → 電晶體 → IC → VLSI（體積大→小、慢→快、耗電高→低、昂貴→便宜）。</li>
-        <li><strong>未來科技：</strong>量子電腦 qubit、元宇宙 MR、Midjourney、ChatGPT、低軌衛星 350 Mbps、矽光子光波導。</li>
-      </ul>
-    `);
-  });
+    openModal("📓 Ch.12 線索筆記", state.notes.length ? state.notes.map(n=>`<p>• ${n}</p>`).join("") : `<p style="color:var(--dim);">尚未取得線索，快點擊房間內的機關吧！</p>`);
+  };
 
-  $("btnHint").addEventListener("click", () => {
+  $("btnHint").onclick = () => {
     sfx.click();
     const list = HINTS[state.scene] || [];
     const tier = Math.min(3, (state.hintTier[state.scene] || 0) + 1);
-    state.hintTier[state.scene] = tier;
-    state.hintsUsed += 1; saveState();
-    openModal(`💡 場景 ${String(state.scene).padStart(2,"0")} 提示（${tier}/3）`,
-      list.slice(0, tier).map((h, i) => `<p><strong>提示 ${i+1}：</strong>${h}</p>`).join("")
-    );
-  });
+    state.hintTier[state.scene] = tier; state.hintsUsed++; saveState();
+    openModal(`💡 S${state.scene} ${SCENES[state.scene].name} — 提示 (${tier}/3)`, list.slice(0, tier).map((h,i)=>`<p><strong>提示 ${i+1}：</strong>${h}</p>`).join(""));
+  };
 
-  /* 初始化 */
-  renderInventory();
-  updateNav();
-  renderCurrentScene();
+  $("btnTeacher").onclick = () => {
+    sfx.click();
+    openModal("⚙️ 教師模式控制台", `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <button class="btn ${state.teacherMode?'btn-green':''}" id="tTog">${state.teacherMode?'✅ 教師解鎖：開啟':'切換：解鎖所有房間與電梯'}</button>
+        <button class="btn btn-amber" id="tAll">🎒 一鍵取得全部道具與碎片</button>
+        <button class="btn btn-red" id="tRes">↺ 重置本關存檔</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${Object.keys(SCENES).map(id=>`<button class="btn" data-tj="${id}">S${id}</button>`).join("")}</div>
+    `, (mb) => {
+      mb.querySelector("#tTog").onclick = () => { state.teacherMode = !state.teacherMode; saveState(); updateHeader(); renderBottomBar(); renderHotspots(state.scene); closeModal(); };
+      mb.querySelector("#tAll").onclick = () => { Object.keys(ITEMS).forEach(addItem); ["CAT8","48","R8","FTTH"].forEach(addFrag); state.flags.elevActive = true; renderHotspots(state.scene); closeModal(); };
+      mb.querySelector("#tRes").onclick = () => { localStorage.removeItem(STORE_KEY); state = DEFAULT_STATE(); updateHeader(); renderBottomBar(); renderScene(); closeModal(); toast("已重置 LV.12 存檔", "ok"); };
+      mb.querySelectorAll("[data-tj]").forEach(b => b.onclick = () => { closeModal(); moveTo(Number(b.dataset.tj), "n"); });
+    });
+  };
+
+  /* 啟動遊戲 */
+  updateHeader(); renderBottomBar(); renderScene(); fxLoop();
 })();
 </script>
 </body>
